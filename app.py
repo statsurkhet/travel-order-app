@@ -137,7 +137,8 @@ with tab1:
             v3 = "✓" if vehicle == "भाडाको" else ""
 
             context = {
-                "sn": next_sn,
+                "sn": to_nepali(next_sn),
+
                 "order_date": f"{o_year}/{o_month}/{o_day}",
                 "name": emp_name,
                 "emp_id": emp_id,
