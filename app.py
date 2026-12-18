@@ -5,6 +5,20 @@ from oauth2client.service_account import ServiceAccountCredentials
 import pandas as pd
 from docxtpl import DocxTemplate
 import io
+import nepali_datetime
+
+NEPALI_MONTHS = {
+    1: "१ (वैशाख)", 2: "२ (जेठ)", 3: "३ (असार)", 4: "४ (साउन)",
+    5: "५ (भदौ)", 6: "६ (असोज)", 7: "७ (कात्तिक)", 8: "८ (मंसिर)",
+    9: "९ (पुस)", 10: "१० (माघ)", 11: "११ (फागुन)", 12: "१२ (चैत)"
+}
+
+def get_nepali_today():
+    try:
+        return nepali_datetime.date.today()
+    except Exception:
+        return nepali_datetime.date(2083, 9, 4)
+
 def to_nepali(val):
     eng_to_nep = str.maketrans("0123456789", "०१२३४५६७८९")
     return str(val).translate(eng_to_nep)
@@ -56,13 +70,16 @@ tab1, tab2 = st.tabs(["📝 नयाँ भ्रमण आदेश बना�
 with tab1:
     with st.form("travel_order_form"):
         st.markdown("#### १. आदेश मिति, कर्मचारी र कार्यक्रम")
+               _td = get_nepali_today()
+        _yrs = [2082, 2083, 2084, 2085]
         col1, col2, col3 = st.columns(3)
         with col1:
-            o_year = st.text_input("आदेश साल", "२०८३")
+            o_year = to_nepali(st.selectbox("आदेश साल", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="oy"))
         with col2:
-            o_month = st.text_input("आदेश महिना", "९")
+            o_month = to_nepali(st.selectbox("आदेश महिना", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="om"))
         with col3:
-            o_day = st.text_input("आदेश गते", "४")
+            o_day = to_nepali(st.selectbox("आदेश गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="od"))
+
 
         col_e, col_pr = st.columns(2)
         with col_e:
@@ -77,19 +94,20 @@ with tab1:
             purpose = st.text_input("६. भ्रमण गर्ने उद्देश्य")
 
         st.markdown("#### २. भ्रमण अवधि")
-        c1, c2, c3, c4, c5, c6 = st.columns(6)
+              c1, c2, c3, c4, c5, c6 = st.columns(6)
         with c1:
-            s_year = st.text_input("देखि साल", "२०८३")
+            s_year = to_nepali(st.selectbox("देखि साल", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="sy"))
         with c2:
-            s_month = st.text_input("देखि महिना", "९")
+            s_month = to_nepali(st.selectbox("देखि महिना", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="sm"))
         with c3:
-            s_day = st.text_input("देखि गते", "५")
+            s_day = to_nepali(st.selectbox("देखि गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="sd"))
         with c4:
-            e_year = st.text_input("सम्म साल", "२०८३")
+            e_year = to_nepali(st.selectbox("सम्म साल", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="ey"))
         with c5:
-            e_month = st.text_input("सम्म महिना", "९")
+            e_month = to_nepali(st.selectbox("सम्म महिना", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="em"))
         with c6:
-            e_day = st.text_input("सम्म गते", "१०")
+            e_day = to_nepali(st.selectbox("सम्म गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="ed"))
+
 
         st.markdown("#### ३. साधन, पेश्की र अन्य विवरण")
         col_v, col_a, col_k = st.columns(3)
