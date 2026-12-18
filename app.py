@@ -94,7 +94,7 @@ with tab1:
             purpose = st.text_input("६. भ्रमण गर्ने उद्देश्य")
 
         st.markdown("#### २. भ्रमण अवधि")
-              c1, c2, c3, c4, c5, c6 = st.columns(6)
+        c1, c2, c3, c4, c5, c6 = st.columns(6)
         with c1:
             s_year = to_nepali(st.selectbox("देखि साल", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="sy"))
         with c2:
