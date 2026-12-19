@@ -621,7 +621,7 @@ with tab4:
         rep_reg_in = bc3.text_input("भ्रमण प्रतिवेदन दर्ता नं.", value="", key=f"b_reg_{sel_sn_bill}")
         adv_in = bc4.number_input("भ्रमण पेश्की रकम (रु.)", min_value=0.0, value=b_adv_num, step=500.0, key=f"b_adv_{sel_sn_bill}")
 
-                st.caption(f"📍 भ्रमण आदेशमा उल्लेखित स्थान: **{b_place}** (धेरै ठाउँ भए तलको बक्समा सच्याएर गन्तव्य संख्या बढाउनुहोला)")
+        st.caption(f"📍 भ्रमण आदेशमा उल्लेखित स्थान: **{b_place}** (धेरै ठाउँ भए तलको बक्समा सच्याएर गन्तव्य संख्या बढाउनुहोला)")
         num_dest = int(st.number_input("भ्रमण गरिएका जम्मा गन्तव्य स्थान संख्या (१, २, ३, ...)", min_value=1, max_value=10, value=1, step=1, key=f"ndest_{sel_sn_bill}"))
 
         def fmt_num(n):
