@@ -445,7 +445,7 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
         (f"नाम: {info_ctx['name']}", "", ""),
         (f"पद: {info_ctx['post']}", f"नत्थी रसिद बिल आदिको संख्या: {info_ctx['receipt_count']}", f"भ्रमण आदेश सि नं. {info_ctx['sn']} सँग सम्बन्धित"),
         (f"कर्मचारी संकेत नं.: {info_ctx['emp_id']}", f"भ्रमणको उद्देश्य: {info_ctx['purpose']}", f"भ्रमण प्रतिवेदन दर्ता नं.: {info_ctx['rep_reg_no']}"),
-        ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", f"कार्यक्रम: {info_ctx['program']}", ""),
+               ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", "", ""),
         (f"कर्मचारीको स्थायी ठेगाना: {info_ctx['perm_address']}", "", "")
     ]
     for i, (c0, c1, c2) in enumerate(info_data):
@@ -621,57 +621,67 @@ with tab4:
         rep_reg_in = bc3.text_input("भ्रमण प्रतिवेदन दर्ता नं.", value="", key=f"b_reg_{sel_sn_bill}")
         adv_in = bc4.number_input("भ्रमण पेश्की रकम (रु.)", min_value=0.0, value=b_adv_num, step=500.0, key=f"b_adv_{sel_sn_bill}")
 
-        trip_type = st.radio(
-            "भ्रमणको चरण छान्नुहोस्:",
-            ["१ गन्तव्य (त का सुर्खेत ➔ गन्तव्य ➔ त का सुर्खेत)", "२ गन्तव्य (त का सुर्खेत ➔ स्थान १ ➔ स्थान २ ➔ त का सुर्खेत)"],
-            horizontal=True, key="trip_type"
-        )
+                st.caption(f"📍 भ्रमण आदेशमा उल्लेखित स्थान: **{b_place}** (धेरै ठाउँ भए तलको बक्समा सच्याएर गन्तव्य संख्या बढाउनुहोला)")
+        num_dest = int(st.number_input("भ्रमण गरिएका जम्मा गन्तव्य स्थान संख्या (१, २, ३, ...)", min_value=1, max_value=10, value=1, step=1, key=f"ndest_{sel_sn_bill}"))
 
         def fmt_num(n):
             return to_nepali(int(n)) if n == int(n) else to_nepali(f"{n:.2f}")
 
-        st.markdown("**चरण १: त का सुर्खेत बाट प्रस्थान**")
-        g1, g2, g3, g4 = st.columns(4)
-        go_from = g1.text_input("प्रस्थान स्थान", value="त का सुर्खेत", key=f"gf_{sel_sn_bill}")
-        go_date = g2.text_input("प्रस्थान मिति", value=b_st_dt, key=f"gd_{sel_sn_bill}")
-        go_to = g3.text_input("पहुँच स्थान (गन्तव्य १)", value=b_place, key=f"gt_{sel_sn_bill}")
-        go_arr_date = g4.text_input("पहुँच मिति", value=b_st_dt, key=f"gad_{sel_sn_bill}")
-        g5, g6, g7, g8 = st.columns(4)
-        go_mode = g5.text_input("भ्रमण साधन", value="जिप", key=f"gm_{sel_sn_bill}")
-        go_fare = g6.number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"gfare_{sel_sn_bill}")
-        go_days = g7.number_input("दैनिक भत्ता दिन", min_value=0.0, value=1.0, step=0.25, key=f"gdays_{sel_sn_bill}")
-        rate_go = g8.number_input("भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key=f"rgo_{sel_sn_bill}")
+        rows_for_doc = []
+        tot_fare = 0.0
+        tot_days = 0.0
+        tot_da = 0.0
+        prev_place = "त का सुर्खेत"
+        base_rate = 1200.0
 
-        st.markdown("**कार्यक्षेत्र बसाइ विवरण:**")
-        s1, s2, s3 = st.columns([2, 1, 1])
-        stay_note = s1.text_input("कार्य विवरण", value=f"{go_to}मा रही कार्य गरेको", key=f"snote_{sel_sn_bill}")
-        stay_days = s2.number_input("बसाइ दिन", min_value=0.0, value=0.0, step=0.5, key=f"sdays_{sel_sn_bill}")
-        rate_stay = s3.number_input("बसाइ भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rstay_{sel_sn_bill}")
+        for idx in range(1, num_dest + 1):
+            st.markdown(f"**चरण {to_nepali(idx)}: {prev_place} बाट गन्तव्य {to_nepali(idx)} प्रस्थान**")
+            c1, c2, c3, c4 = st.columns(4)
+            leg_from = c1.text_input("प्रस्थान स्थान", value=prev_place, key=f"lf_{sel_sn_bill}_{idx}")
+            leg_date = c2.text_input("प्रस्थान मिति", value=b_st_dt, key=f"ld_{sel_sn_bill}_{idx}")
+            default_to = b_place if idx == 1 else ""
+            leg_to = c3.text_input(f"पहुँच स्थान (गन्तव्य {to_nepali(idx)})", value=default_to, key=f"lt_{sel_sn_bill}_{idx}")
+            leg_arr_date = c4.text_input("पहुँच मिति", value=b_st_dt, key=f"lad_{sel_sn_bill}_{idx}")
 
-        mid_fare = mid_days = rate_mid = mid_stay_days = rate_mid_stay = 0.0
-        mid_from = mid_date = mid_to = mid_arr_date = mid_mode = mid_stay_note = ""
-        if "२ गन्तव्य" in trip_type:
-            st.markdown("**चरण २: गन्तव्य १ बाट अर्को स्थान (गन्तव्य २) प्रस्थान**")
-            m1, m2, m3, m4 = st.columns(4)
-            mid_from = m1.text_input("प्रस्थान स्थान (गन्तव्य १)", value=go_to, key=f"mf_{sel_sn_bill}")
-            mid_date = m2.text_input("प्रस्थान मिति", value=b_st_dt, key=f"md_{sel_sn_bill}")
-            mid_to = m3.text_input("पहुँच स्थान (गन्तव्य २)", value="", key=f"mt_{sel_sn_bill}")
-            mid_arr_date = m4.text_input("पहुँच मिति", value=b_st_dt, key=f"mad_{sel_sn_bill}")
-            m5, m6, m7, m8 = st.columns(4)
-            mid_mode = m5.text_input("भ्रमण साधन", value="जिप", key=f"mm_{sel_sn_bill}")
-            mid_fare = m6.number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"mfare_{sel_sn_bill}")
-            mid_days = m7.number_input("दैनिक भत्ता दिन", min_value=0.0, value=1.0, step=0.25, key=f"mdays_{sel_sn_bill}")
-            rate_mid = m8.number_input("भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rmid_{sel_sn_bill}")
+            c5, c6, c7, c8 = st.columns(4)
+            leg_mode = c5.text_input("भ्रमण साधन", value="जिप", key=f"lm_{sel_sn_bill}_{idx}")
+            leg_fare = c6.number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"lfare_{sel_sn_bill}_{idx}")
+            leg_days = c7.number_input("दैनिक भत्ता दिन", min_value=0.0, value=1.0, step=0.25, key=f"ldays_{sel_sn_bill}_{idx}")
+            leg_rate = c8.number_input("भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key=f"lrate_{sel_sn_bill}_{idx}")
+            if idx == 1:
+                base_rate = leg_rate
 
-            ms1, ms2, ms3 = st.columns([2, 1, 1])
-            mid_stay_note = ms1.text_input("गन्तव्य २ बसाइ विवरण", value=f"{mid_to}मा रही कार्य गरेको", key=f"msnote_{sel_sn_bill}")
-            mid_stay_days = ms2.number_input("गन्तव्य २ बसाइ दिन", min_value=0.0, value=0.0, step=0.5, key=f"msdays_{sel_sn_bill}")
-            rate_mid_stay = ms3.number_input("गन्तव्य २ भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rmstay_{sel_sn_bill}")
+            s1, s2, s3 = st.columns([2, 1, 1])
+            st_note = s1.text_input(f"गन्तव्य {to_nepali(idx)} बसाइ विवरण", value=f"{leg_to}मा रही कार्य गरेको", key=f"snote_{sel_sn_bill}_{idx}")
+            st_days = s2.number_input("बसाइ दिन", min_value=0.0, value=0.0, step=0.5, key=f"sdays_{sel_sn_bill}_{idx}")
+            st_rate = s3.number_input("बसाइ भत्ता दर (रु.)", min_value=0.0, value=leg_rate, step=100.0, key=f"srate_{sel_sn_bill}_{idx}")
 
-        last_origin = mid_to if ("२ गन्तव्य" in trip_type and mid_to.strip()) else go_to
+            leg_da = round(leg_days * leg_rate, 2)
+            rows_for_doc.append({
+                "is_stay": False, "from": leg_from, "from_dt": to_nepali(leg_date), "to": leg_to, "to_dt": to_nepali(leg_arr_date),
+                "mode": leg_mode, "fare": fmt_num(leg_fare), "days": fmt_num(leg_days), "rate": fmt_num(leg_rate),
+                "da_tot": fmt_num(leg_da), "misc_desc": "", "misc_amt": "",
+                "row_tot": fmt_num(leg_fare + leg_da)
+            })
+            tot_fare += leg_fare
+            tot_days += leg_days
+            tot_da += leg_da
+
+            if st_days > 0:
+                st_da = round(st_days * st_rate, 2)
+                rows_for_doc.append({
+                    "is_stay": True, "note": st_note, "fare": "०", "days": fmt_num(st_days), "rate": fmt_num(st_rate),
+                    "da_tot": fmt_num(st_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(st_da)
+                })
+                tot_days += st_days
+                tot_da += st_da
+
+            if leg_to.strip():
+                prev_place = leg_to.strip()
+
         st.markdown("**अन्तिम चरण: कार्यालय (त का सुर्खेत) फर्किएको विवरण**")
         r1, r2, r3, r4 = st.columns(4)
-        ret_from = r1.text_input("फर्कने प्रस्थान स्थान", value=last_origin, key=f"rf_{sel_sn_bill}")
+        ret_from = r1.text_input("फर्कने प्रस्थान स्थान", value=prev_place, key=f"rf_{sel_sn_bill}_{num_dest}")
         ret_date = r2.text_input("फर्कने मिति", value=b_en_dt, key=f"rd_{sel_sn_bill}")
         ret_to = r3.text_input("अन्तिम पहुँच स्थान", value="त का सुर्खेत", key=f"rt_{sel_sn_bill}")
         ret_arr_date = r4.text_input("फर्किएको मिति", value=b_en_dt, key=f"rad_{sel_sn_bill}")
@@ -679,52 +689,24 @@ with tab4:
         ret_mode = r5.text_input("फर्कने साधन", value="जिप", key=f"rm_{sel_sn_bill}")
         ret_fare = r6.number_input("फर्कने यातायात खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"rfare_{sel_sn_bill}")
         ret_days = r7.number_input("फर्कने दिन (०.२५)", min_value=0.0, value=0.25, step=0.25, key=f"rdays_{sel_sn_bill}")
-        rate_ret = r8.number_input("फर्कने भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rret_{sel_sn_bill}")
+        rate_ret = r8.number_input("फर्कने भत्ता दर (रु.)", min_value=0.0, value=base_rate, step=100.0, key=f"rret_{sel_sn_bill}")
 
         f1, f2, f3 = st.columns(3)
         misc_desc = f1.text_input("फुटकर खर्च विवरण (भएमा)", value="", key=f"mdesc_{sel_sn_bill}")
         misc_amt = f2.number_input("फुटकर खर्च रकम (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"mamt_{sel_sn_bill}")
         bill_date_in = f3.text_input("बिल पेश गरेको मिति", value=b_en_dt, key=f"bdt_{sel_sn_bill}")
 
-        rows_for_doc = []
-        go_da = round(go_days * rate_go, 2)
-        rows_for_doc.append({
-            "is_stay": False, "from": go_from, "from_dt": to_nepali(go_date), "to": go_to, "to_dt": to_nepali(go_arr_date),
-            "mode": go_mode, "fare": fmt_num(go_fare), "days": fmt_num(go_days), "rate": fmt_num(rate_go),
-            "da_tot": fmt_num(go_da), "misc_desc": misc_desc, "misc_amt": fmt_num(misc_amt) if misc_amt > 0 else "",
-            "row_tot": fmt_num(go_fare + go_da + misc_amt)
-        })
-        stay_da = round(stay_days * rate_stay, 2)
-        if stay_days > 0:
-            rows_for_doc.append({
-                "is_stay": True, "note": stay_note, "fare": "०", "days": fmt_num(stay_days), "rate": fmt_num(rate_stay),
-                "da_tot": fmt_num(stay_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(stay_da)
-            })
-
-        mid_da = round(mid_days * rate_mid, 2)
-        mid_stay_da = round(mid_stay_days * rate_mid_stay, 2)
-        if "२ गन्तव्य" in trip_type:
-            rows_for_doc.append({
-                "is_stay": False, "from": mid_from, "from_dt": to_nepali(mid_date), "to": mid_to, "to_dt": to_nepali(mid_arr_date),
-                "mode": mid_mode, "fare": fmt_num(mid_fare), "days": fmt_num(mid_days), "rate": fmt_num(rate_mid),
-                "da_tot": fmt_num(mid_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(mid_fare + mid_da)
-            })
-            if mid_stay_days > 0:
-                rows_for_doc.append({
-                    "is_stay": True, "note": mid_stay_note, "fare": "०", "days": fmt_num(mid_stay_days), "rate": fmt_num(rate_mid_stay),
-                    "da_tot": fmt_num(mid_stay_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(mid_stay_da)
-                })
-
         ret_da = round(ret_days * rate_ret, 2)
         rows_for_doc.append({
             "is_stay": False, "from": ret_from, "from_dt": to_nepali(ret_date), "to": ret_to, "to_dt": to_nepali(ret_arr_date),
             "mode": ret_mode, "fare": fmt_num(ret_fare), "days": fmt_num(ret_days), "rate": fmt_num(rate_ret),
-            "da_tot": fmt_num(ret_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(ret_fare + ret_da)
+            "da_tot": fmt_num(ret_da), "misc_desc": misc_desc, "misc_amt": fmt_num(misc_amt) if misc_amt > 0 else "",
+            "row_tot": fmt_num(ret_fare + ret_da + misc_amt)
         })
 
-        tot_fare = round(go_fare + mid_fare + ret_fare, 2)
-        tot_days = round(go_days + stay_days + mid_days + mid_stay_days + ret_days, 2)
-        tot_da = round(go_da + stay_da + mid_da + mid_stay_da + ret_da, 2)
+        tot_fare = round(tot_fare + ret_fare, 2)
+        tot_days = round(tot_days + ret_days, 2)
+        tot_da = round(tot_da + ret_da, 2)
         tot_misc = round(misc_amt, 2)
         grand_total = round(tot_fare + tot_da + tot_misc, 2)
         net_payable = round(grand_total - adv_in, 2)
@@ -736,11 +718,11 @@ with tab4:
                 "name": b_name, "post": b_post, "emp_id": b_emp_id,
                 "sn": to_nepali(sel_sn_bill), "order_date": b_ord_dt,
                 "receipt_count": to_nepali(receipt_cnt_in), "rep_reg_no": to_nepali(rep_reg_in),
-                "purpose": b_purp, "perm_address": perm_addr_in, "program": b_prog,
+                "purpose": b_purp, "perm_address": perm_addr_in,
                 "bill_date": to_nepali(bill_date_in)
             }
             totals_ctx = {
-                "tot_fare": fmt_num(tot_fare), "tot_da": fmt_num(tot_da),
+                "tot_fare": fmt_num(tot_fare), "tot_days": fmt_num(tot_days), "tot_da": fmt_num(tot_da),
                 "tot_misc": fmt_num(tot_misc) if tot_misc > 0 else "०",
                 "grand_total": fmt_num(grand_total), "advance": fmt_num(adv_in),
                 "net_payable": fmt_num(net_payable)
@@ -752,3 +734,4 @@ with tab4:
                 file_name=f"Bhraman_Bill_224_{sel_sn_bill}_{b_name}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
+
