@@ -162,14 +162,17 @@ with tab1:
             k_code = ""
 
             all_records = records_ws.get_all_records()
+            _d_map = str.maketrans("०१२३४५६७८९", "0123456789")
+            _norm = lambda v: "".join(ch for ch in str(v).translate(_d_map) if ch.isdigit())
             for rec in all_records:
-                if (str(rec.get("कर्मचारीको नाम", rec.get("नाम", ""))).strip() == emp_name.strip() and
-                    str(rec.get("भ्रमण स्थान", "")).strip() == place.strip() and
-                    str(rec.get("देखि साल", "")).strip() == str(s_year).strip() and
-                    str(rec.get("देखि महिना", "")).strip() == str(s_month).strip() and
-                    str(rec.get("देखि गते", "")).strip() == str(s_day).strip()):
-                    st.error("⚠️ यो कर्मचारीको उक्त मिति र स्थानको भ्रमण आदेश पहिले नै दर्ता भइसकेको छ! विवरण सच्याउनुपर्ने भए प्रशासन शाखामा सम्पर्क गर्नुहोस्।")
+                r_name = str(rec.get("नाम", rec.get("कर्मचारीको नाम", ""))).strip()
+                if (r_name == emp_name.strip() and
+                    _norm(rec.get("देखि साल", "")) == _norm(s_year) and
+                    _norm(rec.get("देखि महिना", "")) == _norm(s_month) and
+                    _norm(rec.get("देखि गते", "")) == _norm(s_day)):
+                    st.error(f"⚠️ {emp_name} को मिति {s_year}/{s_month}/{s_day} को भ्रमण आदेश (सि.नं. {rec.get('क्र.सं.', '')}) पहिले नै दर्ता भइसकेको छ! पुरानो आदेशबाटै डाउनलोड/प्रिन्ट गर्नुहोला।")
                     st.stop()
+
 
             next_sn = int(all_records[-1]["क्र.सं."]) + 1 if len(all_records) > 0 else 1
 
