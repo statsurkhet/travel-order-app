@@ -534,34 +534,56 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     p_sp2.paragraph_format.space_after = Pt(0)
     _set_font(p_sp2.add_run(""), size=1)
 
-    tb = doc_b.add_table(rows=6, cols=4)
+        tb = doc_b.add_table(rows=1, cols=3)
     tb.autofit = False
-    tb.columns[0].width = Inches(2.6)
-    tb.columns[1].width = Inches(1.2)
-    tb.columns[2].width = Inches(4.2)
-    tb.columns[3].width = Inches(2.99)
+    tb.columns[0].width = Inches(3.9)
+    tb.columns[1].width = Inches(4.15)
+    tb.columns[2].width = Inches(2.94)
     _hide_all_borders(tb)
-    bot_rows = [
-        ("१. भ्रमण खर्च (महल ६ को जम्मा रु.)", totals_ctx["tot_fare"], f"भ्रमण आदेश नं. {info_ctx['sn']}     मिति: {info_ctx['order_date']}", "स्वीकृत रकम रु.: ...................."),
-        ("२. दैनिक भत्ता (महल ९ को जम्मा रु.)", totals_ctx["tot_da"], "पेश भएको व्यहोरा ठीक छ झुट्टा ठहरे प्रचलित कानुन बमोजिम सहने छु बुझाउने छु", ""),
-        ("३. फुटकर खर्च (महल ११ को जम्मा रु.)", totals_ctx["tot_misc"], "", ""),
-        ("४. कुल जम्मा (महल १२ को जम्मा रु.)", totals_ctx["grand_total"], "", ""),
-        ("५. भ्रमण पेश्की रु.", totals_ctx["advance"], f"भ्रमण गर्ने कर्मचारीको दस्तखत:\nमिति: {info_ctx['bill_date']}", "जाँच गर्ने अधिकारीको दस्तखत:\nमिति:"),
-        ("६. खुद भुक्तानी पाउने रकम रु.", totals_ctx["net_payable"], "", "स्वीकृत गर्ने अधिकारीको दस्तखत:\nमिति:")
+    _prevent_row_split(tb.rows[0])
+
+    def _add_lines(cell_obj, lines_list, fsize=10):
+        cell_obj.width = tb.columns[lines_list[0][2]].width
+        for idx_l, (txt_l, is_b, _) in enumerate(lines_list):
+            p = cell_obj.paragraphs[0] if idx_l == 0 else cell_obj.add_paragraph()
+            p.paragraph_format.space_before = Pt(1)
+            p.paragraph_format.space_after = Pt(1)
+            p.paragraph_format.line_spacing = 1.12
+            _set_font(p.add_run(txt_l), size=fsize, bold=is_b)
+
+    left_lines = [
+        (f"१. भ्रमण खर्च (महल ६ को जम्मा रु.):   {totals_ctx['tot_fare']}", False, 0),
+        (f"२. दैनिक भत्ता (महल ९ को जम्मा रु.):   {totals_ctx['tot_da']}", False, 0),
+        (f"३. फुटकर खर्च (महल ११ को जम्मा रु.):  {totals_ctx['tot_misc']}", False, 0),
+        (f"४. कुल जम्मा (महल १२ को जम्मा रु.):   {totals_ctx['grand_total']}", True, 0),
+        (f"५. भ्रमण पेश्की रु.:                              {totals_ctx['advance']}", False, 0),
+        (f"६. खुद भुक्तानी पाउने रकम रु.:          {totals_ctx['net_payable']}", True, 0),
     ]
-    for i, rv in enumerate(bot_rows):
-        _prevent_row_split(tb.rows[i])
-        for j, val in enumerate(rv):
-            c_obj = tb.cell(i, j)
-            p = c_obj.paragraphs[0]
-            p.paragraph_format.space_before = Pt(0.5)
-            p.paragraph_format.space_after = Pt(0.5)
-            _set_font(p.add_run(val), size=7.8, bold=(j == 1))
+    mid_lines = [
+        (f"भ्रमण आदेश नं. {info_ctx['sn']}     मिति: {info_ctx['order_date']}", False, 1),
+        ("पेश भएको व्यहोरा ठीक छ झुट्टा ठहरे प्रचलित कानुन बमोजिम सहने छु बुझाउने छु।", False, 1),
+        ("", False, 1),
+        ("भ्रमण गर्ने कर्मचारीको दस्तखत:", False, 1),
+        (f"मिति: {info_ctx['bill_date']}", False, 1),
+    ]
+    right_lines = [
+        ("स्वीकृत रकम रु.: ....................", False, 2),
+        ("", False, 2),
+        ("जाँच गर्ने अधिकारीको दस्तखत:", False, 2),
+        ("मिति:", False, 2),
+        ("स्वीकृत गर्ने अधिकारीको दस्तखत:", False, 2),
+        ("मिति:", False, 2),
+    ]
+
+    _add_lines(tb.cell(0, 0), left_lines, 10)
+    _add_lines(tb.cell(0, 1), mid_lines, 9.5)
+    _add_lines(tb.cell(0, 2), right_lines, 9.5)
 
     bio = io.BytesIO()
     doc_b.save(bio)
     bio.seek(0)
     return bio
+
 
 
 # ==================== TAB 3: TRAVEL REPORT ====================
