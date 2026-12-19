@@ -358,6 +358,8 @@ def ensure_report_bill_templates():
         doc_b.save("bill_template.docx")
 
 ensure_report_bill_templates()
+records_df = pd.DataFrame(records_ws.get_all_records())
+emp_df = pd.DataFrame(emp_ws.get_all_records())
 
 # ==================== TAB 3: TRAVEL REPORT ====================
 with tab3:
