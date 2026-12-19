@@ -245,119 +245,280 @@ with tab2:
                 file_name=f"Bhraman_Aadesh_{selected_sn}_{row['कर्मचारीको नाम']}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
-            # ==================== TAB 3 & 4: AUTO TEMPLATES ====================
+           # ==================== TAB 3 & 4: AUTO TEMPLATES ====================
 import os
 from docx import Document
-from docx.shared import Pt, Inches
+from docx.shared import Pt, Inches, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
+from docx.enum.section import WD_ORIENT
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls
 
-def ensure_report_bill_templates():
-    def _set_font(run, size=10.5, bold=False):
-        run.font.name = "Kalimati"
-        run.font.size = Pt(size)
-        run.bold = bold
+NEP_RED = RGBColor(192, 0, 0)
 
-    def _cell_txt(cell, text, size=10, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT):
-        p = cell.paragraphs[0]
-        p.alignment = align
-        p.paragraph_format.space_before = Pt(2)
-        p.paragraph_format.space_after = Pt(2)
-        _set_font(p.add_run(text), size=size, bold=bold)
+def _set_font(run, size=10.5, bold=False, color=None):
+    run.font.name = "Kalimati"
+    run.font.size = Pt(size)
+    run.bold = bold
+    if color:
+        run.font.color.rgb = color
 
-    if not os.path.exists("report_template.docx"):
-        doc_r = Document()
-        for s in doc_r.sections:
-            s.top_margin, s.bottom_margin = Inches(0.6), Inches(0.6)
-            s.left_margin, s.right_margin = Inches(0.7), Inches(0.7)
-        ph = doc_r.add_paragraph()
-        ph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        _set_font(ph.add_run("नेपाल सरकार\nप्रधानमन्त्री तथा मन्त्रिपरिषद्को कार्यालय\nराष्ट्रिय तथ्याङ्क कार्यालय\nतथ्याङ्क समन्वय कार्यालय, सुर्खेत\n"), 12, True)
-        _set_font(ph.add_run("भ्रमण प्रतिवेदन"), 14, True)
+def _cell_txt(cell, text, size=9.5, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, color=None):
+    cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    p = cell.paragraphs[0]
+    p.alignment = align
+    p.paragraph_format.space_before = Pt(1.5)
+    p.paragraph_format.space_after = Pt(1.5)
+    _set_font(p.add_run(text), size=size, bold=bold, color=color)
 
-        t1 = doc_r.add_table(rows=4, cols=2)
-        t1.style = "Table Grid"
-        for i, (a, b) in enumerate([
-            ("भ्रमण आदेश नं.: {{sn}}", "आदेश मिति: {{order_date}}"),
-            ("भ्रमण टोली प्रमुख / कर्मचारी: {{name}}", "पद: {{post}}"),
-            ("भ्रमण अवधि: {{start_date}} देखि {{end_date}} सम्म ({{days}} दिन)", "भ्रमण स्थान: {{place}}"),
-            ("कार्यक्रम: {{program}}", "प्रतिवेदन मिति: {{rep_date}}")
-        ]):
-            _cell_txt(t1.cell(i, 0), a, 10.5)
-            _cell_txt(t1.cell(i, 1), b, 10.5)
-        doc_r.add_paragraph()
-        t2 = doc_r.add_table(rows=10, cols=1)
-        t2.style = "Table Grid"
-        for idx, (ttl, tg) in enumerate([
-            ("१. भ्रमणको उद्देश्य:", "{{purpose}}"),
-            ("२. सम्पादित मुख्य मुख्य काम:", "{{main_work}}"),
-            ("३. सिकाइ तथा उपलब्धि:", "{{achievements}}"),
-            ("४. सारांश तथा सुझावहरू:", "{{suggestions}}"),
-            ("५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण:", "{{attachments}}")
-        ]):
-            _cell_txt(t2.cell(idx * 2, 0), ttl, 11, True)
-            _cell_txt(t2.cell(idx * 2 + 1, 0), f"{tg}\n", 10.5)
-        ps = doc_r.add_paragraph()
-        ps.paragraph_format.space_before = Pt(28)
-        _set_font(ps.add_run("..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {{name}}\nपद: {{post}}"), 11)
-        doc_r.save("report_template.docx")
+def _hide_all_borders(tbl):
+    tblPr = tbl._tbl.tblPr
+    borders = parse_xml(f'''
+        <w:tblBorders {nsdecls("w")}>
+            <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+        </w:tblBorders>
+    ''')
+    tblPr.append(borders)
 
-    if not os.path.exists("bill_template.docx"):
-        doc_b = Document()
-        for s in doc_b.sections:
-            s.top_margin, s.bottom_margin = Inches(0.4), Inches(0.4)
-            s.left_margin, s.right_margin = Inches(0.4), Inches(0.4)
-        pb = doc_b.add_paragraph()
-        pb.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        pb.paragraph_format.space_after = Pt(2)
-        _set_font(pb.add_run("नेपाल सरकार\nतथ्याङ्क समन्वय कार्यालय, सुर्खेत\nकार्यालय कोड : ३०१०८६८०२\n"), 11, True)
-        _set_font(pb.add_run("भ्रमण खर्च बिल (म.ले.प. फा.नं. ४०२)"), 13, True)
+def _add_letterhead(doc, is_landscape=False, form_right_text=""):
+    tbl = doc.add_table(rows=1, cols=3)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
 
-        ti = doc_b.add_table(rows=5, cols=2)
-        ti.style = "Table Grid"
-        for i, (l, r) in enumerate([
-            ("नाम: {{name}}", "नत्थी रसिद बिल आदिको संख्या: {{receipt_count}}"),
-            ("पद: {{post}}", "भ्रमण आदेश नं. {{sn}} सँग सम्बन्धित"),
-            ("कर्मचारी संकेत नं.: {{emp_id}}", "भ्रमण प्रतिवेदन दर्ता नं.: {{rep_reg_no}}"),
-            ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत", "भ्रमणको उद्देश्य: {{purpose}}"),
-            ("कर्मचारीको स्थायी ठेगाना: {{perm_address}}", "कार्यक्रम: {{program}}")
-        ]):
-            _cell_txt(ti.cell(i, 0), l, 9.5)
-            _cell_txt(ti.cell(i, 1), r, 9.5)
-        doc_b.add_paragraph().paragraph_format.space_after = Pt(2)
+    if is_landscape:
+        w_left, w_mid, w_right = Inches(1.3), Inches(8.1), Inches(1.49)
+        logo_w, title_sz = Inches(0.85), 14.5
+    else:
+        w_left, w_mid, w_right = Inches(1.15), Inches(4.8), Inches(1.15)
+        logo_w, title_sz = Inches(0.8), 14
 
-        tm = doc_b.add_table(rows=5, cols=13)
-        tm.style = "Table Grid"
-        hdrs = ["प्रस्थान स्थान (१)", "प्रस्थान मिति (२)", "पहुँच स्थान (३)", "पहुँच मिति (४)", "भ्रमण साधन (५)", "भ्रमण खर्च (६)", "दैनिक भत्ता दिन (७)", "दर (८)", "भत्ता जम्मा (९)", "फुटकर विवरण (१०)", "फुटकर जम्मा (११)", "कुल जम्मा (१२)", "कैफियत (१३)"]
-        for c, h in enumerate(hdrs):
-            _cell_txt(tm.cell(0, c), h, 8, True, WD_ALIGN_PARAGRAPH.CENTER)
-        for c, v in enumerate(["{{go_from}}", "{{go_date}}", "{{go_to}}", "{{go_arr_date}}", "{{go_mode}}", "{{go_fare}}", "{{go_days}}", "{{rate_go}}", "{{go_da_tot}}", "{{go_misc_desc}}", "{{go_misc_amt}}", "{{go_row_tot}}", ""]):
-            _cell_txt(tm.cell(1, c), v, 8, False, WD_ALIGN_PARAGRAPH.CENTER)
-        cm = tm.cell(2, 0).merge(tm.cell(2, 5))
-        _cell_txt(cm, "{{stay_note}}", 8)
-        for c, v in [(6, "{{stay_days}}"), (7, "{{rate_stay}}"), (8, "{{stay_da_tot}}"), (9, "{{stay_misc_desc}}"), (10, "{{stay_misc_amt}}"), (11, "{{stay_row_tot}}"), (12, "")]:
-            _cell_txt(tm.cell(2, c), v, 8, False, WD_ALIGN_PARAGRAPH.CENTER)
-        for c, v in enumerate(["{{ret_from}}", "{{ret_date}}", "{{ret_to}}", "{{ret_arr_date}}", "{{ret_mode}}", "{{ret_fare}}", "{{ret_days}}", "{{rate_ret}}", "{{ret_da_tot}}", "{{ret_misc_desc}}", "{{ret_misc_amt}}", "{{ret_row_tot}}", ""]):
-            _cell_txt(tm.cell(3, c), v, 8, False, WD_ALIGN_PARAGRAPH.CENTER)
-        ct = tm.cell(4, 0).merge(tm.cell(4, 4))
-        _cell_txt(ct, "जम्मा", 8.5, True, WD_ALIGN_PARAGRAPH.RIGHT)
-        for c, v in [(5, "{{tot_fare}}"), (6, "{{tot_days}}"), (7, "-"), (8, "{{tot_da}}"), (9, "-"), (10, "{{tot_misc}}"), (11, "{{grand_total}}"), (12, "")]:
-            _cell_txt(tm.cell(4, c), v, 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    tbl.columns[0].width = w_left
+    tbl.columns[1].width = w_mid
+    tbl.columns[2].width = w_right
 
-        doc_b.add_paragraph().paragraph_format.space_after = Pt(2)
-        tb = doc_b.add_table(rows=5, cols=4)
-        tb.style = "Table Grid"
-        for i, rv in enumerate([
-            ("१. भ्रमण खर्च (महल ६ को जम्मा रु.):", "{{tot_fare}}", "भ्रमण आदेश नं. {{sn}} मिति: {{order_date}}", "स्वीकृत रकम रु.: .................."),
-            ("२. दैनिक भत्ता (महल ९ को जम्मा रु.):", "{{tot_da}}", "पेश भएको व्यहोरा ठीक छ झुट्टा ठहरे प्रचलित कानुन बमोजिम सहने छु बुझाउने छु।", ""),
-            ("३. फुटकर खर्च (महल ११ को जम्मा रु.):", "{{tot_misc}}", "भ्रमण गर्ने कर्मचारीको दस्तखत:\nमिति: {{bill_date}}", "जाँच गर्ने अधिकारीको दस्तखत:\nमिति:"),
-            ("४. कुल जम्मा (महल १२ को जम्मा रु.):", "{{grand_total}}", "", "स्वीकृत गर्ने अधिकारीको दस्तखत:\nमिति:"),
-            ("५. भ्रमण पेश्की रु. / खुद भुक्तानी पाउने रकम रु.:", "पेश्की: {{advance}} | खुद: {{net_payable}}", "", "")
-        ]):
-            for j, val in enumerate(rv):
-                _cell_txt(tb.cell(i, j), val, 8.5, (j == 1))
-        doc_b.save("bill_template.docx")
+    tblPr = tbl._tbl.tblPr
+    borders = parse_xml(f'''
+        <w:tblBorders {nsdecls("w")}>
+            <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            <w:bottom w:val="double" w:sz="12" w:space="0" w:color="C00000"/>
+        </w:tblBorders>
+    ''')
+    tblPr.append(borders)
 
-ensure_report_bill_templates()
+    c0 = tbl.cell(0, 0)
+    c0.width = w_left
+    c0.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    p0 = c0.paragraphs[0]
+    p0.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p0.paragraph_format.space_before = Pt(0)
+    p0.paragraph_format.space_after = Pt(2)
+    if os.path.exists("logo.png"):
+        p0.add_run().add_picture("logo.png", width=logo_w)
+
+    c1 = tbl.cell(0, 1)
+    c1.width = w_mid
+    c1.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    p1 = c1.paragraphs[0]
+    p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p1.paragraph_format.space_before = Pt(0)
+    p1.paragraph_format.space_after = Pt(2)
+    p1.paragraph_format.line_spacing = 1.05
+    _set_font(p1.add_run("नेपाल सरकार\n"), 9.5, True, NEP_RED)
+    _set_font(p1.add_run("प्रधानमन्त्री तथा मन्त्रिपरिषद्को कार्यालय\n"), 9.5, True, NEP_RED)
+    _set_font(p1.add_run("राष्ट्रिय तथ्याङ्क कार्यालय\n"), 10, True, NEP_RED)
+    _set_font(p1.add_run("तथ्याङ्क समन्वय कार्यालय, सुर्खेत\n"), title_sz, True, NEP_RED)
+    _set_font(p1.add_run("कार्यालय कोड नं.: ३०१०८६८०२"), 9.5, True, NEP_RED)
+
+    c2 = tbl.cell(0, 2)
+    c2.width = w_right
+    c2.vertical_alignment = WD_ALIGN_VERTICAL.TOP
+    p2 = c2.paragraphs[0]
+    p2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p2.paragraph_format.space_before = Pt(0)
+    if form_right_text:
+        _set_font(p2.add_run(form_right_text), 8.5, False)
+
+def _get_col_val(row, keywords, default=""):
+    for k in row.index:
+        k_str = str(k).strip()
+        for kw in keywords:
+            if kw in k_str:
+                val = str(row[k]).strip()
+                if val and val.lower() != "nan":
+                    return val
+    return default
+
+def ensure_report_template():
+    doc_r = Document()
+    for s in doc_r.sections:
+        s.top_margin, s.bottom_margin = Inches(0.5), Inches(0.5)
+        s.left_margin, s.right_margin = Inches(0.65), Inches(0.65)
+
+    _add_letterhead(doc_r, is_landscape=False)
+
+    p_title = doc_r.add_paragraph()
+    p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_title.paragraph_format.space_before = Pt(6)
+    p_title.paragraph_format.space_after = Pt(6)
+    r_ttl = p_title.add_run("भ्रमण प्रतिवेदन")
+    r_ttl.underline = True
+    _set_font(r_ttl, 13.5, True)
+
+    t1 = doc_r.add_table(rows=4, cols=2)
+    t1.style = "Table Grid"
+    for i, (a, b) in enumerate([
+        ("भ्रमण आदेश नं.: {{sn}}", "आदेश मिति: {{order_date}}"),
+        ("भ्रमण टोली प्रमुख / कर्मचारी: {{name}}", "पद: {{post}}"),
+        ("भ्रमण अवधि: {{start_date}} देखि {{end_date}} सम्म ({{days}} दिन)", "भ्रमण स्थान: {{place}}"),
+        ("कार्यक्रम: {{program}}", "प्रतिवेदन मिति: {{rep_date}}")
+    ]):
+        _cell_txt(t1.cell(i, 0), a, 10)
+        _cell_txt(t1.cell(i, 1), b, 10)
+
+    p_gap = doc_r.add_paragraph()
+    p_gap.paragraph_format.space_before = Pt(3)
+    p_gap.paragraph_format.space_after = Pt(3)
+
+    t2 = doc_r.add_table(rows=10, cols=1)
+    t2.style = "Table Grid"
+    for idx, (ttl, tg) in enumerate([
+        ("१. भ्रमणको उद्देश्य:", "{{purpose}}"),
+        ("२. सम्पादित मुख्य मुख्य काम:", "{{main_work}}"),
+        ("३. सिकाइ तथा उपलब्धि:", "{{achievements}}"),
+        ("४. सारांश तथा सुझावहरू:", "{{suggestions}}"),
+        ("५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण:", "{{attachments}}")
+    ]):
+        _cell_txt(t2.cell(idx * 2, 0), ttl, 10.5, True)
+        _cell_txt(t2.cell(idx * 2 + 1, 0), f"{tg}\n", 10)
+
+    ps = doc_r.add_paragraph()
+    ps.paragraph_format.space_before = Pt(24)
+    _set_font(ps.add_run("..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {{name}}\nपद: {{post}}"), 10.5)
+    doc_r.save("report_template.docx")
+
+def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
+    doc_b = Document()
+    for s in doc_b.sections:
+        s.orientation = WD_ORIENT.LANDSCAPE
+        s.page_width, s.page_height = Inches(11.69), Inches(8.27)
+        s.top_margin, s.bottom_margin = Inches(0.3), Inches(0.3)
+        s.left_margin, s.right_margin = Inches(0.4), Inches(0.4)
+
+    _add_letterhead(doc_b, is_landscape=True, form_right_text="म.ले.प.फारम नं: २२४\nसाबिकको फारम नं: ४")
+
+    p_bttl = doc_b.add_paragraph()
+    p_bttl.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_bttl.paragraph_format.space_before = Pt(3)
+    p_bttl.paragraph_format.space_after = Pt(2)
+    r_bt = p_bttl.add_run("भ्रमण खर्च बिल")
+    r_bt.underline = True
+    _set_font(r_bt, 12.5, True)
+
+    # माथिल्लो परिचय भाग (बोर्डर बिना)
+    ti = doc_b.add_table(rows=5, cols=3)
+    ti.autofit = False
+    ti.columns[0].width = Inches(3.8)
+    ti.columns[1].width = Inches(4.5)
+    ti.columns[2].width = Inches(2.59)
+    _hide_all_borders(ti)
+    info_data = [
+        (f"नाम: {info_ctx['name']}", "", ""),
+        (f"पद: {info_ctx['post']}", f"नत्थी रसिद बिल आदिको संख्या: {info_ctx['receipt_count']}", f"भ्रमण आदेश सि नं. {info_ctx['sn']} सँग सम्बन्धित"),
+        (f"कर्मचारी संकेत नं.: {info_ctx['emp_id']}", f"भ्रमणको उद्देश्य: {info_ctx['purpose']}", f"भ्रमण प्रतिवेदन दर्ता नं.: {info_ctx['rep_reg_no']}"),
+        ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", f"कार्यक्रम: {info_ctx['program']}", ""),
+        (f"कर्मचारीको स्थायी ठेगाना: {info_ctx['perm_address']}", "", "")
+    ]
+    for i, (c0, c1, c2) in enumerate(info_data):
+        _cell_txt(ti.cell(i, 0), c0, 9)
+        _cell_txt(ti.cell(i, 1), c1, 9)
+        _cell_txt(ti.cell(i, 2), c2, 9)
+
+    p_sp = doc_b.add_paragraph()
+    p_sp.paragraph_format.space_before = Pt(1)
+    p_sp.paragraph_format.space_after = Pt(1)
+
+    # बीचको मुख्य यात्रा तालिका (बोर्डर सहित)
+    total_tbl_rows = 3 + len(rows_list) + 1
+    tm = doc_b.add_table(rows=total_tbl_rows, cols=13)
+    tm.style = "Table Grid"
+    tm.cell(0, 0).merge(tm.cell(0, 1))
+    _cell_txt(tm.cell(0, 0), "देखि", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    tm.cell(0, 2).merge(tm.cell(0, 3))
+    _cell_txt(tm.cell(0, 2), "सम्म", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 4), "भ्रमण", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 5), "भ्रमण", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    tm.cell(0, 6).merge(tm.cell(0, 8))
+    _cell_txt(tm.cell(0, 6), "दैनिक भत्ता", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    tm.cell(0, 9).merge(tm.cell(0, 10))
+    _cell_txt(tm.cell(0, 9), "फुटकर खर्च", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 11), "कुल जम्मा", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 12), "कैफियत", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+
+    sub_hdrs = ["स्थान", "मिति", "स्थान", "मिति", "साधन", "खर्च", "दिन", "दर", "जम्मा", "विवरण", "जम्मा", "", ""]
+    for c, h in enumerate(sub_hdrs):
+        _cell_txt(tm.cell(1, c), h, 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    for c in range(13):
+        _cell_txt(tm.cell(2, c), to_nepali(c + 1), 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+
+    for idx, r in enumerate(rows_list):
+        r_idx = 3 + idx
+        if r.get("is_stay"):
+            cm = tm.cell(r_idx, 0).merge(tm.cell(r_idx, 4))
+            _cell_txt(cm, r["note"], 8.5)
+            vals = [(5, r["fare"]), (6, r["days"]), (7, r["rate"]), (8, r["da_tot"]), (9, r["misc_desc"]), (10, r["misc_amt"]), (11, r["row_tot"]), (12, "")]
+            for c, val in vals:
+                _cell_txt(tm.cell(r_idx, c), val, 8.5, False, WD_ALIGN_PARAGRAPH.CENTER)
+        else:
+            vals = [r["from"], r["from_dt"], r["to"], r["to_dt"], r["mode"], r["fare"], r["days"], r["rate"], r["da_tot"], r["misc_desc"], r["misc_amt"], r["row_tot"], ""]
+            for c, val in enumerate(vals):
+                _cell_txt(tm.cell(r_idx, c), val, 8.5, False, WD_ALIGN_PARAGRAPH.CENTER)
+
+    last_r = total_tbl_rows - 1
+    ct = tm.cell(last_r, 0).merge(tm.cell(last_r, 4))
+    _cell_txt(ct, "जम्मा", 8.5, True, WD_ALIGN_PARAGRAPH.RIGHT)
+    for c, val in [(5, totals_ctx["tot_fare"]), (6, ""), (7, ""), (8, totals_ctx["tot_da"]), (9, ""), (10, totals_ctx["tot_misc"]), (11, totals_ctx["grand_total"]), (12, "")]:
+        _cell_txt(tm.cell(last_r, c), val, 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+
+    p_sp2 = doc_b.add_paragraph()
+    p_sp2.paragraph_format.space_before = Pt(2)
+    p_sp2.paragraph_format.space_after = Pt(1)
+
+    # तल्लो सारांश र सहीछाप भाग (बोर्डर बिना, ५ र ६ अलग-अलग लाइनमा)
+    tb = doc_b.add_table(rows=6, cols=4)
+    tb.autofit = False
+    tb.columns[0].width = Inches(2.6)
+    tb.columns[1].width = Inches(1.2)
+    tb.columns[2].width = Inches(4.2)
+    tb.columns[3].width = Inches(2.89)
+    _hide_all_borders(tb)
+    bot_rows = [
+        ("१. भ्रमण खर्च (महल ६ को जम्मा रु.)", totals_ctx["tot_fare"], f"भ्रमण आदेश नं. {info_ctx['sn']}     मिति: {info_ctx['order_date']}", "स्वीकृत रकम रु.: ...................."),
+        ("२. दैनिक भत्ता (महल ९ को जम्मा रु.)", totals_ctx["tot_da"], "पेश भएको व्यहोरा ठीक छ झुट्टा ठहरे प्रचलित कानुन बमोजिम सहने छु बुझाउने छु", ""),
+        ("३. फुटकर खर्च (महल ११ को जम्मा रु.)", totals_ctx["tot_misc"], "", ""),
+        ("४. कुल जम्मा (महल १२ को जम्मा रु.)", totals_ctx["grand_total"], "", ""),
+        ("५. भ्रमण पेश्की रु.", totals_ctx["advance"], f"भ्रमण गर्ने कर्मचारीको दस्तखत:\nमिति: {info_ctx['bill_date']}", "जाँच गर्ने अधिकारीको दस्तखत:\nमिति:"),
+        ("६. खुद भुक्तानी पाउने रकम रु.", totals_ctx["net_payable"], "", "स्वीकृत गर्ने अधिकारीको दस्तखत:\nमिति:")
+    ]
+    for i, rv in enumerate(bot_rows):
+        for j, val in enumerate(rv):
+            _cell_txt(tb.cell(i, j), val, 8.5, (j == 1))
+
+    bio = io.BytesIO()
+    doc_b.save(bio)
+    bio.seek(0)
+    return bio
+
+ensure_report_template()
 records_df = pd.DataFrame(records_ws.get_all_records())
 emp_df = pd.DataFrame(emp_ws.get_all_records())
 
@@ -371,23 +532,23 @@ with tab3:
         sel_sn_rep = st.selectbox("भ्रमण आदेश नं. छान्नुहोस्", sn_options_rep, key="rep_sn")
         r_row = records_df[records_df["क्र.सं."].astype(str) == sel_sn_rep].iloc[0]
 
-        rep_name = str(r_row.get("कर्मचारीको नाम", ""))
-        rep_post = str(r_row.get("पद", ""))
-        rep_place = str(r_row.get("भ्रमण गर्ने स्थान", ""))
-        rep_purp = str(r_row.get("भ्रमणको उद्देश्य", ""))
-        rep_prog = str(r_row.get("कार्यक्रम", ""))
-        rep_days = to_nepali(r_row.get("ज.दिन", ""))
-        rep_ord_dt = to_nepali(f"{r_row.get('आदेश साल','')}/{r_row.get('आदेश महिना','')}/{r_row.get('आदेश गते','')}")
-        rep_st_dt = to_nepali(f"{r_row.get('देखि साल','')}/{r_row.get('देखि महिना','')}/{r_row.get('देखि गते','')}")
-        rep_en_dt = to_nepali(f"{r_row.get('सम्म साल','')}/{r_row.get('सम्म महिना','')}/{r_row.get('सम्म गते','')}")
+        rep_name = _get_col_val(r_row, ["कर्मचारीको नाम", "नाम"])
+        rep_post = _get_col_val(r_row, ["पद"])
+        rep_place = _get_col_val(r_row, ["भ्रमण गर्ने स्थान", "स्थान"])
+        rep_purp = _get_col_val(r_row, ["उद्देश्य", "उदेश्य"])
+        rep_prog = _get_col_val(r_row, ["कार्यक्रम"])
+        rep_days = to_nepali(_get_col_val(r_row, ["ज.दिन", "दिन"]))
+        rep_ord_dt = to_nepali(f"{_get_col_val(r_row, ['आदेश साल'])}/{_get_col_val(r_row, ['आदेश महिना'])}/{_get_col_val(r_row, ['आदेश गते'])}")
+        rep_st_dt = to_nepali(f"{_get_col_val(r_row, ['देखि साल'])}/{_get_col_val(r_row, ['देखि महिना'])}/{_get_col_val(r_row, ['देखि गते'])}")
+        rep_en_dt = to_nepali(f"{_get_col_val(r_row, ['सम्म साल'])}/{_get_col_val(r_row, ['सम्म महिना'])}/{_get_col_val(r_row, ['सम्म गते'])}")
 
         st.info(f"👤 **{rep_name}** ({rep_post}) | स्थान: **{rep_place}** | अवधि: **{rep_st_dt} देखि {rep_en_dt}** ({rep_days} दिन)")
-        rep_date_in = st.text_input("प्रतिवेदन पेश गरेको मिति", value=rep_en_dt, key="rep_dt")
-        rep_purpose_in = st.text_area("१. भ्रमणको उद्देश्य", value=rep_purp, height=70, key="rep_p")
-        rep_work_in = st.text_area("२. सम्पादित मुख्य मुख्य काम (बुँदागत रूपमा लेख्नुहोस्)", height=120, key="rep_w")
-        rep_ach_in = st.text_area("३. सिकाइ तथा उपलब्धि", height=90, key="rep_a")
-        rep_sug_in = st.text_area("४. सारांश तथा सुझावहरू", height=90, key="rep_s")
-        rep_att_in = st.text_input("५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण", value="भ्रमण आदेश, हाजिरी प्रमाणित पत्र तथा टिकट/बिलहरू", key="rep_att")
+        rep_date_in = st.text_input("प्रतिवेदन पेश गरेको मिति", value=rep_en_dt, key=f"rep_dt_{sel_sn_rep}")
+        rep_purpose_in = st.text_area("१. भ्रमणको उद्देश्य", value=rep_purp, height=70, key=f"rep_p_{sel_sn_rep}")
+        rep_work_in = st.text_area("२. सम्पादित मुख्य मुख्य काम (बुँदागत रूपमा लेख्नुहोस्)", height=120, key=f"rep_w_{sel_sn_rep}")
+        rep_ach_in = st.text_area("३. सिकाइ तथा उपलब्धि", height=90, key=f"rep_a_{sel_sn_rep}")
+        rep_sug_in = st.text_area("४. सारांश तथा सुझावहरू", height=90, key=f"rep_s_{sel_sn_rep}")
+        rep_att_in = st.text_input("५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण", value="भ्रमण आदेश, हाजिरी प्रमाणित पत्र तथा टिकट/बिलहरू", key=f"rep_att_{sel_sn_rep}")
 
         if st.button("📥 भ्रमण प्रतिवेदन (Word) तयार गर्नुहोस्", type="primary", key="btn_rep"):
             rep_ctx = {
@@ -410,9 +571,9 @@ with tab3:
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
 
-# ==================== TAB 4: TRAVEL EXPENSE BILL (402) ====================
+# ==================== TAB 4: TRAVEL EXPENSE BILL (224) ====================
 with tab4:
-    st.subheader("🧾 भ्रमण खर्च बिल (म.ले.प. फा.नं. ४०२)")
+    st.subheader("🧾 भ्रमण खर्च बिल (म.ले.प. फारम नं. २२४)")
     if records_df.empty:
         st.info("पहिले भ्रमण आदेश दर्ता भएको हुनुपर्छ।")
     else:
@@ -420,116 +581,164 @@ with tab4:
         sel_sn_bill = st.selectbox("भ्रमण आदेश नं. छान्नुहोस्", sn_options_bill, key="bill_sn")
         b_row = records_df[records_df["क्र.सं."].astype(str) == sel_sn_bill].iloc[0]
 
-        b_name = str(b_row.get("कर्मचारीको नाम", ""))
-        b_post = str(b_row.get("पद", ""))
-        b_emp_id = to_nepali(b_row.get("संकेत नं.", ""))
-        b_place = str(b_row.get("भ्रमण गर्ने स्थान", ""))
-        b_purp = str(b_row.get("भ्रमणको उद्देश्य", ""))
-        b_prog = str(b_row.get("कार्यक्रम", ""))
-        b_ord_dt = to_nepali(f"{b_row.get('आदेश साल','')}/{b_row.get('आदेश महिना','')}/{b_row.get('आदेश गते','')}")
-        b_st_dt = to_nepali(f"{b_row.get('देखि साल','')}/{b_row.get('देखि महिना','')}/{b_row.get('देखि गते','')}")
-        b_en_dt = to_nepali(f"{b_row.get('सम्म साल','')}/{b_row.get('सम्म महिना','')}/{b_row.get('सम्म गते','')}")
+        b_name = _get_col_val(b_row, ["कर्मचारीको नाम", "नाम"])
+        b_post = _get_col_val(b_row, ["पद"])
+        b_emp_id = to_nepali(_get_col_val(b_row, ["संकेत"]))
+        b_place = _get_col_val(b_row, ["भ्रमण गर्ने स्थान", "स्थान"])
+        b_purp = _get_col_val(b_row, ["उद्देश्य", "उदेश्य"])
+        b_prog = _get_col_val(b_row, ["कार्यक्रम"])
+        b_ord_dt = to_nepali(f"{_get_col_val(b_row, ['आदेश साल'])}-{_get_col_val(b_row, ['आदेश महिना'])}-{_get_col_val(b_row, ['आदेश गते'])}")
+        b_st_dt = to_nepali(f"{_get_col_val(b_row, ['देखि साल'])}-{_get_col_val(b_row, ['देखि महिना'])}-{_get_col_val(b_row, ['देखि गते'])}")
+        b_en_dt = to_nepali(f"{_get_col_val(b_row, ['सम्म साल'])}-{_get_col_val(b_row, ['सम्म महिना'])}-{_get_col_val(b_row, ['सम्म गते'])}")
         try:
-            b_adv_num = float(to_english(str(b_row.get("पेश्की", "0"))).replace(",", "") or 0)
+            b_adv_num = float(to_english(_get_col_val(b_row, ["पेश्की"], "0")).replace(",", "") or 0)
         except Exception:
             b_adv_num = 0.0
 
         perm_addr_default = ""
-        if not emp_df.empty and "नाम" in emp_df.columns and "स्थायी ठेगाना" in emp_df.columns:
-            m_emp = emp_df[emp_df["नाम"] == b_name]
-            if not m_emp.empty:
-                perm_addr_default = str(m_emp.iloc[0].get("स्थायी ठेगाना", ""))
+        if not emp_df.empty:
+            emp_df.columns = [str(c).strip() for c in emp_df.columns]
+            addr_col = next((c for c in emp_df.columns if "ठेगाना" in c), None)
+            if "नाम" in emp_df.columns and addr_col:
+                m_emp = emp_df[emp_df["नाम"].astype(str).str.strip() == b_name.strip()]
+                if not m_emp.empty:
+                    perm_addr_default = str(m_emp.iloc[0].get(addr_col, "")).strip()
 
-        st.info(f"👤 **{b_name}** ({b_post}) | आदेश मिति: **{b_ord_dt}** | पेश्की: **रु. {to_nepali(int(b_adv_num))}**")
-        bc1, bc2, bc3 = st.columns(3)
-        perm_addr_in = bc1.text_input("स्थायी ठेगाना", value=perm_addr_default, key="b_addr")
-        receipt_cnt_in = bc2.text_input("नत्थी रसिद बिल संख्या", value="२", key="b_rcpt")
-        rep_reg_in = bc3.text_input("भ्रमण प्रतिवेदन दर्ता नं.", value="", key="b_reg")
+        st.info(f"👤 **{b_name}** ({b_post}) | आदेश नं. **{to_nepali(sel_sn_bill)}** (मिति: **{b_ord_dt}**) | उद्देश्य: **{b_purp}**")
+        bc1, bc2, bc3, bc4 = st.columns(4)
+        perm_addr_in = bc1.text_input("स्थायी ठेगाना", value=perm_addr_default, key=f"b_addr_{sel_sn_bill}")
+        receipt_cnt_in = bc2.text_input("नत्थी रसिद बिल संख्या", value="२", key=f"b_rcpt_{sel_sn_bill}")
+        rep_reg_in = bc3.text_input("भ्रमण प्रतिवेदन दर्ता नं.", value="", key=f"b_reg_{sel_sn_bill}")
+        adv_in = bc4.number_input("भ्रमण पेश्की रकम (रु.)", min_value=0.0, value=b_adv_num, step=500.0, key=f"b_adv_{sel_sn_bill}")
 
-        st.markdown("**१. जाने यात्रा विवरण:**")
-        g1, g2, g3, g4 = st.columns(4)
-        go_from = g1.text_input("प्रस्थान स्थान", value="सुर्खेत", key="gf")
-        go_date = g2.text_input("प्रस्थान मिति", value=b_st_dt, key="gd")
-        go_to = g3.text_input("पहुँच स्थान", value=b_place, key="gt")
-        go_arr_date = g4.text_input("पहुँच मिति", value=b_st_dt, key="gad")
-        g5, g6, g7, g8 = st.columns(4)
-        go_mode = g5.text_input("भ्रमण साधन", value="भाडाको गाडी", key="gm")
-        go_fare = g6.number_input("जाने यातायात खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key="gfare")
-        go_days = g7.number_input("जाने दिन", min_value=0.0, value=1.0, step=0.25, key="gdays")
-        rate_go = g8.number_input("दैनिक भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key="rgo")
-
-        st.markdown("**२. कार्यक्षेत्र बसाइ विवरण:**")
-        s1, s2, s3 = st.columns([2, 1, 1])
-        stay_note = s1.text_input("कार्यक्षेत्र बसाइ विवरण", value=f"{b_place}मा कार्य सम्पादन गरेको", key="snote")
-        stay_days = s2.number_input("कार्यक्षेत्र दिन", min_value=0.0, value=0.0, step=0.5, key="sdays")
-        rate_stay = s3.number_input("कार्यक्षेत्र भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key="rstay")
-
-        st.markdown("**३. फर्कने यात्रा विवरण (अन्तिम दिन सामान्यतया ०.२५ भत्ता):**")
-        r1, r2, r3, r4 = st.columns(4)
-        ret_from = r1.text_input("फर्कने प्रस्थान स्थान", value=b_place, key="rf")
-        ret_date = r2.text_input("फर्कने मिति", value=b_en_dt, key="rd")
-        ret_to = r3.text_input("फर्कने पहुँच स्थान", value="सुर्खेत", key="rt")
-        ret_arr_date = r4.text_input("फर्कने पहुँच मिति", value=b_en_dt, key="rad")
-        r5, r6, r7, r8 = st.columns(4)
-        ret_mode = r5.text_input("फर्कने साधन", value="भाडाको गाडी", key="rm")
-        ret_fare = r6.number_input("फर्कने यातायात खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key="rfare")
-        ret_days = r7.number_input("फर्कने दिन (०.२५)", min_value=0.0, value=0.25, step=0.25, key="rdays")
-        rate_ret = r8.number_input("फर्कने भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key="rret")
-
-        f1, f2, f3 = st.columns(3)
-        misc_desc = f1.text_input("फुटकर खर्च विवरण (भएमा)", value="", key="mdesc")
-        misc_amt = f2.number_input("फुटकर खर्च रकम (रु.)", min_value=0.0, value=0.0, step=50.0, key="mamt")
-        bill_date_in = f3.text_input("बिल पेश गरेको मिति", value=b_en_dt, key="bdt")
-
-        go_da_tot = round(go_days * rate_go, 2)
-        stay_da_tot = round(stay_days * rate_stay, 2)
-        ret_da_tot = round(ret_days * rate_ret, 2)
-        go_row_tot = round(go_fare + go_da_tot + misc_amt, 2)
-        stay_row_tot = round(stay_da_tot, 2)
-        ret_row_tot = round(ret_fare + ret_da_tot, 2)
-
-        tot_fare = round(go_fare + ret_fare, 2)
-        tot_days = round(go_days + stay_days + ret_days, 2)
-        tot_da = round(go_da_tot + stay_da_tot + ret_da_tot, 2)
-        tot_misc = round(misc_amt, 2)
-        grand_total = round(tot_fare + tot_da + tot_misc, 2)
-        net_payable = round(grand_total - b_adv_num, 2)
+        trip_type = st.radio(
+            "भ्रमणको चरण छान्नुहोस्:",
+            ["१ गन्तव्य (त का सुर्खेत ➔ गन्तव्य ➔ त का सुर्खेत)", "२ गन्तव्य (त का सुर्खेत ➔ स्थान १ ➔ स्थान २ ➔ त का सुर्खेत)"],
+            horizontal=True, key="trip_type"
+        )
 
         def fmt_num(n):
             return to_nepali(int(n)) if n == int(n) else to_nepali(f"{n:.2f}")
 
-        st.success(f"💰 भ्रमण खर्च: **रु. {fmt_num(tot_fare)}** | दैनिक भत्ता ({fmt_num(tot_days)} दिन): **रु. {fmt_num(tot_da)}** | कुल जम्मा: **रु. {fmt_num(grand_total)}** | खुद भुक्तानी: **रु. {fmt_num(net_payable)}**")
+        st.markdown("**चरण १: त का सुर्खेत बाट प्रस्थान**")
+        g1, g2, g3, g4 = st.columns(4)
+        go_from = g1.text_input("प्रस्थान स्थान", value="त का सुर्खेत", key=f"gf_{sel_sn_bill}")
+        go_date = g2.text_input("प्रस्थान मिति", value=b_st_dt, key=f"gd_{sel_sn_bill}")
+        go_to = g3.text_input("पहुँच स्थान (गन्तव्य १)", value=b_place, key=f"gt_{sel_sn_bill}")
+        go_arr_date = g4.text_input("पहुँच मिति", value=b_st_dt, key=f"gad_{sel_sn_bill}")
+        g5, g6, g7, g8 = st.columns(4)
+        go_mode = g5.text_input("भ्रमण साधन", value="जिप", key=f"gm_{sel_sn_bill}")
+        go_fare = g6.number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"gfare_{sel_sn_bill}")
+        go_days = g7.number_input("दैनिक भत्ता दिन", min_value=0.0, value=1.0, step=0.25, key=f"gdays_{sel_sn_bill}")
+        rate_go = g8.number_input("भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key=f"rgo_{sel_sn_bill}")
+
+        st.markdown("**कार्यक्षेत्र बसाइ विवरण:**")
+        s1, s2, s3 = st.columns([2, 1, 1])
+        stay_note = s1.text_input("कार्य विवरण", value=f"{go_to}मा रही कार्य गरेको", key=f"snote_{sel_sn_bill}")
+        stay_days = s2.number_input("बसाइ दिन", min_value=0.0, value=0.0, step=0.5, key=f"sdays_{sel_sn_bill}")
+        rate_stay = s3.number_input("बसाइ भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rstay_{sel_sn_bill}")
+
+        mid_fare = mid_days = rate_mid = mid_stay_days = rate_mid_stay = 0.0
+        mid_from = mid_date = mid_to = mid_arr_date = mid_mode = mid_stay_note = ""
+        if "२ गन्तव्य" in trip_type:
+            st.markdown("**चरण २: गन्तव्य १ बाट अर्को स्थान (गन्तव्य २) प्रस्थान**")
+            m1, m2, m3, m4 = st.columns(4)
+            mid_from = m1.text_input("प्रस्थान स्थान (गन्तव्य १)", value=go_to, key=f"mf_{sel_sn_bill}")
+            mid_date = m2.text_input("प्रस्थान मिति", value=b_st_dt, key=f"md_{sel_sn_bill}")
+            mid_to = m3.text_input("पहुँच स्थान (गन्तव्य २)", value="", key=f"mt_{sel_sn_bill}")
+            mid_arr_date = m4.text_input("पहुँच मिति", value=b_st_dt, key=f"mad_{sel_sn_bill}")
+            m5, m6, m7, m8 = st.columns(4)
+            mid_mode = m5.text_input("भ्रमण साधन", value="जिप", key=f"mm_{sel_sn_bill}")
+            mid_fare = m6.number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"mfare_{sel_sn_bill}")
+            mid_days = m7.number_input("दैनिक भत्ता दिन", min_value=0.0, value=1.0, step=0.25, key=f"mdays_{sel_sn_bill}")
+            rate_mid = m8.number_input("भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rmid_{sel_sn_bill}")
+
+            ms1, ms2, ms3 = st.columns([2, 1, 1])
+            mid_stay_note = ms1.text_input("गन्तव्य २ बसाइ विवरण", value=f"{mid_to}मा रही कार्य गरेको", key=f"msnote_{sel_sn_bill}")
+            mid_stay_days = ms2.number_input("गन्तव्य २ बसाइ दिन", min_value=0.0, value=0.0, step=0.5, key=f"msdays_{sel_sn_bill}")
+            rate_mid_stay = ms3.number_input("गन्तव्य २ भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rmstay_{sel_sn_bill}")
+
+        last_origin = mid_to if ("२ गन्तव्य" in trip_type and mid_to.strip()) else go_to
+        st.markdown("**अन्तिम चरण: कार्यालय (त का सुर्खेत) फर्किएको विवरण**")
+        r1, r2, r3, r4 = st.columns(4)
+        ret_from = r1.text_input("फर्कने प्रस्थान स्थान", value=last_origin, key=f"rf_{sel_sn_bill}")
+        ret_date = r2.text_input("फर्कने मिति", value=b_en_dt, key=f"rd_{sel_sn_bill}")
+        ret_to = r3.text_input("अन्तिम पहुँच स्थान", value="त का सुर्खेत", key=f"rt_{sel_sn_bill}")
+        ret_arr_date = r4.text_input("फर्किएको मिति", value=b_en_dt, key=f"rad_{sel_sn_bill}")
+        r5, r6, r7, r8 = st.columns(4)
+        ret_mode = r5.text_input("फर्कने साधन", value="जिप", key=f"rm_{sel_sn_bill}")
+        ret_fare = r6.number_input("फर्कने यातायात खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"rfare_{sel_sn_bill}")
+        ret_days = r7.number_input("फर्कने दिन (०.२५)", min_value=0.0, value=0.25, step=0.25, key=f"rdays_{sel_sn_bill}")
+        rate_ret = r8.number_input("फर्कने भत्ता दर (रु.)", min_value=0.0, value=rate_go, step=100.0, key=f"rret_{sel_sn_bill}")
+
+        f1, f2, f3 = st.columns(3)
+        misc_desc = f1.text_input("फुटकर खर्च विवरण (भएमा)", value="", key=f"mdesc_{sel_sn_bill}")
+        misc_amt = f2.number_input("फुटकर खर्च रकम (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"mamt_{sel_sn_bill}")
+        bill_date_in = f3.text_input("बिल पेश गरेको मिति", value=b_en_dt, key=f"bdt_{sel_sn_bill}")
+
+        rows_for_doc = []
+        go_da = round(go_days * rate_go, 2)
+        rows_for_doc.append({
+            "is_stay": False, "from": go_from, "from_dt": to_nepali(go_date), "to": go_to, "to_dt": to_nepali(go_arr_date),
+            "mode": go_mode, "fare": fmt_num(go_fare), "days": fmt_num(go_days), "rate": fmt_num(rate_go),
+            "da_tot": fmt_num(go_da), "misc_desc": misc_desc, "misc_amt": fmt_num(misc_amt) if misc_amt > 0 else "",
+            "row_tot": fmt_num(go_fare + go_da + misc_amt)
+        })
+        stay_da = round(stay_days * rate_stay, 2)
+        if stay_days > 0:
+            rows_for_doc.append({
+                "is_stay": True, "note": stay_note, "fare": "०", "days": fmt_num(stay_days), "rate": fmt_num(rate_stay),
+                "da_tot": fmt_num(stay_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(stay_da)
+            })
+
+        mid_da = round(mid_days * rate_mid, 2)
+        mid_stay_da = round(mid_stay_days * rate_mid_stay, 2)
+        if "२ गन्तव्य" in trip_type:
+            rows_for_doc.append({
+                "is_stay": False, "from": mid_from, "from_dt": to_nepali(mid_date), "to": mid_to, "to_dt": to_nepali(mid_arr_date),
+                "mode": mid_mode, "fare": fmt_num(mid_fare), "days": fmt_num(mid_days), "rate": fmt_num(rate_mid),
+                "da_tot": fmt_num(mid_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(mid_fare + mid_da)
+            })
+            if mid_stay_days > 0:
+                rows_for_doc.append({
+                    "is_stay": True, "note": mid_stay_note, "fare": "०", "days": fmt_num(mid_stay_days), "rate": fmt_num(rate_mid_stay),
+                    "da_tot": fmt_num(mid_stay_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(mid_stay_da)
+                })
+
+        ret_da = round(ret_days * rate_ret, 2)
+        rows_for_doc.append({
+            "is_stay": False, "from": ret_from, "from_dt": to_nepali(ret_date), "to": ret_to, "to_dt": to_nepali(ret_arr_date),
+            "mode": ret_mode, "fare": fmt_num(ret_fare), "days": fmt_num(ret_days), "rate": fmt_num(rate_ret),
+            "da_tot": fmt_num(ret_da), "misc_desc": "", "misc_amt": "", "row_tot": fmt_num(ret_fare + ret_da)
+        })
+
+        tot_fare = round(go_fare + mid_fare + ret_fare, 2)
+        tot_days = round(go_days + stay_days + mid_days + mid_stay_days + ret_days, 2)
+        tot_da = round(go_da + stay_da + mid_da + mid_stay_da + ret_da, 2)
+        tot_misc = round(misc_amt, 2)
+        grand_total = round(tot_fare + tot_da + tot_misc, 2)
+        net_payable = round(grand_total - adv_in, 2)
+
+        st.success(f"💰 भ्रमण खर्च: **रु. {fmt_num(tot_fare)}** | दैनिक भत्ता ({fmt_num(tot_days)} दिन): **रु. {fmt_num(tot_da)}** | कुल जम्मा: **रु. {fmt_num(grand_total)}** | पेश्की: **रु. {fmt_num(adv_in)}** | खुद भुक्तानी: **रु. {fmt_num(net_payable)}**")
 
         if st.button("📥 भ्रमण खर्च बिल (Word) डाउनलोड गर्नुहोस्", type="primary", key="btn_bill"):
-            bill_ctx = {
+            info_ctx = {
                 "name": b_name, "post": b_post, "emp_id": b_emp_id,
                 "sn": to_nepali(sel_sn_bill), "order_date": b_ord_dt,
                 "receipt_count": to_nepali(receipt_cnt_in), "rep_reg_no": to_nepali(rep_reg_in),
                 "purpose": b_purp, "perm_address": perm_addr_in, "program": b_prog,
-                "go_from": go_from, "go_date": to_nepali(go_date), "go_to": go_to, "go_arr_date": to_nepali(go_arr_date),
-                "go_mode": go_mode, "go_fare": fmt_num(go_fare), "go_days": fmt_num(go_days), "rate_go": fmt_num(rate_go),
-                "go_da_tot": fmt_num(go_da_tot), "go_misc_desc": misc_desc, "go_misc_amt": fmt_num(misc_amt) if misc_amt > 0 else "",
-                "go_row_tot": fmt_num(go_row_tot),
-                "stay_note": stay_note, "stay_days": fmt_num(stay_days) if stay_days > 0 else "",
-                "rate_stay": fmt_num(rate_stay) if stay_days > 0 else "", "stay_da_tot": fmt_num(stay_da_tot) if stay_days > 0 else "",
-                "stay_misc_desc": "", "stay_misc_amt": "", "stay_row_tot": fmt_num(stay_row_tot) if stay_days > 0 else "",
-                "ret_from": ret_from, "ret_date": to_nepali(ret_date), "ret_to": ret_to, "ret_arr_date": to_nepali(ret_arr_date),
-                "ret_mode": ret_mode, "ret_fare": fmt_num(ret_fare), "ret_days": fmt_num(ret_days), "rate_ret": fmt_num(rate_ret),
-                "ret_da_tot": fmt_num(ret_da_tot), "ret_misc_desc": "", "ret_misc_amt": "", "ret_row_tot": fmt_num(ret_row_tot),
-                "tot_fare": fmt_num(tot_fare), "tot_days": fmt_num(tot_days), "tot_da": fmt_num(tot_da),
-                "tot_misc": fmt_num(tot_misc), "grand_total": fmt_num(grand_total),
-                "advance": fmt_num(b_adv_num), "net_payable": fmt_num(net_payable),
                 "bill_date": to_nepali(bill_date_in)
             }
-            bdoc = DocxTemplate("bill_template.docx")
-            bdoc.render(bill_ctx)
-            bbio = io.BytesIO()
-            bdoc.save(bbio)
-            bbio.seek(0)
+            totals_ctx = {
+                "tot_fare": fmt_num(tot_fare), "tot_da": fmt_num(tot_da),
+                "tot_misc": fmt_num(tot_misc) if tot_misc > 0 else "०",
+                "grand_total": fmt_num(grand_total), "advance": fmt_num(adv_in),
+                "net_payable": fmt_num(net_payable)
+            }
+            bbio = build_dynamic_bill_docx(info_ctx, rows_for_doc, totals_ctx)
             st.download_button(
                 label=f"⬇️ भ्रमण खर्च बिल (आदेश नं. {to_nepali(sel_sn_bill)}) डाउनलोड गर्नुहोस्",
                 data=bbio,
-                file_name=f"Bhraman_Bill_402_{sel_sn_bill}_{b_name}.docx",
+                file_name=f"Bhraman_Bill_224_{sel_sn_bill}_{b_name}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
-
