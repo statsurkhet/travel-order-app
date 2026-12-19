@@ -6,6 +6,7 @@ import pandas as pd
 from docxtpl import DocxTemplate
 import io
 import nepali_datetime
+k_code = ""
 
 NEPALI_MONTHS = {
     1: "१ (वैशाख)", 2: "२ (जेठ)", 3: "३ (असार)", 4: "४ (साउन)",
