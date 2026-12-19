@@ -25,6 +25,21 @@ def to_nepali(val):
     return str(val).translate(eng_to_nep)
 
 st.set_page_config(page_title="अनलाइन भ्रमण आदेश - तथ्याङ्क समन्वय कार्यालय", page_icon="✈️", layout="wide")
+# ==================== SIMPLE PASSWORD LOCK ====================
+if "authenticated" not in st.session_state:
+    st.session_state.authenticated = False
+
+if not st.session_state.authenticated:
+    st.title("🔒 तथ्याङ्क समन्वय कार्यालय, सुर्खेत")
+    st.subheader("भ्रमण व्यवस्थापन प्रणाली लगइन")
+    pin_in = st.text_input("कार्यालयको पासवर्ड (Password) लेख्नुहोस्:", type="password")
+    if st.button("प्रवेश गर्नुहोस्", type="primary"):
+        if pin_in == "Surkhet@204":
+            st.session_state.authenticated = True
+            st.rerun()
+        else:
+            st.error("❌ पासवर्ड मिलेन! कृपया सही पासवर्ड राख्नुहोस्।")
+    st.stop()
 
 # Google Sheets Connection
 
