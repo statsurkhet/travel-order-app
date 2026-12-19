@@ -388,21 +388,21 @@ def _get_col_val(row, keywords, default=""):
                     return val
     return default
 
-def ensure_report_template():
+def build_report_docx(rep_ctx):
     doc_r = Document()
     for s in doc_r.sections:
-        s.top_margin, s.bottom_margin = Inches(0.5), Inches(0.5)
+        s.top_margin, s.bottom_margin = Inches(0.45), Inches(0.45)
         s.left_margin, s.right_margin = Inches(0.65), Inches(0.65)
 
     _add_letterhead(doc_r, is_landscape=False)
 
     p_title = doc_r.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_title.paragraph_format.space_before = Pt(6)
-    p_title.paragraph_format.space_after = Pt(6)
+    p_title.paragraph_format.space_before = Pt(5)
+    p_title.paragraph_format.space_after = Pt(5)
     r_ttl = p_title.add_run("भ्रमण प्रतिवेदन")
     r_ttl.underline = True
-    _set_font(r_ttl, 13.5, True)
+    _set_font(r_ttl, 14, True)
 
     t1 = doc_r.add_table(rows=4, cols=1)
     t1.autofit = False
@@ -410,13 +410,13 @@ def ensure_report_template():
     _hide_all_borders(t1)
 
     front_lines = [
-        "भ्रमण आदेश नं.: {{sn}}          (आदेश मिति: {{order_date}})",
-        "भ्रमण टोली प्रमुख: {{name}}          पद: {{post}}",
-        "भ्रमण अवधि: {{start_date}}     देखी     {{end_date}} सम्म ({{days}} दिन)",
-        "भ्रमण स्थान: {{place}}"
+        f"भ्रमण आदेश नं.: {rep_ctx['sn']}          (आदेश मिति: {rep_ctx['order_date']})",
+        f"भ्रमण टोली प्रमुख: {rep_ctx['name']}",
+        f"भ्रमण अवधि: {rep_ctx['start_date']}     देखी     {rep_ctx['end_date']} सम्म ({rep_ctx['days']} दिन)",
+        f"भ्रमण स्थान: {rep_ctx['place']}"
     ]
     for i, line_txt in enumerate(front_lines):
-        _cell_txt(t1.cell(i, 0), line_txt, 10.5)
+        _cell_txt(t1.cell(i, 0), line_txt, 11.5)
 
     p_gap = doc_r.add_paragraph()
     p_gap.paragraph_format.space_before = Pt(2)
@@ -424,20 +424,25 @@ def ensure_report_template():
 
     t2 = doc_r.add_table(rows=10, cols=1)
     t2.style = "Table Grid"
-    for idx, (ttl, tg) in enumerate([
-        ("१. भ्रमणको उद्देश्य:", "{{purpose}}"),
-        ("२. सम्पादित मुख्य मुख्य काम:", "{{main_work}}"),
-        ("३. सिकाइ तथा उपलब्धि:", "{{achievements}}"),
-        ("४. सारांश तथा सुझावहरू:", "{{suggestions}}"),
-        ("५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण:", "{{attachments}}")
+    for idx, (ttl, val_txt) in enumerate([
+        ("१. भ्रमणको उद्देश्य:", rep_ctx["purpose"]),
+        ("२. सम्पादित मुख्य मुख्य काम:", rep_ctx["main_work"]),
+        ("३. सिकाइ तथा उपलब्धि:", rep_ctx["achievements"]),
+        ("४. सारांश तथा सुझावहरू:", rep_ctx["suggestions"]),
+        ("५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण:", rep_ctx["attachments"])
     ]):
-        _cell_txt(t2.cell(idx * 2, 0), ttl, 10.5, True)
-        _cell_txt(t2.cell(idx * 2 + 1, 0), f"{tg}\n", 10)
+        _cell_txt(t2.cell(idx * 2, 0), ttl, 11.5, True)
+        _cell_txt(t2.cell(idx * 2 + 1, 0), f"{val_txt}\n", 11)
 
     ps = doc_r.add_paragraph()
-    ps.paragraph_format.space_before = Pt(24)
-    _set_font(ps.add_run("..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {{name}}\nपद: {{post}}\nमिति: {{rep_date}}"), 10.5)
-    doc_r.save("report_template.docx")
+    ps.paragraph_format.space_before = Pt(18)
+    _set_font(ps.add_run(f"..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {rep_ctx['name']}\nपद: {rep_ctx['post']}\nमिति: {rep_ctx['rep_date']}"), 11.5)
+
+    rbio = io.BytesIO()
+    doc_r.save(rbio)
+    rbio.seek(0)
+    return rbio
+
 
 def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     doc_b = Document()
@@ -605,14 +610,25 @@ with tab3:
         rep_post = _get_col_val(r_row, ["पद"])
         rep_place = _get_col_val(r_row, ["भ्रमण गर्ने स्थान", "स्थान"])
         rep_purp = _get_col_val(r_row, ["उद्देश्य", "उदेश्य"])
-        rep_prog = _get_col_val(r_row, ["कार्यक्रम"])
-        rep_days = to_nepali(_get_col_val(r_row, ["ज.दिन", "दिन"]))
         rep_ord_dt = to_nepali(f"{_get_col_val(r_row, ['आदेश साल'])}/{_get_col_val(r_row, ['आदेश महिना'])}/{_get_col_val(r_row, ['आदेश गते'])}")
         rep_st_dt = to_nepali(f"{_get_col_val(r_row, ['देखि साल'])}/{_get_col_val(r_row, ['देखि महिना'])}/{_get_col_val(r_row, ['देखि गते'])}")
         rep_en_dt = to_nepali(f"{_get_col_val(r_row, ['सम्म साल'])}/{_get_col_val(r_row, ['सम्म महिना'])}/{_get_col_val(r_row, ['सम्म गते'])}")
 
+        rep_days_raw = _get_col_val(r_row, ["ज.दिन", "जम्मा दिन", "कुल दिन", "दिन"])
+        if not rep_days_raw:
+            try:
+                g1 = int(to_english(_get_col_val(r_row, ["देखि गते"])))
+                g2 = int(to_english(_get_col_val(r_row, ["सम्म गते"])))
+                if g2 >= g1:
+                    rep_days_raw = str(g2 - g1 + 1)
+            except Exception:
+                rep_days_raw = ""
+        rep_days = to_nepali(rep_days_raw) if rep_days_raw else ""
+
         st.info(f"👤 **{rep_name}** ({rep_post}) | स्थान: **{rep_place}** | अवधि: **{rep_st_dt} देखि {rep_en_dt}** ({rep_days} दिन)")
-        rep_date_in = st.text_input("प्रतिवेदन पेश गरेको मिति", value=rep_en_dt, key=f"rep_dt_{sel_sn_rep}")
+        rc1, rc2 = st.columns(2)
+        rep_date_in = rc1.text_input("प्रतिवेदन पेश गरेको मिति", value=rep_en_dt, key=f"rep_dt_{sel_sn_rep}")
+        rep_days_in = rc2.text_input("जम्मा भ्रमण दिन", value=rep_days, key=f"rep_dy_{sel_sn_rep}")
         rep_purpose_in = st.text_area("१. भ्रमणको उद्देश्य", value=rep_purp, height=70, key=f"rep_p_{sel_sn_rep}")
         rep_work_in = st.text_area("२. सम्पादित मुख्य मुख्य काम (बुँदागत रूपमा लेख्नुहोस्)", height=120, key=f"rep_w_{sel_sn_rep}")
         rep_ach_in = st.text_area("३. सिकाइ तथा उपलब्धि", height=90, key=f"rep_a_{sel_sn_rep}")
@@ -623,22 +639,19 @@ with tab3:
             rep_ctx = {
                 "sn": to_nepali(sel_sn_rep), "order_date": rep_ord_dt,
                 "name": rep_name, "post": rep_post,
-                "start_date": rep_st_dt, "end_date": rep_en_dt, "days": rep_days,
-                "place": rep_place, "program": rep_prog, "rep_date": to_nepali(rep_date_in),
+                "start_date": rep_st_dt, "end_date": rep_en_dt, "days": to_nepali(rep_days_in),
+                "place": rep_place, "rep_date": to_nepali(rep_date_in),
                 "purpose": rep_purpose_in, "main_work": rep_work_in,
                 "achievements": rep_ach_in, "suggestions": rep_sug_in, "attachments": rep_att_in
             }
-            rdoc = DocxTemplate("report_template.docx")
-            rdoc.render(rep_ctx)
-            rbio = io.BytesIO()
-            rdoc.save(rbio)
-            rbio.seek(0)
+            rbio = build_report_docx(rep_ctx)
             st.download_button(
                 label=f"⬇️ भ्रमण प्रतिवेदन (आदेश नं. {to_nepali(sel_sn_rep)}) डाउनलोड गर्नुहोस्",
                 data=rbio,
                 file_name=f"Bhraman_Pratibedan_{sel_sn_rep}_{rep_name}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
+
 
 # ==================== TAB 4: TRAVEL EXPENSE BILL (224) ====================
 with tab4:
