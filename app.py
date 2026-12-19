@@ -1099,7 +1099,8 @@ if "records_ws" in globals():
                 _nb_cell(tbl_nb.cell(ri, 0), it["idx"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
                 _nb_cell(tbl_nb.cell(ri, 1), it["sn"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
                 _nb_cell(tbl_nb.cell(ri, 2), it["ord_dt"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
-                _nb_cell(tbl_nb.cell(ri, 3), f"{it['place']} ({it['purpose']})", size=10, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT)
+                _nb_cell(tbl_nb.cell(ri, 3), f"{it['place']} - {it['purpose']}" if it['purpose'] else it['place'], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT)
+
                 _nb_cell(tbl_nb.cell(ri, 4), it["period"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
                 _nb_cell(tbl_nb.cell(ri, 5), to_nepali(it["amt"]), size=10, bold=False, align=WD_ALIGN_PARAGRAPH.RIGHT)
 
@@ -1120,7 +1121,8 @@ if "records_ws" in globals():
                 "निवेदक\n"
                 f"नाम: {sel_app_emp}\n"
                 f"पद: {emp_post_txt}\n"
-                "तथ्याङ्क समन्वय कार्यालय",
+                "तथ्याङ्क समन्वय कार्यालय, सुर्खेत",
+
                 size=11.5
             )
 
