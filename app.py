@@ -763,7 +763,8 @@ with tab4:
             leg_mode = c5.text_input("भ्रमण साधन", value="जिप", key=f"lm_{sel_sn_bill}_{idx}")
             leg_fare = c6.number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"lfare_{sel_sn_bill}_{idx}")
             leg_days = c7.number_input("दैनिक भत्ता दिन", min_value=0.0, value=1.0, step=0.25, key=f"ldays_{sel_sn_bill}_{idx}")
-            leg_rate = c8.number_input("भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key=f"lrate_{sel_sn_bill}_{idx}")
+            leg_rate = c8.number_input("भत्ता दर (रु.)", min_value=0.0, value=auto_rate, step=100.0, key=f"lrate_{sel_sn_bill}_{idx}")
+
             if idx == 1:
                 base_rate = leg_rate
 
