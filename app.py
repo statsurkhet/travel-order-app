@@ -162,7 +162,7 @@ with tab1:
             k_code = ""
 
             all_records = records_ws.get_all_records()
-             for rec in all_records:
+            for rec in all_records:
                 if (str(rec.get("कर्मचारीको नाम", rec.get("नाम", ""))).strip() == emp_name.strip() and
                     str(rec.get("भ्रमण स्थान", "")).strip() == place.strip() and
                     str(rec.get("देखि साल", "")).strip() == str(s_year).strip() and
