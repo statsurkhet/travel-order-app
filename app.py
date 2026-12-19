@@ -133,13 +133,15 @@ with tab1:
         submitted = st.form_submit_button("✅ दर्ता गर्नुहोस् र भ्रमण आदेश तयार पार्नुहोस्")
 
     if submitted:
+          k_code = ""
+
         if not place or not purpose:
             st.warning("कृपया 'भ्रमण गर्ने स्थान' र 'भ्रमण गर्ने उद्देश्य' अनिवार्य भर्नुहोस्।")
         else:
             emp_row = emp_df[emp_df["नाम"] == emp_name].iloc[0]
             emp_id = str(emp_row["संकेत नं."])
             emp_post = str(emp_row["पद"])
-            k_code = ""
+           
 
             if not k_code and not prog_df.empty and "कृ.कोड" in prog_df.columns:
                 matched_prog = prog_df[prog_df["कार्यक्रम"] == program_name]
