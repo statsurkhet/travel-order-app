@@ -1165,7 +1165,12 @@ try:
         l_end_km = lc8.number_input("अन्तिम कि.मि.", min_value=0.0, step=1.0, key="lb_ekm")
         l_fuel = lc9.number_input("इन्धन हालिएको (लिटर)", min_value=0.0, step=0.5, key="lb_fuel")
 
-        l_user = st.text_input("सवारी प्रयोग गर्ने पदाधिकारी/कर्मचारी", placeholder="नाम र पद", key="lb_user")
+        lb_all_recs = records_ws.get_all_records()
+        lb_emp_opts = sorted(list({f"{str(r.get('नाम', r.get('कर्मचारीको नाम', ''))).strip()} ({str(r.get('पद', '')).strip()})" for r in lb_all_recs if str(r.get('नाम', r.get('कर्मचारीको नाम', ''))).strip()}))
+        lb_emp_opts.append("अन्य (हातैले लेख्ने)")
+        l_user_sel = st.selectbox("सवारी प्रयोग गर्ने पदाधिकारी/कर्मचारी छान्नुहोस्", lb_emp_opts, key="lb_user_sel")
+        l_user = st.text_input("अन्य प्रयोगकर्ताको नाम र पद लेख्नुहोस्", key="lb_user_other") if l_user_sel == "अन्य (हातैले लेख्ने)" else l_user_sel
+
         tot_km = max(0.0, l_end_km - l_start_km)
         st.caption(f"📏 जम्मा चलेको दूरी: **{to_nepali(f'{tot_km:.1f}')} कि.मि.**")
 
