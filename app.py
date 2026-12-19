@@ -44,22 +44,27 @@ def generate_word_doc(context):
     doc.save(bio)
     return bio.getvalue()
 
+@st.cache_data(ttl=120)
+def load_sheet_data():
+    sh = get_google_sheet()
+    rec_data = sh.worksheet("Records").get_all_records()
+    emp_data = sh.worksheet("Employees").get_all_records()
+    try:
+        p_df = pd.DataFrame(sh.worksheet("Programs").get_all_records())
+        p_list = p_df["कार्यक्रम"].tolist()
+    except Exception:
+        p_list = ["नेपाल श्रम शक्ति सर्वेक्षण", "स्थानीय तह प्रोफाइल निर्माण", "प्रशासनिक तथा नियमित कार्य", "अन्य"]
+    return pd.DataFrame(rec_data), pd.DataFrame(emp_data), p_list
+
 try:
     sheet = get_google_sheet()
     records_ws = sheet.worksheet("Records")
     emp_ws = sheet.worksheet("Employees")
-    emp_df = pd.DataFrame(emp_ws.get_all_records())
-    
-    try:
-        prog_ws = sheet.worksheet("Programs")
-        prog_df = pd.DataFrame(prog_ws.get_all_records())
-        program_list = prog_df["कार्यक्रम"].tolist()
-    except:
-        prog_df = pd.DataFrame()
-        program_list = ["नेपाल श्रम शक्ति सर्वेक्षण", "स्थानीय तह प्रोफाइल निर्माण", "प्रशासनिक तथा नियमित कार्य", "अन्य"]
+    records_df, emp_df, program_list = load_sheet_data()
 except Exception as e:
     st.error(f"Google Sheet जडान हुन सकेन। विवरण: {e}")
     st.stop()
+
 
 st.title("तथ्याङ्क समन्वय कार्यालय, सुर्खेत")
 st.subheader("अनलाइन अन्तरदेशीय भ्रमण आदेश प्रणाली (म.ले.प. फा.नं. ४०१)")
