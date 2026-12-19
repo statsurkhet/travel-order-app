@@ -133,7 +133,7 @@ with tab1:
         submitted = st.form_submit_button("✅ दर्ता गर्नुहोस् र भ्रमण आदेश तयार पार्नुहोस्")
 
     if submitted:
-          k_code = ""
+        k_code = ""
 
         if not place or not purpose:
             st.warning("कृपया 'भ्रमण गर्ने स्थान' र 'भ्रमण गर्ने उद्देश्य' अनिवार्य भर्नुहोस्।")
