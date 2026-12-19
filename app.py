@@ -937,3 +937,14 @@ if "records_ws" in globals():
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
 
+# ==================== DEVELOPER CREDIT FOOTER ====================
+st.divider()
+st.markdown(
+    """
+    <div style="text-align: center; color: #555555; font-size: 13px; padding: 8px 0;">
+        <b>Developed by:</b> तथ्याङ्क सहायक जनक बोहरा — तथ्याङ्क समन्वय कार्यालय, सुर्खेत<br>
+        <span style="font-size: 11px; color: #888888;">कार्यालयको आन्तरिक प्रशासनिक तथा लेखा प्रयोजनका लागि निर्मित डिजिटल प्रणाली</span>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
