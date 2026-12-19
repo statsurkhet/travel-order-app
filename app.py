@@ -614,16 +614,23 @@ with tab3:
         rep_st_dt = to_nepali(f"{_get_col_val(r_row, ['देखि साल'])}/{_get_col_val(r_row, ['देखि महिना'])}/{_get_col_val(r_row, ['देखि गते'])}")
         rep_en_dt = to_nepali(f"{_get_col_val(r_row, ['सम्म साल'])}/{_get_col_val(r_row, ['सम्म महिना'])}/{_get_col_val(r_row, ['सम्म गते'])}")
 
-        rep_days_raw = _get_col_val(r_row, ["ज.दिन", "जम्मा दिन", "कुल दिन", "दिन"])
+        _nep_to_eng = str.maketrans("०१२३४५६७८९", "0123456789")
+        rep_days_raw = _get_col_val(r_row, ["ज.दिन", "जम्मा दिन", "कुल दिन", "दिन"]).translate(_nep_to_eng).strip()
         if not rep_days_raw:
             try:
-                g1 = int(to_english(_get_col_val(r_row, ["देखि गते"])))
-                g2 = int(to_english(_get_col_val(r_row, ["सम्म गते"])))
-                if g2 >= g1:
-                    rep_days_raw = str(g2 - g1 + 1)
+                y1 = int(float(_get_col_val(r_row, ["देखि साल"]).translate(_nep_to_eng)))
+                m1 = int(float(_get_col_val(r_row, ["देखि महिना"]).translate(_nep_to_eng)))
+                d1 = int(float(_get_col_val(r_row, ["देखि गते"]).translate(_nep_to_eng)))
+                y2 = int(float(_get_col_val(r_row, ["सम्म साल"]).translate(_nep_to_eng)))
+                m2 = int(float(_get_col_val(r_row, ["सम्म महिना"]).translate(_nep_to_eng)))
+                d2 = int(float(_get_col_val(r_row, ["सम्म गते"]).translate(_nep_to_eng)))
+                calc_d = (y2 - y1) * 365 + (m2 - m1) * 30 + (d2 - d1) + 1
+                if calc_d > 0:
+                    rep_days_raw = str(calc_d)
             except Exception:
                 rep_days_raw = ""
         rep_days = to_nepali(rep_days_raw) if rep_days_raw else ""
+
 
         st.info(f"👤 **{rep_name}** ({rep_post}) | स्थान: **{rep_place}** | अवधि: **{rep_st_dt} देखि {rep_en_dt}** ({rep_days} दिन)")
         rc1, rc2 = st.columns(2)
