@@ -552,22 +552,24 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     _hide_all_borders(tb)
     _prevent_row_split(tb.rows[0])
 
-    def _add_lines(cell_obj, lines_list, fsize=10):
+    def _add_lines(cell_obj, lines_list, fsize=10, tab_pos=None):
         cell_obj.width = tb.columns[lines_list[0][2]].width
         for idx_l, (txt_l, is_b, _) in enumerate(lines_list):
             p = cell_obj.paragraphs[0] if idx_l == 0 else cell_obj.add_paragraph()
             p.paragraph_format.space_before = Pt(1)
             p.paragraph_format.space_after = Pt(1)
             p.paragraph_format.line_spacing = 1.12
+            if tab_pos:
+                p.paragraph_format.tab_stops.add_tab_stop(Inches(tab_pos))
             _set_font(p.add_run(txt_l), size=fsize, bold=is_b)
 
     left_lines = [
-        (f"१. भ्रमण खर्च (महल ६ को जम्मा रु.):   {totals_ctx['tot_fare']}", False, 0),
-        (f"२. दैनिक भत्ता (महल ९ को जम्मा रु.):   {totals_ctx['tot_da']}", False, 0),
-        (f"३. फुटकर खर्च (महल ११ को जम्मा रु.):  {totals_ctx['tot_misc']}", False, 0),
-        (f"४. कुल जम्मा (महल १२ को जम्मा रु.):   {totals_ctx['grand_total']}", True, 0),
-        (f"५. भ्रमण पेश्की रु.:                              {totals_ctx['advance']}", False, 0),
-        (f"६. खुद भुक्तानी पाउने रकम रु.:          {totals_ctx['net_payable']}", True, 0),
+        (f"१. भ्रमण खर्च (महल ६ को जम्मा रु.):\t{totals_ctx['tot_fare']}", False, 0),
+        (f"२. दैनिक भत्ता (महल ९ को जम्मा रु.):\t{totals_ctx['tot_da']}", False, 0),
+        (f"३. फुटकर खर्च (महल ११ को जम्मा रु.):\t{totals_ctx['tot_misc']}", False, 0),
+        (f"४. कुल जम्मा (महल १२ को जम्मा रु.):\t{totals_ctx['grand_total']}", True, 0),
+        (f"५. भ्रमण पेश्की रु.:\t{totals_ctx['advance']}", False, 0),
+        (f"६. खुद भुक्तानी पाउने रकम रु.:\t{totals_ctx['net_payable']}", True, 0),
     ]
     mid_lines = [
         (f"भ्रमण आदेश नं. {info_ctx['sn']}     मिति: {info_ctx['order_date']}", False, 1),
@@ -585,9 +587,10 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
         ("मिति:", False, 2),
     ]
 
-    _add_lines(tb.cell(0, 0), left_lines, 10)
+    _add_lines(tb.cell(0, 0), left_lines, 10, tab_pos=2.85)
     _add_lines(tb.cell(0, 1), mid_lines, 9.5)
     _add_lines(tb.cell(0, 2), right_lines, 9.5)
+
 
     bio = io.BytesIO()
     doc_b.save(bio)
