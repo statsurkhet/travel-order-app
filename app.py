@@ -143,6 +143,8 @@ with tab1:
             emp_post = str(emp_row["पद"])
            
 
+            k_code = ""
+
             if not k_code and not prog_df.empty and "कृ.कोड" in prog_df.columns:
                 matched_prog = prog_df[prog_df["कार्यक्रम"] == program_name]
                 if not matched_prog.empty:
