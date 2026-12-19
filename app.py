@@ -374,20 +374,24 @@ def ensure_report_template():
     r_ttl.underline = True
     _set_font(r_ttl, 13.5, True)
 
-    t1 = doc_r.add_table(rows=4, cols=2)
-    t1.style = "Table Grid"
-    for i, (a, b) in enumerate([
-        ("भ्रमण आदेश नं.: {{sn}}", "आदेश मिति: {{order_date}}"),
-        ("भ्रमण टोली प्रमुख / कर्मचारी: {{name}}", "पद: {{post}}"),
-        ("भ्रमण अवधि: {{start_date}} देखि {{end_date}} सम्म ({{days}} दिन)", "भ्रमण स्थान: {{place}}"),
-        ("कार्यक्रम: {{program}}", "प्रतिवेदन मिति: {{rep_date}}")
-    ]):
-        _cell_txt(t1.cell(i, 0), a, 10)
-        _cell_txt(t1.cell(i, 1), b, 10)
+    # अगाडिको भाग: बोर्डर बिना सिधै तस्बिरको नमुना जस्तै
+    t1 = doc_r.add_table(rows=4, cols=1)
+    t1.autofit = False
+    t1.columns[0].width = Inches(7.2)
+    _hide_all_borders(t1)
+
+    front_lines = [
+        "भ्रमण आदेश नं.: {{sn}}          (आदेश मिति: {{order_date}})",
+        "भ्रमण टोली प्रमुख: {{name}}          पद: {{post}}",
+        "भ्रमण अवधि: {{start_date}}     देखी     {{end_date}} सम्म ({{days}} दिन)",
+        "भ्रमण स्थान: {{place}}"
+    ]
+    for i, line_txt in enumerate(front_lines):
+        _cell_txt(t1.cell(i, 0), line_txt, 10.5)
 
     p_gap = doc_r.add_paragraph()
-    p_gap.paragraph_format.space_before = Pt(3)
-    p_gap.paragraph_format.space_after = Pt(3)
+    p_gap.paragraph_format.space_before = Pt(2)
+    p_gap.paragraph_format.space_after = Pt(2)
 
     t2 = doc_r.add_table(rows=10, cols=1)
     t2.style = "Table Grid"
@@ -403,8 +407,9 @@ def ensure_report_template():
 
     ps = doc_r.add_paragraph()
     ps.paragraph_format.space_before = Pt(24)
-    _set_font(ps.add_run("..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {{name}}\nपद: {{post}}"), 10.5)
+    _set_font(ps.add_run("..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {{name}}\nपद: {{post}}\nमिति: {{rep_date}}"), 10.5)
     doc_r.save("report_template.docx")
+
 
 def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     doc_b = Document()
