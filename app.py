@@ -534,7 +534,7 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     p_sp2.paragraph_format.space_after = Pt(0)
     _set_font(p_sp2.add_run(""), size=1)
 
-        tb = doc_b.add_table(rows=1, cols=3)
+    tb = doc_b.add_table(rows=1, cols=3)
     tb.autofit = False
     tb.columns[0].width = Inches(3.9)
     tb.columns[1].width = Inches(4.15)
