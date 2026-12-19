@@ -495,49 +495,66 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     total_tbl_rows = 3 + len(rows_list) + 1
     tm = doc_b.add_table(rows=total_tbl_rows, cols=13)
     tm.style = "Table Grid"
+    tm.autofit = False
+
+    tm._tbl.tblPr.append(parse_xml(f'''
+        <w:tblCellMar {nsdecls("w")}>
+            <w:top w:w="20" w:type="dxa"/>
+            <w:bottom w:w="20" w:type="dxa"/>
+            <w:left w:w="30" w:type="dxa"/>
+            <w:right w:w="30" w:type="dxa"/>
+        </w:tblCellMar>
+    '''))
+
+    col_widths = [1.25, 0.80, 1.25, 0.80, 0.55, 0.72, 0.48, 0.65, 0.78, 0.82, 0.65, 0.82, 0.42]
+    for row in tm.rows:
+        for idx_c, w_val in enumerate(col_widths):
+            row.cells[idx_c].width = Inches(w_val)
+
     for h_idx in range(3):
         _set_repeat_header(tm.rows[h_idx])
         _prevent_row_split(tm.rows[h_idx])
 
     tm.cell(0, 0).merge(tm.cell(0, 1))
-    _cell_txt(tm.cell(0, 0), "देखि", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 0), "देखि", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 2).merge(tm.cell(0, 3))
-    _cell_txt(tm.cell(0, 2), "सम्म", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 4), "भ्रमण", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 5), "भ्रमण", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 2), "सम्म", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 4), "भ्रमण", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 5), "भ्रमण", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 6).merge(tm.cell(0, 8))
-    _cell_txt(tm.cell(0, 6), "दैनिक भत्ता", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 6), "दैनिक भत्ता", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 9).merge(tm.cell(0, 10))
-    _cell_txt(tm.cell(0, 9), "फुटकर खर्च", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 11), "कुल जम्मा", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 12), "कैफियत", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 9), "फुटकर खर्च", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 11), "कुल जम्मा", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 12), "कैफियत", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
 
     sub_hdrs = ["स्थान", "मिति", "स्थान", "मिति", "साधन", "खर्च", "दिन", "दर", "जम्मा", "विवरण", "जम्मा", "", ""]
     for c, h in enumerate(sub_hdrs):
-        _cell_txt(tm.cell(1, c), h, 7.8, True, WD_ALIGN_PARAGRAPH.CENTER)
+        _cell_txt(tm.cell(1, c), h, 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     for c in range(13):
-        _cell_txt(tm.cell(2, c), to_nepali(c + 1), 7.8, True, WD_ALIGN_PARAGRAPH.CENTER)
+        _cell_txt(tm.cell(2, c), to_nepali(c + 1), 10, True, WD_ALIGN_PARAGRAPH.CENTER)
 
     for idx, r in enumerate(rows_list):
         r_idx = 3 + idx
         _prevent_row_split(tm.rows[r_idx])
         if r.get("is_stay"):
             cm = tm.cell(r_idx, 0).merge(tm.cell(r_idx, 4))
-            _cell_txt(cm, r["note"], 8)
+            _cell_txt(cm, r["note"], 10)
             vals = [(5, r["fare"]), (6, r["days"]), (7, r["rate"]), (8, r["da_tot"]), (9, r["misc_desc"]), (10, r["misc_amt"]), (11, r["row_tot"]), (12, "")]
             for c, val in vals:
-                _cell_txt(tm.cell(r_idx, c), val, 8, False, WD_ALIGN_PARAGRAPH.CENTER)
+                _cell_txt(tm.cell(r_idx, c), val, 10, False, WD_ALIGN_PARAGRAPH.CENTER)
         else:
             vals = [r["from"], r["from_dt"], r["to"], r["to_dt"], r["mode"], r["fare"], r["days"], r["rate"], r["da_tot"], r["misc_desc"], r["misc_amt"], r["row_tot"], ""]
             for c, val in enumerate(vals):
-                _cell_txt(tm.cell(r_idx, c), val, 8, False, WD_ALIGN_PARAGRAPH.CENTER)
+                _cell_txt(tm.cell(r_idx, c), val, 10, False, WD_ALIGN_PARAGRAPH.CENTER)
 
     last_r = total_tbl_rows - 1
     _prevent_row_split(tm.rows[last_r])
     ct = tm.cell(last_r, 0).merge(tm.cell(last_r, 4))
-    _cell_txt(ct, "जम्मा", 8, True, WD_ALIGN_PARAGRAPH.RIGHT)
+    _cell_txt(ct, "जम्मा", 10, True, WD_ALIGN_PARAGRAPH.RIGHT)
     for c, val in [(5, totals_ctx["tot_fare"]), (6, totals_ctx["tot_days"]), (7, ""), (8, totals_ctx["tot_da"]), (9, ""), (10, totals_ctx["tot_misc"]), (11, totals_ctx["grand_total"]), (12, "")]:
-        _cell_txt(tm.cell(last_r, c), val, 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+        _cell_txt(tm.cell(last_r, c), val, 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+
 
     p_sp2 = doc_b.add_paragraph()
     p_sp2.paragraph_format.space_before = Pt(0)
