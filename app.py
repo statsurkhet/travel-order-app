@@ -463,19 +463,24 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     ti.columns[1].width = Inches(4.5)
     ti.columns[2].width = Inches(2.69)
     _hide_all_borders(ti)
+    ti.cell(3, 1).merge(ti.cell(3, 2))
     info_data = [
         (f"नाम: {info_ctx['name']}", "", ""),
         (f"पद: {info_ctx['post']}", f"नत्थी रसिद बिल आदिको संख्या: {info_ctx['receipt_count']}", f"भ्रमण आदेश सि नं. {info_ctx['sn']} सँग सम्बन्धित"),
-        (f"कर्मचारी संकेत नं.: {info_ctx['emp_id']}", f"भ्रमणको उद्देश्य: {info_ctx['purpose']}", f"भ्रमण प्रतिवेदन दर्ता नं.: {info_ctx['rep_reg_no']}"),
-        ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", "", ""),
+        (f"कर्मचारी संकेत नं.: {info_ctx['emp_id']}", "", f"भ्रमण प्रतिवेदन दर्ता नं.: {info_ctx['rep_reg_no']}"),
+        ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", f"भ्रमणको उद्देश्य: {info_ctx['purpose']}", ""),
         (f"कर्मचारीको स्थायी ठेगाना: {info_ctx['perm_address']}", "", "")
     ]
     for i, (c0, c1, c2) in enumerate(info_data):
-        for cell_obj, txt_val in zip([ti.cell(i, 0), ti.cell(i, 1), ti.cell(i, 2)], [c0, c1, c2]):
+        for col_idx, txt_val in enumerate([c0, c1, c2]):
+            if i == 3 and col_idx == 2:
+                continue
+            cell_obj = ti.cell(i, col_idx)
             p = cell_obj.paragraphs[0]
             p.paragraph_format.space_before = Pt(0.5)
             p.paragraph_format.space_after = Pt(0.5)
-            _set_font(p.add_run(txt_val), size=8.5)
+            _set_font(p.add_run(txt_val), size=10)
+
 
     p_sp = doc_b.add_paragraph()
     p_sp.paragraph_format.space_before = Pt(0)
