@@ -146,11 +146,6 @@ with tab1:
 
             k_code = ""
 
-            if not k_code and not prog_df.empty and "कृ.कोड" in prog_df.columns:
-                matched_prog = prog_df[prog_df["कार्यक्रम"] == program_name]
-                if not matched_prog.empty:
-                    k_code = str(matched_prog.iloc[0]["कृ.कोड"])
-
             all_records = records_ws.get_all_records()
             next_sn = int(all_records[-1]["क्र.सं."]) + 1 if len(all_records) > 0 else 1
 
