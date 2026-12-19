@@ -162,6 +162,15 @@ with tab1:
             k_code = ""
 
             all_records = records_ws.get_all_records()
+             for rec in all_records:
+                if (str(rec.get("कर्मचारीको नाम", rec.get("नाम", ""))).strip() == emp_name.strip() and
+                    str(rec.get("भ्रमण स्थान", "")).strip() == place.strip() and
+                    str(rec.get("देखि साल", "")).strip() == str(s_year).strip() and
+                    str(rec.get("देखि महिना", "")).strip() == str(s_month).strip() and
+                    str(rec.get("देखि गते", "")).strip() == str(s_day).strip()):
+                    st.error("⚠️ यो कर्मचारीको उक्त मिति र स्थानको भ्रमण आदेश पहिले नै दर्ता भइसकेको छ! विवरण सच्याउनुपर्ने भए प्रशासन शाखामा सम्पर्क गर्नुहोस्।")
+                    st.stop()
+
             next_sn = int(all_records[-1]["क्र.सं."]) + 1 if len(all_records) > 0 else 1
 
             new_row = [
