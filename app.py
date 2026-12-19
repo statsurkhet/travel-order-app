@@ -631,7 +631,7 @@ with tab4:
         tot_fare = 0.0
         tot_days = 0.0
         tot_da = 0.0
-        prev_place = "त का सुर्खेत"
+        prev_place = "तसका सुर्खेत"
         base_rate = 1200.0
 
         for idx in range(1, num_dest + 1):
@@ -679,7 +679,7 @@ with tab4:
             if leg_to.strip():
                 prev_place = leg_to.strip()
 
-        st.markdown("**अन्तिम चरण: कार्यालय (त का सुर्खेत) फर्किएको विवरण**")
+        st.markdown("**अन्तिम चरण: कार्यालय (त स का सुर्खेत) फर्किएको विवरण**")
         r1, r2, r3, r4 = st.columns(4)
         ret_from = r1.text_input("फर्कने प्रस्थान स्थान", value=prev_place, key=f"rf_{sel_sn_bill}_{num_dest}")
         ret_date = r2.text_input("फर्कने मिति", value=b_en_dt, key=f"rd_{sel_sn_bill}")
