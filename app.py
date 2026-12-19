@@ -449,25 +449,34 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     for s in doc_b.sections:
         s.orientation = WD_ORIENT.LANDSCAPE
         s.page_width, s.page_height = Inches(11.69), Inches(8.27)
-        s.top_margin, s.bottom_margin = Inches(0.2), Inches(0.2)
-        s.left_margin, s.right_margin = Inches(0.35), Inches(0.35)
+        s.top_margin, s.bottom_margin = Inches(0.15), Inches(0.15)
+        s.left_margin, s.right_margin = Inches(0.32), Inches(0.32)
 
     _add_letterhead(doc_b, is_landscape=True, form_right_text="म.ले.प.फारम नं: २२४\nसाबिकको फारम नं: ४")
 
     p_bttl = doc_b.add_paragraph()
     p_bttl.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bttl.paragraph_format.space_before = Pt(1)
+    p_bttl.paragraph_format.space_before = Pt(0)
     p_bttl.paragraph_format.space_after = Pt(1)
     r_bt = p_bttl.add_run("भ्रमण खर्च बिल")
     r_bt.underline = True
-    _set_font(r_bt, 11.5, True)
+    _set_font(r_bt, 12, True)
 
     ti = doc_b.add_table(rows=5, cols=3)
     ti.autofit = False
     ti.columns[0].width = Inches(3.8)
     ti.columns[1].width = Inches(4.5)
-    ti.columns[2].width = Inches(2.69)
+    ti.columns[2].width = Inches(2.75)
     _hide_all_borders(ti)
+    ti._tbl.tblPr.append(parse_xml(f'''
+        <w:tblCellMar {nsdecls("w")}>
+            <w:top w:w="0" w:type="dxa"/>
+            <w:bottom w:w="0" w:type="dxa"/>
+            <w:left w:w="20" w:type="dxa"/>
+            <w:right w:w="20" w:type="dxa"/>
+        </w:tblCellMar>
+    '''))
+
     ti.cell(3, 1).merge(ti.cell(3, 2))
     info_data = [
         (f"नाम: {info_ctx['name']}", "", ""),
@@ -482,15 +491,15 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
                 continue
             cell_obj = ti.cell(i, col_idx)
             p = cell_obj.paragraphs[0]
-            p.paragraph_format.space_before = Pt(0.5)
-            p.paragraph_format.space_after = Pt(0.5)
+            p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing = 1.0
             _set_font(p.add_run(txt_val), size=10)
-
 
     p_sp = doc_b.add_paragraph()
     p_sp.paragraph_format.space_before = Pt(0)
     p_sp.paragraph_format.space_after = Pt(0)
-    _set_font(p_sp.add_run(""), size=1)
+    p_sp.paragraph_format.line_spacing = Pt(1)
 
     total_tbl_rows = 3 + len(rows_list) + 1
     tm = doc_b.add_table(rows=total_tbl_rows, cols=13)
@@ -499,17 +508,18 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
 
     tm._tbl.tblPr.append(parse_xml(f'''
         <w:tblCellMar {nsdecls("w")}>
-            <w:top w:w="20" w:type="dxa"/>
-            <w:bottom w:w="20" w:type="dxa"/>
-            <w:left w:w="30" w:type="dxa"/>
-            <w:right w:w="30" w:type="dxa"/>
+            <w:top w:w="5" w:type="dxa"/>
+            <w:bottom w:w="5" w:type="dxa"/>
+            <w:left w:w="20" w:type="dxa"/>
+            <w:right w:w="20" w:type="dxa"/>
         </w:tblCellMar>
     '''))
 
-    col_widths = [1.25, 0.80, 1.25, 0.80, 0.55, 0.72, 0.48, 0.65, 0.78, 0.82, 0.65, 0.82, 0.42]
+    col_widths = [1.24, 0.78, 1.24, 0.78, 0.54, 0.70, 0.46, 0.64, 0.76, 0.80, 0.62, 0.80, 0.69]
     for row in tm.rows:
         for idx_c, w_val in enumerate(col_widths):
             row.cells[idx_c].width = Inches(w_val)
+
 
     for h_idx in range(3):
         _set_repeat_header(tm.rows[h_idx])
@@ -731,7 +741,14 @@ with tab4:
         tot_days = 0.0
         tot_da = 0.0
         prev_place = "तसका सुर्खेत"
-        base_rate = 1200.0
+        if any(k in b_post for k in ["अधिकारी", "अधिकृत"]):
+            auto_rate = 1600.0
+        elif any(k in b_post for k in ["सहयोगी", "चालक"]):
+            auto_rate = 1000.0
+        else:
+            auto_rate = 1200.0
+        base_rate = auto_rate
+
 
         for idx in range(1, num_dest + 1):
             st.markdown(f"**चरण {to_nepali(idx)}: {prev_place} बाट गन्तव्य {to_nepali(idx)} प्रस्थान**")
