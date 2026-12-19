@@ -1137,6 +1137,101 @@ if "records_ws" in globals():
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 key="dl_multi_nibedan"
             )
+# ==================== VEHICLE LOGBOOK MODULE ====================
+st.divider()
+st.subheader("🚗 सवारी लगबुक (Vehicle Logbook)")
+
+try:
+    sh_obj = records_ws.spreadsheet
+    try:
+        log_ws = sh_obj.worksheet("Logbook")
+    except Exception:
+        log_ws = sh_obj.add_worksheet(title="Logbook", rows=500, cols=12)
+        log_ws.append_row(["क्र.सं.", "मिति", "सवारी नं.", "प्रस्थान स्थान", "गन्तव्य स्थान", "प्रयोजन", "सुरु कि.मि.", "अन्तिम कि.मि.", "जम्मा कि.मि.", "इन्धन (लि.)", "प्रयोगकर्ता", "चालक"])
+
+    with st.expander("➕ नयाँ सवारी लगबुक विवरण दर्ता गर्नुहोस्", expanded=False):
+        lc1, lc2, lc3 = st.columns(3)
+        l_date = lc1.text_input("मिति", placeholder="जस्तै: २०८३/०९/१०", key="lb_dt")
+        l_veh = lc2.text_input("सवारी नं.", value="६१३१", key="lb_veh")
+        l_driver = lc3.text_input("चालकको नाम", value="नवराज रेग्मी", key="lb_drv")
+
+        lc4, lc5, lc6 = st.columns(3)
+        l_from = lc4.text_input("प्रस्थान स्थान", value="कार्यालय (सुर्खेत)", key="lb_from")
+        l_to = lc5.text_input("गन्तव्य स्थान", placeholder="जस्तै: गुर्भाकोट", key="lb_to")
+        l_purp = lc6.text_input("प्रयोजन", placeholder="भ्रमण / कार्यालयीय काम", key="lb_purp")
+
+        lc7, lc8, lc9 = st.columns(3)
+        l_start_km = lc7.number_input("सुरु कि.मि.", min_value=0.0, step=1.0, key="lb_skm")
+        l_end_km = lc8.number_input("अन्तिम कि.मि.", min_value=0.0, step=1.0, key="lb_ekm")
+        l_fuel = lc9.number_input("इन्धन हालिएको (लिटर)", min_value=0.0, step=0.5, key="lb_fuel")
+
+        l_user = st.text_input("सवारी प्रयोग गर्ने पदाधिकारी/कर्मचारी", placeholder="नाम र पद", key="lb_user")
+        tot_km = max(0.0, l_end_km - l_start_km)
+        st.caption(f"📏 जम्मा चलेको दूरी: **{to_nepali(f'{tot_km:.1f}')} कि.मि.**")
+
+        if st.button("✅ लगबुक विवरण सेभ गर्नुहोस्", key="btn_save_lb"):
+            if not l_date.strip() or not l_to.strip():
+                st.warning("⚠️ कृपया मिति र गन्तव्य स्थान अवश्य भर्नुहोस्।")
+            else:
+                ex_logs = log_ws.get_all_records()
+                next_lb_sn = len(ex_logs) + 1
+                log_ws.append_row([
+                    to_nepali(str(next_lb_sn)),
+                    to_nepali(l_date.strip()),
+                    to_nepali(l_veh.strip()),
+                    l_from.strip(),
+                    l_to.strip(),
+                    l_purp.strip(),
+                    to_nepali(f"{l_start_km:.1f}"),
+                    to_nepali(f"{l_end_km:.1f}"),
+                    to_nepali(f"{tot_km:.1f}"),
+                    to_nepali(f"{l_fuel:.1f}") if l_fuel > 0 else "-",
+                    l_user.strip(),
+                    l_driver.strip()
+                ])
+                st.success(f"✅ सवारी लगबुक क्र.सं. {to_nepali(str(next_lb_sn))} सफलतापूर्वक सेभ भयो!")
+                st.rerun()
+
+    log_records = log_ws.get_all_records()
+    if log_records:
+        log_df = pd.DataFrame(log_records)
+        st.dataframe(log_df, use_container_width=True, hide_index=True)
+
+        doc_lb = Document()
+        for s in doc_lb.sections:
+            s.orientation = WD_ORIENT.LANDSCAPE
+            s.page_width, s.page_height = Inches(11.69), Inches(8.27)
+            s.top_margin, s.bottom_margin = Inches(0.35), Inches(0.35)
+            s.left_margin, s.right_margin = Inches(0.35), Inches(0.35)
+
+        _add_letterhead(doc_lb, is_landscape=True)
+        pl_t = doc_lb.add_paragraph()
+        pl_t.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _set_font(pl_t.add_run(f"सवारी साधन लगबुक विवरण (सवारी नं.: {to_nepali(str(log_df.iloc[-1].get('सवारी नं.', '६१३१')))})"), 13, True)
+
+        lb_cols = ["क्र.सं.", "मिति", "प्रस्थान स्थान", "गन्तव्य स्थान", "प्रयोजन", "सुरु कि.मि.", "अन्तिम कि.मि.", "जम्मा कि.मि.", "इन्धन (लि.)", "प्रयोगकर्ता", "चालक"]
+        lb_avail = [c for c in lb_cols if c in log_df.columns]
+        t_lb = doc_lb.add_table(rows=len(log_df) + 1, cols=len(lb_avail))
+        t_lb.style = "Table Grid"
+        for ci, cname in enumerate(lb_avail):
+            _cell_txt(t_lb.cell(0, ci), cname, 9, True, WD_ALIGN_PARAGRAPH.CENTER)
+        for ri, (_, rdata) in enumerate(log_df.iterrows(), start=1):
+            for ci, cname in enumerate(lb_avail):
+                _cell_txt(t_lb.cell(ri, ci), to_nepali(str(rdata.get(cname, ""))), 9, False, WD_ALIGN_PARAGRAPH.CENTER)
+
+        lb_bio = io.BytesIO()
+        doc_lb.save(lb_bio)
+        lb_bio.seek(0)
+
+        st.download_button(
+            label="⬇️ सवारी लगबुक विवरण (Word) डाउनलोड गर्नुहोस्",
+            data=lb_bio,
+            file_name="Sawari_Logbook.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            key="dl_logbook_word"
+        )
+except Exception as e_lb:
+    st.info(f"सवारी लगबुक लोड हुन सकेन: {e_lb}")
 
 # ==================== DEVELOPER CREDIT FOOTER ====================
 st.divider()
