@@ -853,4 +853,60 @@ with tab4:
                 file_name=f"Bhraman_Bill_224_{sel_sn_bill}_{b_name}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
+# ==================== TRAVEL REGISTER EXPORT ====================
+st.divider()
+st.subheader("📚 भ्रमण आदेश दर्ता किताब (Register) डाउनलोड")
+
+if "records_ws" in globals():
+    reg_rows = records_ws.get_all_records()
+    if reg_rows:
+        reg_df = pd.DataFrame(reg_rows)
+        fc1, fc2 = st.columns(2)
+        m_list = ["सबै महिना"] + sorted([str(x) for x in reg_df.get("आदेश महिना", pd.Series()).dropna().unique() if str(x).strip()])
+        e_list = ["सबै कर्मचारी"] + sorted([str(x) for x in reg_df.get("नाम", pd.Series()).dropna().unique() if str(x).strip()])
+
+        sel_m = fc1.selectbox("महिना छान्नुहोस्", m_list, key="reg_m")
+        sel_e = fc2.selectbox("कर्मचारी छान्नुहोस्", e_list, key="reg_e")
+
+        filt_df = reg_df.copy()
+        if sel_m != "सबै महिना" and "आदेश महिना" in filt_df.columns:
+            filt_df = filt_df[filt_df["आदेश महिना"].astype(str) == sel_m]
+        if sel_e != "सबै कर्मचारी" and "नाम" in filt_df.columns:
+            filt_df = filt_df[filt_df["नाम"].astype(str) == sel_e]
+
+        st.dataframe(filt_df, use_container_width=True, hide_index=True)
+
+        # Word Register बनाउने
+        doc_reg = Document()
+        for s in doc_reg.sections:
+            s.orientation = WD_ORIENT.LANDSCAPE
+            s.page_width, s.page_height = Inches(11.69), Inches(8.27)
+            s.top_margin, s.bottom_margin = Inches(0.35), Inches(0.35)
+            s.left_margin, s.right_margin = Inches(0.4), Inches(0.4)
+
+        _add_letterhead(doc_reg, is_landscape=True)
+        pr_t = doc_reg.add_paragraph()
+        pr_t.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _set_font(pr_t.add_run(f"भ्रमण आदेश दर्ता किताब ({sel_m} - {sel_e})"), 13, True)
+
+        cols_show = ["क्र.सं.", "नाम", "पद", "भ्रमण स्थान", "उद्देश्य", "देखि साल", "देखि महिना", "देखि गते", "सम्म साल", "सम्म महिना", "सम्म गते"]
+        cols_avail = [c for c in cols_show if c in filt_df.columns]
+        t_reg = doc_reg.add_table(rows=len(filt_df) + 1, cols=len(cols_avail))
+        t_reg.style = "Table Grid"
+        for ci, cname in enumerate(cols_avail):
+            _cell_txt(t_reg.cell(0, ci), cname, 9.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+        for ri, (_, rdata) in enumerate(filt_df.iterrows(), start=1):
+            for ci, cname in enumerate(cols_avail):
+                _cell_txt(t_reg.cell(ri, ci), to_nepali(str(rdata.get(cname, ""))), 9.5, False, WD_ALIGN_PARAGRAPH.CENTER)
+
+        reg_bio = io.BytesIO()
+        doc_reg.save(reg_bio)
+        reg_bio.seek(0)
+
+        st.download_button(
+            label="⬇️ भ्रमण आदेश दर्ता किताब (Word) डाउनलोड गर्नुहोस्",
+            data=reg_bio,
+            file_name=f"Bhraman_Register_{sel_m}.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
 
