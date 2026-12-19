@@ -291,14 +291,38 @@ def _hide_all_borders(tbl):
     ''')
     tblPr.append(borders)
 
+def _find_logo_path():
+    for fname in ["logo.png", "Logo.png", "logo.PNG", "logo.jpg", "Logo.jpg"]:
+        if os.path.exists(fname):
+            return fname
+    if os.path.exists("template.docx"):
+        import zipfile
+        with zipfile.ZipFile("template.docx", "r") as z:
+            for item in z.namelist():
+                if item.startswith("word/media/") and item.lower().endswith((".png", ".jpg", ".jpeg")):
+                    ext = os.path.splitext(item)[1]
+                    out_name = f"extracted_logo{ext}"
+                    with open(out_name, "wb") as f:
+                        f.write(z.read(item))
+                    return out_name
+    return None
+
+def _set_repeat_header(row):
+    trPr = row._tr.get_or_add_trPr()
+    trPr.append(parse_xml(f'<w:tblHeader {nsdecls("w")}/>'))
+
+def _prevent_row_split(row):
+    trPr = row._tr.get_or_add_trPr()
+    trPr.append(parse_xml(f'<w:cantSplit {nsdecls("w")}/>'))
+
 def _add_letterhead(doc, is_landscape=False, form_right_text=""):
     tbl = doc.add_table(rows=1, cols=3)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
 
     if is_landscape:
-        w_left, w_mid, w_right = Inches(1.3), Inches(8.1), Inches(1.49)
-        logo_w, title_sz = Inches(0.85), 14.5
+        w_left, w_mid, w_right = Inches(1.3), Inches(8.2), Inches(1.49)
+        logo_w, title_sz = Inches(0.82), 14
     else:
         w_left, w_mid, w_right = Inches(1.15), Inches(4.8), Inches(1.15)
         logo_w, title_sz = Inches(0.8), 14
@@ -326,9 +350,10 @@ def _add_letterhead(doc, is_landscape=False, form_right_text=""):
     p0 = c0.paragraphs[0]
     p0.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p0.paragraph_format.space_before = Pt(0)
-    p0.paragraph_format.space_after = Pt(2)
-    if os.path.exists("logo.png"):
-        p0.add_run().add_picture("logo.png", width=logo_w)
+    p0.paragraph_format.space_after = Pt(1)
+    logo_file = _find_logo_path()
+    if logo_file:
+        p0.add_run().add_picture(logo_file, width=logo_w)
 
     c1 = tbl.cell(0, 1)
     c1.width = w_mid
@@ -336,13 +361,13 @@ def _add_letterhead(doc, is_landscape=False, form_right_text=""):
     p1 = c1.paragraphs[0]
     p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p1.paragraph_format.space_before = Pt(0)
-    p1.paragraph_format.space_after = Pt(2)
-    p1.paragraph_format.line_spacing = 1.05
+    p1.paragraph_format.space_after = Pt(1)
+    p1.paragraph_format.line_spacing = 1.02
     _set_font(p1.add_run("नेपाल सरकार\n"), 9.5, True, NEP_RED)
     _set_font(p1.add_run("प्रधानमन्त्री तथा मन्त्रिपरिषद्को कार्यालय\n"), 9.5, True, NEP_RED)
     _set_font(p1.add_run("राष्ट्रिय तथ्याङ्क कार्यालय\n"), 10, True, NEP_RED)
     _set_font(p1.add_run("तथ्याङ्क समन्वय कार्यालय, सुर्खेत\n"), title_sz, True, NEP_RED)
-    _set_font(p1.add_run("कार्यालय कोड नं.: ३०१०८६८०२"), 9.5, True, NEP_RED)
+    _set_font(p1.add_run("कार्यालय कोड नं.: ३०१०८६८०२"), 9, True, NEP_RED)
 
     c2 = tbl.cell(0, 2)
     c2.width = w_right
@@ -379,7 +404,6 @@ def ensure_report_template():
     r_ttl.underline = True
     _set_font(r_ttl, 13.5, True)
 
-    # अगाडिको भाग: बोर्डर बिना सिधै तस्बिरको नमुना जस्तै
     t1 = doc_r.add_table(rows=4, cols=1)
     t1.autofit = False
     t1.columns[0].width = Inches(7.2)
@@ -415,101 +439,107 @@ def ensure_report_template():
     _set_font(ps.add_run("..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {{name}}\nपद: {{post}}\nमिति: {{rep_date}}"), 10.5)
     doc_r.save("report_template.docx")
 
-
 def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     doc_b = Document()
     for s in doc_b.sections:
         s.orientation = WD_ORIENT.LANDSCAPE
         s.page_width, s.page_height = Inches(11.69), Inches(8.27)
-        s.top_margin, s.bottom_margin = Inches(0.3), Inches(0.3)
-        s.left_margin, s.right_margin = Inches(0.4), Inches(0.4)
+        s.top_margin, s.bottom_margin = Inches(0.2), Inches(0.2)
+        s.left_margin, s.right_margin = Inches(0.35), Inches(0.35)
 
     _add_letterhead(doc_b, is_landscape=True, form_right_text="म.ले.प.फारम नं: २२४\nसाबिकको फारम नं: ४")
 
     p_bttl = doc_b.add_paragraph()
     p_bttl.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_bttl.paragraph_format.space_before = Pt(3)
-    p_bttl.paragraph_format.space_after = Pt(2)
+    p_bttl.paragraph_format.space_before = Pt(1)
+    p_bttl.paragraph_format.space_after = Pt(1)
     r_bt = p_bttl.add_run("भ्रमण खर्च बिल")
     r_bt.underline = True
-    _set_font(r_bt, 12.5, True)
+    _set_font(r_bt, 11.5, True)
 
-    # माथिल्लो परिचय भाग (बोर्डर बिना)
     ti = doc_b.add_table(rows=5, cols=3)
     ti.autofit = False
     ti.columns[0].width = Inches(3.8)
     ti.columns[1].width = Inches(4.5)
-    ti.columns[2].width = Inches(2.59)
+    ti.columns[2].width = Inches(2.69)
     _hide_all_borders(ti)
     info_data = [
         (f"नाम: {info_ctx['name']}", "", ""),
         (f"पद: {info_ctx['post']}", f"नत्थी रसिद बिल आदिको संख्या: {info_ctx['receipt_count']}", f"भ्रमण आदेश सि नं. {info_ctx['sn']} सँग सम्बन्धित"),
         (f"कर्मचारी संकेत नं.: {info_ctx['emp_id']}", f"भ्रमणको उद्देश्य: {info_ctx['purpose']}", f"भ्रमण प्रतिवेदन दर्ता नं.: {info_ctx['rep_reg_no']}"),
-               ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", "", ""),
+        ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", "", ""),
         (f"कर्मचारीको स्थायी ठेगाना: {info_ctx['perm_address']}", "", "")
     ]
     for i, (c0, c1, c2) in enumerate(info_data):
-        _cell_txt(ti.cell(i, 0), c0, 9)
-        _cell_txt(ti.cell(i, 1), c1, 9)
-        _cell_txt(ti.cell(i, 2), c2, 9)
+        for cell_obj, txt_val in zip([ti.cell(i, 0), ti.cell(i, 1), ti.cell(i, 2)], [c0, c1, c2]):
+            p = cell_obj.paragraphs[0]
+            p.paragraph_format.space_before = Pt(0.5)
+            p.paragraph_format.space_after = Pt(0.5)
+            _set_font(p.add_run(txt_val), size=8.5)
 
     p_sp = doc_b.add_paragraph()
-    p_sp.paragraph_format.space_before = Pt(1)
-    p_sp.paragraph_format.space_after = Pt(1)
+    p_sp.paragraph_format.space_before = Pt(0)
+    p_sp.paragraph_format.space_after = Pt(0)
+    _set_font(p_sp.add_run(""), size=1)
 
-    # बीचको मुख्य यात्रा तालिका (बोर्डर सहित)
     total_tbl_rows = 3 + len(rows_list) + 1
     tm = doc_b.add_table(rows=total_tbl_rows, cols=13)
     tm.style = "Table Grid"
+    for h_idx in range(3):
+        _set_repeat_header(tm.rows[h_idx])
+        _prevent_row_split(tm.rows[h_idx])
+
     tm.cell(0, 0).merge(tm.cell(0, 1))
-    _cell_txt(tm.cell(0, 0), "देखि", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 0), "देखि", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 2).merge(tm.cell(0, 3))
-    _cell_txt(tm.cell(0, 2), "सम्म", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 4), "भ्रमण", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 5), "भ्रमण", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 2), "सम्म", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 4), "भ्रमण", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 5), "भ्रमण", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 6).merge(tm.cell(0, 8))
-    _cell_txt(tm.cell(0, 6), "दैनिक भत्ता", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 6), "दैनिक भत्ता", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 9).merge(tm.cell(0, 10))
-    _cell_txt(tm.cell(0, 9), "फुटकर खर्च", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 11), "कुल जम्मा", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 12), "कैफियत", 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 9), "फुटकर खर्च", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 11), "कुल जम्मा", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(tm.cell(0, 12), "कैफियत", 8, True, WD_ALIGN_PARAGRAPH.CENTER)
 
     sub_hdrs = ["स्थान", "मिति", "स्थान", "मिति", "साधन", "खर्च", "दिन", "दर", "जम्मा", "विवरण", "जम्मा", "", ""]
     for c, h in enumerate(sub_hdrs):
-        _cell_txt(tm.cell(1, c), h, 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+        _cell_txt(tm.cell(1, c), h, 7.8, True, WD_ALIGN_PARAGRAPH.CENTER)
     for c in range(13):
-        _cell_txt(tm.cell(2, c), to_nepali(c + 1), 8, True, WD_ALIGN_PARAGRAPH.CENTER)
+        _cell_txt(tm.cell(2, c), to_nepali(c + 1), 7.8, True, WD_ALIGN_PARAGRAPH.CENTER)
 
     for idx, r in enumerate(rows_list):
         r_idx = 3 + idx
+        _prevent_row_split(tm.rows[r_idx])
         if r.get("is_stay"):
             cm = tm.cell(r_idx, 0).merge(tm.cell(r_idx, 4))
-            _cell_txt(cm, r["note"], 8.5)
+            _cell_txt(cm, r["note"], 8)
             vals = [(5, r["fare"]), (6, r["days"]), (7, r["rate"]), (8, r["da_tot"]), (9, r["misc_desc"]), (10, r["misc_amt"]), (11, r["row_tot"]), (12, "")]
             for c, val in vals:
-                _cell_txt(tm.cell(r_idx, c), val, 8.5, False, WD_ALIGN_PARAGRAPH.CENTER)
+                _cell_txt(tm.cell(r_idx, c), val, 8, False, WD_ALIGN_PARAGRAPH.CENTER)
         else:
             vals = [r["from"], r["from_dt"], r["to"], r["to_dt"], r["mode"], r["fare"], r["days"], r["rate"], r["da_tot"], r["misc_desc"], r["misc_amt"], r["row_tot"], ""]
             for c, val in enumerate(vals):
-                _cell_txt(tm.cell(r_idx, c), val, 8.5, False, WD_ALIGN_PARAGRAPH.CENTER)
+                _cell_txt(tm.cell(r_idx, c), val, 8, False, WD_ALIGN_PARAGRAPH.CENTER)
 
     last_r = total_tbl_rows - 1
+    _prevent_row_split(tm.rows[last_r])
     ct = tm.cell(last_r, 0).merge(tm.cell(last_r, 4))
-    _cell_txt(ct, "जम्मा", 8.5, True, WD_ALIGN_PARAGRAPH.RIGHT)
-    for c, val in [(5, totals_ctx["tot_fare"]), (6, ""), (7, ""), (8, totals_ctx["tot_da"]), (9, ""), (10, totals_ctx["tot_misc"]), (11, totals_ctx["grand_total"]), (12, "")]:
-        _cell_txt(tm.cell(last_r, c), val, 8.5, True, WD_ALIGN_PARAGRAPH.CENTER)
+    _cell_txt(ct, "जम्मा", 8, True, WD_ALIGN_PARAGRAPH.RIGHT)
+    for c, val in [(5, totals_ctx["tot_fare"]), (6, totals_ctx["tot_days"]), (7, ""), (8, totals_ctx["tot_da"]), (9, ""), (10, totals_ctx["tot_misc"]), (11, totals_ctx["grand_total"]), (12, "")]:
+        _cell_txt(tm.cell(last_r, c), val, 8, True, WD_ALIGN_PARAGRAPH.CENTER)
 
     p_sp2 = doc_b.add_paragraph()
-    p_sp2.paragraph_format.space_before = Pt(2)
-    p_sp2.paragraph_format.space_after = Pt(1)
+    p_sp2.paragraph_format.space_before = Pt(0)
+    p_sp2.paragraph_format.space_after = Pt(0)
+    _set_font(p_sp2.add_run(""), size=1)
 
-    # तल्लो सारांश र सहीछाप भाग (बोर्डर बिना, ५ र ६ अलग-अलग लाइनमा)
     tb = doc_b.add_table(rows=6, cols=4)
     tb.autofit = False
     tb.columns[0].width = Inches(2.6)
     tb.columns[1].width = Inches(1.2)
     tb.columns[2].width = Inches(4.2)
-    tb.columns[3].width = Inches(2.89)
+    tb.columns[3].width = Inches(2.99)
     _hide_all_borders(tb)
     bot_rows = [
         ("१. भ्रमण खर्च (महल ६ को जम्मा रु.)", totals_ctx["tot_fare"], f"भ्रमण आदेश नं. {info_ctx['sn']}     मिति: {info_ctx['order_date']}", "स्वीकृत रकम रु.: ...................."),
@@ -520,17 +550,19 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
         ("६. खुद भुक्तानी पाउने रकम रु.", totals_ctx["net_payable"], "", "स्वीकृत गर्ने अधिकारीको दस्तखत:\nमिति:")
     ]
     for i, rv in enumerate(bot_rows):
+        _prevent_row_split(tb.rows[i])
         for j, val in enumerate(rv):
-            _cell_txt(tb.cell(i, j), val, 8.5, (j == 1))
+            c_obj = tb.cell(i, j)
+            p = c_obj.paragraphs[0]
+            p.paragraph_format.space_before = Pt(0.5)
+            p.paragraph_format.space_after = Pt(0.5)
+            _set_font(p.add_run(val), size=7.8, bold=(j == 1))
 
     bio = io.BytesIO()
     doc_b.save(bio)
     bio.seek(0)
     return bio
 
-ensure_report_template()
-records_df = pd.DataFrame(records_ws.get_all_records())
-emp_df = pd.DataFrame(emp_ws.get_all_records())
 
 # ==================== TAB 3: TRAVEL REPORT ====================
 with tab3:
