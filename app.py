@@ -515,7 +515,8 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
         </w:tblCellMar>
     '''))
 
-    col_widths = [1.24, 0.78, 1.24, 0.78, 0.54, 0.70, 0.46, 0.64, 0.76, 0.80, 0.62, 0.80, 0.69]
+    col_widths = [1.45, 0.85, 1.45, 0.85, 0.62, 0.75, 0.50, 0.68, 0.82, 0.90, 0.68, 0.85, 0.65]
+
     for row in tm.rows:
         for idx_c, w_val in enumerate(col_widths):
             row.cells[idx_c].width = Inches(w_val)
