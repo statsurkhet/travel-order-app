@@ -108,7 +108,8 @@ with tab1:
             emp_name = st.selectbox("भ्रमण गर्ने कर्मचारीको नाम", emp_df["नाम"].tolist())
         with col_pr:
             program_name = st.selectbox("कुन कार्यक्रम अन्तर्गत हो?", program_list)
-        
+            program_name = program_name.split(" ")[0].strip() if (program_name and "." in program_name.split(" ")[0]) else program_name
+
         col_p1, col_p2 = st.columns(2)
         with col_p1:
             place = st.text_input("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला)")
