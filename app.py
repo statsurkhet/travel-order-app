@@ -141,12 +141,12 @@ with tab1:
         with col_k:
             k_code = st.text_input("क्रियाकलाप कोड (यदि छ भने)", "")
             if not k_code.strip(): k_code = program_name
+            if k_code.strip(): purpose = f"{purpose.strip()} (क्रियाकलाप नं.: {to_nepali(k_code.strip())})"
 
         col_other, col_rem = st.columns(2)
         with col_other:
             other_details = st.text_input("१०. भ्रमण सम्बन्धी अन्य आवश्यक विवरण", "")
-            if k_code.strip(): other_details = f"क्रियाकलाप कोड: {k_code.strip()}" + (f" ({other_details.strip()})" if other_details.strip() else "")
-
+           
         with col_rem:
             remarks = st.text_input("कैफियत (आवश्यक भएमा)", "")
 
