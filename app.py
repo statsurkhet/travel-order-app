@@ -140,6 +140,7 @@ with tab1:
             advance = st.text_input("९. माग गरिएको पेश्की रकम (रु.)", "0")
         with col_k:
             k_code = st.text_input("क्रियाकलाप कोड (यदि छ भने)", "")
+            if not k_code.strip(): k_code = program_name
 
         col_other, col_rem = st.columns(2)
         with col_other:
