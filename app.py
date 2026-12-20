@@ -145,6 +145,8 @@ with tab1:
         col_other, col_rem = st.columns(2)
         with col_other:
             other_details = st.text_input("१०. भ्रमण सम्बन्धी अन्य आवश्यक विवरण", "")
+            if k_code.strip(): other_details = f"क्रियाकलाप कोड: {k_code.strip()}" + (f" ({other_details.strip()})" if other_details.strip() else "")
+
         with col_rem:
             remarks = st.text_input("कैफियत (आवश्यक भएमा)", "")
 
