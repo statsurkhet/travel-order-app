@@ -897,10 +897,12 @@ with tab4:
 
         def parse_any_num(val, default=0.0):
             try:
-                s = "".join(ch for ch in str(to_english(str(val))) if ch.isdigit() or ch == ".")
+                nep_map = str.maketrans("०१२३४५६७८९", "0123456789")
+                s = "".join(ch for ch in str(val).translate(nep_map) if ch.isdigit() or ch == ".")
                 return float(s) if s else default
             except Exception:
                 return default
+
 
         def fmt_num(n):
             return to_nepali(int(n)) if n == int(n) else to_nepali(f"{n:.2f}")
