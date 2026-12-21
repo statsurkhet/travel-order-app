@@ -120,7 +120,23 @@ except Exception as e:
 st.subheader("अनलाइन भ्रमण आदेश प्रणाली ")
 st.title("तथ्याङ्क समन्वय कार्यालय, सुर्खेत")
 
-tab1, tab2, tab3, tab4 = st.tabs(["📝 नयाँ भ्रमण आदेश", "📁 पुराना अभिलेख", "📄 भ्रमण प्रतिवेदन", "🧾 भ्रमण खर्च बिल"])
+APPROVAL_MODE = True  # पछि पुरानै सिधै आदेश नं. आउने प्रणालीमा फर्काउन यसलाई False बनाउनुहोस्
+
+if APPROVAL_MODE:
+    tab1, tab_app, tab2, tab3, tab4 = st.tabs([
+        "📝 नयाँ भ्रमण आदेश",
+        "✅ सिफारिस / स्वीकृति",
+        "📁 पुराना अभिलेख",
+        "📄 भ्रमण प्रतिवेदन",
+        "🧾 भ्रमण खर्च बिल"
+    ])
+else:
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "📝 नयाँ भ्रमण आदेश",
+        "📁 पुराना अभिलेख",
+        "📄 भ्रमण प्रतिवेदन",
+        "🧾 भ्रमण खर्च बिल"
+    ])
 
 
 # ================= TAB 1: NEW TRAVEL ORDER =================
@@ -136,7 +152,6 @@ with tab1:
             o_month = to_nepali(st.selectbox("आदेश महिना", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="om"))
         with col3:
             o_day = to_nepali(st.selectbox("आदेश गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="od"))
-
 
         col_e, col_pr = st.columns(2)
         with col_e:
@@ -166,7 +181,6 @@ with tab1:
         with c6:
             e_day = to_nepali(st.selectbox("सम्म गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="ed"))
 
-
         st.markdown("#### ३. साधन, पेश्की र अन्य विवरण")
         col_v, col_a, col_k = st.columns(3)
         with col_v:
@@ -181,24 +195,20 @@ with tab1:
         col_other, col_rem = st.columns(2)
         with col_other:
             other_details = st.text_input("१०. भ्रमण सम्बन्धी अन्य आवश्यक विवरण", "")
-           
         with col_rem:
             remarks = st.text_input("कैफियत (आवश्यक भएमा)", "")
 
-        submitted = st.form_submit_button("✅ दर्ता गर्नुहोस् र भ्रमण आदेश तयार पार्नुहोस्")
+        btn_label = "📤 सिफारिस तथा स्वीकृतिका लागि पेश गर्नुहोस्" if APPROVAL_MODE else "✅ दर्ता गर्नुहोस् र भ्रमण आदेश तयार पार्नुहोस्"
+        submitted = st.form_submit_button(btn_label)
 
     if submitted:
         k_code = ""
-
         if not place or not purpose:
             st.warning("कृपया 'भ्रमण गर्ने स्थान' र 'भ्रमण गर्ने उद्देश्य' अनिवार्य भर्नुहोस्।")
         else:
             emp_row = emp_df[emp_df["नाम"] == emp_name].iloc[0]
             emp_id = str(emp_row["संकेत नं."])
             emp_post = str(emp_row["पद"])
-           
-
-            k_code = ""
 
             all_records = records_ws.get_all_records()
             _d_map = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -212,48 +222,122 @@ with tab1:
                     st.error(f"⚠️ {emp_name} को मिति {s_year}/{s_month}/{s_day} को भ्रमण आदेश (सि.नं. {rec.get('क्र.सं.', '')}) पहिले नै दर्ता भइसकेको छ! पुरानो आदेशबाटै डाउनलोड/प्रिन्ट गर्नुहोला।")
                     st.stop()
 
+            if APPROVAL_MODE:
+                new_row = [
+                    "विचाराधीन", o_year, o_month, o_day, emp_id, emp_name, emp_post,
+                    place, purpose, s_year, s_month, s_day, e_year, e_month, e_day,
+                    vehicle, advance, other_details, k_code, program_name,
+                    "", "", "", remarks, "सिफारिस बाँकी", ""
+                ]
+                records_ws.append_row(new_row)
+                st.cache_data.clear()
+                st.success("✅ भ्रमण आदेश माग सफलतापूर्वक पेश भयो! सिफारिसकर्ता र स्वीकृतकर्ताले स्वीकृत गरेपछि आधिकारिक भ्रमण आदेश नं. प्राप्त हुनेछ।")
+            else:
+                max_sn = 0
+                for rec in all_records:
+                    d = _norm(rec.get("क्र.सं.", ""))
+                    if d:
+                        max_sn = max(max_sn, int(d))
+                next_sn = max_sn + 1
 
-            next_sn = int(all_records[-1]["क्र.सं."]) + 1 if len(all_records) > 0 else 1
+                new_row = [
+                    next_sn, o_year, o_month, o_day, emp_id, emp_name, emp_post,
+                    place, purpose, s_year, s_month, s_day, e_year, e_month, e_day,
+                    vehicle, advance, other_details, k_code, program_name,
+                    "", "", "", remarks, "स्वीकृत", ""
+                ]
+                records_ws.append_row(new_row)
+                st.cache_data.clear()
 
-            new_row = [
-                next_sn, o_year, o_month, o_day, emp_id, emp_name, emp_post,
-                place, purpose, s_year, s_month, s_day, e_year, e_month, e_day,
-                vehicle, advance, other_details, k_code, program_name,
-                "", "", "", remarks
-            ]
-            records_ws.append_row(new_row)
+                v1 = "✓" if vehicle == "सरकारी" else ""
+                v2 = "✓" if vehicle == "सार्वजनिक" else ""
+                v3 = "✓" if vehicle == "भाडाको" else ""
 
-            v1 = "✓" if vehicle == "सरकारी" else ""
-            v2 = "✓" if vehicle == "सार्वजनिक" else ""
-            v3 = "✓" if vehicle == "भाडाको" else ""
+                context = {
+                    "sn": to_nepali(next_sn),
+                    "order_date": f"{o_year}/{o_month}/{o_day}",
+                    "name": emp_name,
+                    "emp_id": emp_id,
+                    "post": emp_post,
+                    "place": place,
+                    "purpose": purpose,
+                    "start_date": f"{s_year}/{s_month}/{s_day}",
+                    "end_date": f"{e_year}/{e_month}/{e_day}",
+                    "vehicle_text": vehicle,
+                    "v1": v1,
+                    "v2": v2,
+                    "v3": v3,
+                    "advance": advance if advance != "0" else "नलिएको",
+                    "other_details": other_details
+                }
+                doc_bytes = generate_word_doc(context)
 
-            context = {
-                "sn": to_nepali(next_sn),
+                st.success(f"सफलतापूर्वक दर्ता भयो! तपाईंको भ्रमण आदेश क्र.सं. **{next_sn}** हो।")
+                st.download_button(
+                    label="📥 भ्रमण आदेश डाउनलोड गर्नुहोस् (Word फाइल)",
+                    data=doc_bytes,
+                    file_name=f"Bhraman_Aadesh_{next_sn}_{emp_name}.docx",
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                )
 
-                "order_date": f"{o_year}/{o_month}/{o_day}",
-                "name": emp_name,
-                "emp_id": emp_id,
-                "post": emp_post,
-                "place": place,
-                "purpose": purpose,
-                "start_date": f"{s_year}/{s_month}/{s_day}",
-                "end_date": f"{e_year}/{e_month}/{e_day}",
-                "vehicle_text": vehicle,
-                "v1": v1,
-                "v2": v2,
-                "v3": v3,
-                "advance": advance if advance != "0" else "नलिएको",
-                "other_details": other_details 
-            }
-            doc_bytes = generate_word_doc(context)
 
-            st.success(f"सफलतापूर्वक दर्ता भयो! तपाईंको भ्रमण आदेश क्र.सं. **{next_sn}** हो।")
-            st.download_button(
-                label="📥 भ्रमण आदेश डाउनलोड गर्नुहोस् (Word फाइल)",
-                data=doc_bytes,
-                file_name=f"Bhraman_Aadesh_{next_sn}_{emp_name}.docx",
-                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            )
+# ================= TAB_APP: RECOMMENDATION & APPROVAL =================
+if APPROVAL_MODE:
+    with tab_app:
+        st.markdown("### ✅ भ्रमण आदेश सिफारिस तथा स्वीकृति")
+        st.info("नोट: मोबाइल वा कम्प्युटरबाट यहाँ सिफारिस र स्वीकृत गरेपछि मात्र आधिकारिक भ्रमण आदेश नं. उत्पन्न हुन्छ।")
+
+        all_recs_raw = records_ws.get_all_values()
+        if len(all_recs_raw) > 1:
+            rows = all_recs_raw[1:]
+            _d_map = str.maketrans("०१२३४५६७८९", "0123456789")
+
+            max_sn = 0
+            for r in rows:
+                s_digits = "".join(ch for ch in str(r[0]).translate(_d_map) if ch.isdigit())
+                if s_digits:
+                    max_sn = max(max_sn, int(s_digits))
+
+            pending_found = False
+            for idx, r in enumerate(rows, start=2):
+                status_val = r[24].strip() if len(r) > 24 else "स्वीकृत"
+                if status_val in ["सिफारिस बाँकी", "सिफारिस भएको"]:
+                    pending_found = True
+                    with st.container(border=True):
+                        st.markdown(f"**👤 {r[5]} ({r[6]})** — स्थिति: **`{status_val}`**")
+                        st.write(f"📍 **स्थान:** {r[7]} | 🎯 **उद्देश्य:** {r[8]}")
+                        st.write(f"📅 **अवधि:** {r[9]}-{r[10]}-{r[11]} देखि {r[12]}-{r[13]}-{r[14]} सम्म | 🚗 **साधन:** {r[15]}")
+                        if len(r) > 25 and r[25]:
+                            st.caption(f"विवरण: {r[25]}")
+
+                        b1, b2, b3 = st.columns(3)
+                        if status_val == "सिफारिस बाँकी":
+                            if b1.button("👍 सिफारिस गर्नुहोस्", key=f"rec_btn_{idx}", use_container_width=True):
+                                records_ws.update_cell(idx, 25, "सिफारिस भएको")
+                                records_ws.update_cell(idx, 26, f"सिफारिस: {get_nepali_today()}")
+                                st.cache_data.clear()
+                                st.success("सिफारिस गरियो! अब स्वीकृतिका लागि पठाइएको छ।")
+                                st.rerun()
+
+                        if b2.button("✅ स्वीकृत गर्नुहोस् (आदेश नं. दिनुहोस्)", key=f"app_btn_{idx}", use_container_width=True):
+                            next_approved_sn = max_sn + 1
+                            prev_info = r[25] if len(r) > 25 else ""
+                            records_ws.update_cell(idx, 1, to_nepali(next_approved_sn))
+                            records_ws.update_cell(idx, 25, "स्वीकृत")
+                            records_ws.update_cell(idx, 26, f"{prev_info} | स्वीकृत: {get_nepali_today()} (आदेश नं. {to_nepali(next_approved_sn)})".strip(" |"))
+                            st.cache_data.clear()
+                            st.success(f"🎉 स्वीकृत भयो! आधिकारिक भ्रमण आदेश नं. {to_nepali(next_approved_sn)} प्रदान गरियो।")
+                            st.rerun()
+
+                        if b3.button("❌ अस्वीकृत / फिर्ता", key=f"rej_btn_{idx}", use_container_width=True):
+                            records_ws.update_cell(idx, 25, "अस्वीकृत")
+                            st.cache_data.clear()
+                            st.warning("भ्रमण माग अस्वीकृत गरियो।")
+                            st.rerun()
+
+            if not pending_found:
+                st.success("हाल सिफारिस वा स्वीकृतिका लागि कुनै विचाराधीन भ्रमण माग बाँकी छैन।")
+
 
 # ================= TAB 2: VIEW & RE-DOWNLOAD PAST RECORDS =================
 with tab2:
