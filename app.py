@@ -1,5 +1,36 @@
 import os
 import streamlit as st
+from sqlalchemy import create_engine, text
+
+@st.cache_resource
+def get_sql_engine():
+    db_url = st.secrets.get("DATABASE_URL", "")
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    return create_engine(db_url, pool_pre_ping=True)
+
+def sync_df_to_sql(df, table_name):
+    if df is not None and not df.empty:
+        engine = get_sql_engine()
+        df.to_sql(table_name, engine, if_exists="replace", index=False)
+
+def generate_sql_dump():
+    engine = get_sql_engine()
+    lines = ["-- तथ्याङ्क समन्वय कार्यालय, सुर्खेत - अनलाइन SQL ब्याकअप", "BEGIN;\n"]
+    with engine.connect() as conn:
+        tables = [r[0] for r in conn.execute(text("SELECT tablename FROM pg_tables WHERE schemaname='public'")).fetchall()]
+        for tbl in tables:
+            df = pd.read_sql(text(f'SELECT * FROM "{tbl}"'), conn)
+            cols = ", ".join([f'"{c}" TEXT' for c in df.columns])
+            lines.append(f'CREATE TABLE IF NOT EXISTS "{tbl}" ({cols});')
+            c_names = ", ".join([f'"{c}"' for c in df.columns])
+            for _, row in df.iterrows():
+                vals = ", ".join(["'" + str(row[c]).replace("'", "''") + "'" for c in df.columns])
+                lines.append(f'INSERT INTO "{tbl}" ({c_names}) VALUES ({vals});')
+            lines.append("")
+    lines.append("COMMIT;")
+    return "\n".join(lines).encode("utf-8")
+
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 import pandas as pd
@@ -77,6 +108,9 @@ try:
     records_ws = sheet.worksheet("Records")
     emp_ws = sheet.worksheet("Employees")
     records_df, emp_df, program_list = load_sheet_data()
+    sync_df_to_sql(records_df, "bhraman_records")
+    sync_df_to_sql(emp_df, "bhraman_employees")
+
 except Exception as e:
     st.error(f"Google Sheet जडान हुन सकेन। विवरण: {e}")
     st.stop()
@@ -1256,4 +1290,10 @@ st.markdown(
     </div>
     """,
     unsafe_allow_html=True
+)
+st.download_button(
+    "📥 अनलाइन SQL ब्याकअप (.sql फाइल) डाउनलोड गर्नुहोस्",
+    data=generate_sql_dump(),
+    file_name="bhraman_online_backup.sql",
+    mime="application/sql"
 )
