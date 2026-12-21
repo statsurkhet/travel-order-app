@@ -424,6 +424,11 @@ def build_report_docx(rep_ctx):
     for s in doc_r.sections:
         s.top_margin, s.bottom_margin = Inches(0.45), Inches(0.45)
         s.left_margin, s.right_margin = Inches(0.65), Inches(0.65)
+    p_malepa = doc_r.add_paragraph()
+    p_malepa.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p_malepa.paragraph_format.space_after = Pt(0)
+    r_malepa = p_malepa.add_run("म.ले.प.फारम नं: ९०९")
+    _set_font(r_malepa, 10, True)
 
     _add_letterhead(doc_r, is_landscape=False)
 
@@ -441,7 +446,7 @@ def build_report_docx(rep_ctx):
     _hide_all_borders(t1)
 
     front_lines = [
-        f"भ्रमण आदेश नं.: {rep_ctx['sn']}          (आदेश मिति: {rep_ctx['order_date']})",
+        f"भ्रमण आदेश नं.: {rep_ctx['sn']}", 
         f"भ्रमण टोली प्रमुख: {rep_ctx['name']}",
         f"भ्रमण अवधि: {rep_ctx['start_date']}     देखी     {rep_ctx['end_date']} सम्म ({rep_ctx['days']} दिन)",
         f"भ्रमण स्थान: {rep_ctx['place']}"
