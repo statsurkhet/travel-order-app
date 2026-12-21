@@ -4,5 +4,5 @@ oauth2client
 pandas
 docxtpl
 nepali-datetime
-psycopg2-binary
+psycopg[binary]
 sqlalchemy
