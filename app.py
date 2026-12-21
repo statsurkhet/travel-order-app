@@ -2,12 +2,13 @@ import os
 import streamlit as st
 from sqlalchemy import create_engine, text
 
-@st.cache_resource
 def get_sql_engine():
-    db_url = st.secrets.get("DATABASE_URL", "")
+    db_url = st.secrets.get("DATABASE_URL") or st.secrets.get("gcp_service_account", {}).get("DATABASE_URL", "")
+    db_url = "".join(str(db_url).strip().strip("'").strip('"').split())
     if db_url.startswith("postgres://"):
         db_url = db_url.replace("postgres://", "postgresql://", 1)
     return create_engine(db_url, pool_pre_ping=True)
+
 
 def sync_df_to_sql(df, table_name):
     if df is not None and not df.empty:
