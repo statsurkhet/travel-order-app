@@ -892,6 +892,16 @@ with tab4:
         sel_sn_bill = st.selectbox("भ्रमण आदेश नं. छान्नुहोस्", sn_options_bill, key="bill_sn")
         b_row = records_df[records_df["क्र.सं."].astype(str) == sel_sn_bill].iloc[0]
 
+        def parse_any_num(val, default=0.0):
+            try:
+                s = "".join(ch for ch in str(to_english(str(val))) if ch.isdigit() or ch == ".")
+                return float(s) if s else default
+            except Exception:
+                return default
+
+        def fmt_num(n):
+            return to_nepali(int(n)) if n == int(n) else to_nepali(f"{n:.2f}")
+
         b_name = _get_col_val(b_row, ["कर्मचारीको नाम", "नाम"])
         b_post = _get_col_val(b_row, ["पद"])
         b_emp_id = to_nepali(_get_col_val(b_row, ["संकेत"]))
@@ -901,10 +911,7 @@ with tab4:
         b_ord_dt = to_nepali(f"{_get_col_val(b_row, ['आदेश साल'])}-{_get_col_val(b_row, ['आदेश महिना'])}-{_get_col_val(b_row, ['आदेश गते'])}")
         b_st_dt = to_nepali(f"{_get_col_val(b_row, ['देखि साल'])}-{_get_col_val(b_row, ['देखि महिना'])}-{_get_col_val(b_row, ['देखि गते'])}")
         b_en_dt = to_nepali(f"{_get_col_val(b_row, ['सम्म साल'])}-{_get_col_val(b_row, ['सम्म महिना'])}-{_get_col_val(b_row, ['सम्म गते'])}")
-        try:
-            b_adv_num = float(to_english(_get_col_val(b_row, ["पेश्की"], "0")).replace(",", "") or 0)
-        except Exception:
-            b_adv_num = 0.0
+        b_adv_num = parse_any_num(_get_col_val(b_row, ["पेश्की"], "0"), 0.0)
 
         perm_addr_default = ""
         if not emp_df.empty:
@@ -920,13 +927,10 @@ with tab4:
         perm_addr_in = bc1.text_input("स्थायी ठेगाना", value=perm_addr_default, key=f"b_addr_{sel_sn_bill}")
         receipt_cnt_in = bc2.text_input("नत्थी रसिद बिल संख्या", value="२", key=f"b_rcpt_{sel_sn_bill}")
         rep_reg_in = bc3.text_input("भ्रमण प्रतिवेदन दर्ता नं.", value="", key=f"b_reg_{sel_sn_bill}")
-        adv_in = bc4.number_input("भ्रमण पेश्की रकम (रु.)", min_value=0.0, value=b_adv_num, step=500.0, key=f"b_adv_{sel_sn_bill}")
+        adv_in = parse_any_num(bc4.text_input("भ्रमण पेश्की रकम (रु.)", value=fmt_num(b_adv_num), key=f"b_adv_{sel_sn_bill}"), 0.0)
 
-        st.caption(f"📍 भ्रमण आदेशमा उल्लेखित स्थान: **{b_place}** (धेरै ठाउँ भए तलको बक्समा सच्याएर गन्तव्य संख्या बढाउनुहोला)")
-        num_dest = int(st.number_input("भ्रमण गरिएका जम्मा गन्तव्य स्थान संख्या (१, २, ३, ...)", min_value=1, max_value=10, value=1, step=1, key=f"ndest_{sel_sn_bill}"))
-
-        def fmt_num(n):
-            return to_nepali(int(n)) if n == int(n) else to_nepali(f"{n:.2f}")
+        st.caption(f"📍 भ्रमण आदेशमा उल्लेखित स्थान: **{b_place}** (अङ्कहरू १२ वा 12 जुनसुकैमा टाइप गर्न मिल्छ)")
+        num_dest = max(1, min(10, int(parse_any_num(st.text_input("भ्रमण गरिएका जम्मा गन्तव्य स्थान संख्या (१, २, ३, ...)", value="१", key=f"ndest_{sel_sn_bill}"), 1))))
 
         rows_for_doc = []
         tot_fare = 0.0
@@ -941,7 +945,6 @@ with tab4:
             auto_rate = 1200.0
         base_rate = auto_rate
 
-
         for idx in range(1, num_dest + 1):
             st.markdown(f"**चरण {to_nepali(idx)}: {prev_place} बाट गन्तव्य {to_nepali(idx)} प्रस्थान**")
             c1, c2, c3, c4 = st.columns(4)
@@ -953,17 +956,17 @@ with tab4:
 
             c5, c6, c7, c8 = st.columns(4)
             leg_mode = c5.text_input("भ्रमण साधन", value="जिप", key=f"lm_{sel_sn_bill}_{idx}")
-            leg_fare = c6.number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"lfare_{sel_sn_bill}_{idx}")
-            leg_days = c7.number_input("दैनिक भत्ता दिन", min_value=0.0, value=1.0, step=0.25, key=f"ldays_{sel_sn_bill}_{idx}")
-            leg_rate = c8.number_input("भत्ता दर (रु.)", min_value=0.0, value=auto_rate, step=100.0, key=f"lrate_{sel_sn_bill}_{idx}")
+            leg_fare = parse_any_num(c6.text_input("भ्रमण खर्च (रु.)", value="०", key=f"lfare_{sel_sn_bill}_{idx}"), 0.0)
+            leg_days = parse_any_num(c7.text_input("दैनिक भत्ता दिन", value="१", key=f"ldays_{sel_sn_bill}_{idx}"), 0.0)
+            leg_rate = parse_any_num(c8.text_input("भत्ता दर (रु.)", value=fmt_num(auto_rate), key=f"lrate_{sel_sn_bill}_{idx}"), auto_rate)
 
             if idx == 1:
                 base_rate = leg_rate
 
             s1, s2, s3 = st.columns([2, 1, 1])
             st_note = s1.text_input(f"गन्तव्य {to_nepali(idx)} बसाइ विवरण", value=f"{leg_to}मा रही कार्य गरेको", key=f"snote_{sel_sn_bill}_{idx}")
-            st_days = s2.number_input("बसाइ दिन", min_value=0.0, value=0.0, step=0.5, key=f"sdays_{sel_sn_bill}_{idx}")
-            st_rate = s3.number_input("बसाइ भत्ता दर (रु.)", min_value=0.0, value=leg_rate, step=100.0, key=f"srate_{sel_sn_bill}_{idx}")
+            st_days = parse_any_num(s2.text_input("बसाइ दिन", value="०", key=f"sdays_{sel_sn_bill}_{idx}"), 0.0)
+            st_rate = parse_any_num(s3.text_input("बसाइ भत्ता दर (रु.)", value=fmt_num(leg_rate), key=f"srate_{sel_sn_bill}_{idx}"), leg_rate)
 
             leg_da = round(leg_days * leg_rate, 2)
             rows_for_doc.append({
@@ -996,13 +999,13 @@ with tab4:
         ret_arr_date = r4.text_input("फर्किएको मिति", value=b_en_dt, key=f"rad_{sel_sn_bill}")
         r5, r6, r7, r8 = st.columns(4)
         ret_mode = r5.text_input("फर्कने साधन", value="जिप", key=f"rm_{sel_sn_bill}")
-        ret_fare = r6.number_input("फर्कने यातायात खर्च (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"rfare_{sel_sn_bill}")
-        ret_days = r7.number_input("फर्कने दिन (०.२५)", min_value=0.0, value=0.25, step=0.25, key=f"rdays_{sel_sn_bill}")
-        rate_ret = r8.number_input("फर्कने भत्ता दर (रु.)", min_value=0.0, value=base_rate, step=100.0, key=f"rret_{sel_sn_bill}")
+        ret_fare = parse_any_num(r6.text_input("फर्कने यातायात खर्च (रु.)", value="०", key=f"rfare_{sel_sn_bill}"), 0.0)
+        ret_days = parse_any_num(r7.text_input("फर्कने दिन (०.२५)", value="०.२५", key=f"rdays_{sel_sn_bill}"), 0.0)
+        rate_ret = parse_any_num(r8.text_input("फर्कने भत्ता दर (रु.)", value=fmt_num(base_rate), key=f"rret_{sel_sn_bill}"), base_rate)
 
         f1, f2, f3 = st.columns(3)
         misc_desc = f1.text_input("फुटकर खर्च विवरण (भएमा)", value="", key=f"mdesc_{sel_sn_bill}")
-        misc_amt = f2.number_input("फुटकर खर्च रकम (रु.)", min_value=0.0, value=0.0, step=50.0, key=f"mamt_{sel_sn_bill}")
+        misc_amt = parse_any_num(f2.text_input("फुटकर खर्च रकम (रु.)", value="०", key=f"mamt_{sel_sn_bill}"), 0.0)
         bill_date_in = f3.text_input("बिल पेश गरेको मिति", value=b_en_dt, key=f"bdt_{sel_sn_bill}")
 
         ret_da = round(ret_days * rate_ret, 2)
@@ -1043,6 +1046,7 @@ with tab4:
                 file_name=f"Bhraman_Bill_224_{sel_sn_bill}_{b_name}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
+
 # ==================== TRAVEL REGISTER EXPORT ====================
 st.divider()
 st.subheader("📚 भ्रमण आदेश दर्ता किताब (Register) डाउनलोड")
