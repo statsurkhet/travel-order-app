@@ -103,15 +103,18 @@ def load_sheet_data():
         p_list = p_df["कार्यक्रम"].tolist()
     except Exception:
         p_list = ["नेपाल श्रम शक्ति सर्वेक्षण", "स्थानीय तह प्रोफाइल निर्माण", "प्रशासनिक तथा नियमित कार्य", "अन्य"]
-    return pd.DataFrame(rec_data), pd.DataFrame(emp_data), p_list
+    r_df = pd.DataFrame(rec_data)
+    e_df = pd.DataFrame(emp_data)
+    sync_df_to_sql(r_df, "bhraman_records")
+    sync_df_to_sql(e_df, "bhraman_employees")
+    return r_df, e_df, p_list
 
 try:
     sheet = get_google_sheet()
     records_ws = sheet.worksheet("Records")
     emp_ws = sheet.worksheet("Employees")
     records_df, emp_df, program_list = load_sheet_data()
-    sync_df_to_sql(records_df, "bhraman_records")
-    sync_df_to_sql(emp_df, "bhraman_employees")
+    
 
 except Exception as e:
     st.error(f"Google Sheet जडान हुन सकेन। विवरण: {e}")
@@ -1416,9 +1419,11 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
-st.download_button(
-    "📥 अनलाइन SQL ब्याकअप (.sql फाइल) डाउनलोड गर्नुहोस्",
-    data=generate_sql_dump(),
-    file_name="bhraman_online_backup.sql",
-    mime="application/sql"
-)
+if st.button("🔄 SQL ब्याकअप (.sql) तयार पार्नुहोस्"):
+    st.download_button(
+        "📥 अनलाइन SQL ब्याकअप (.sql फाइल) डाउनलोड गर्नुहोस्",
+        data=generate_sql_dump(),
+        file_name="bhraman_online_backup.sql",
+        mime="application/sql"
+    )
+
