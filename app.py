@@ -6,7 +6,10 @@ def get_sql_engine():
     db_url = st.secrets.get("DATABASE_URL") or st.secrets.get("gcp_service_account", {}).get("DATABASE_URL", "")
     db_url = "".join(str(db_url).strip().strip("'").strip('"').split())
     if db_url.startswith("postgres://"):
-        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    db_url = db_url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif db_url.startswith("postgresql://"):
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+
     return create_engine(db_url, pool_pre_ping=True)
 
 
