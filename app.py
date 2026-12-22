@@ -329,11 +329,19 @@ if APPROVAL_MODE:
                                     prev_info = r[25] if len(r) > 25 else ""
                                     records_ws.update_cell(idx, 25, "सिफारिस भएको")
                                     records_ws.update_cell(idx, 26, f"{prev_info} | सिफारिस मिति: {get_nepali_today()}".strip(" |"))
+                                    try:
+                                        sync_df_to_sql(pd.DataFrame(records_ws.get_all_records()), "bhraman_records")
+                                    except Exception:
+                                        pass
                                     st.cache_data.clear()
                                     st.success("सिफारिस सम्पन्न भयो! अब स्वीकृतकर्ताको इनबक्समा पठाइएको छ।")
                                     st.rerun()
                                 if c2.button("❌ अस्वीकृत / फिर्ता", key=f"rej_rec_{idx}", use_container_width=True):
                                     records_ws.update_cell(idx, 25, "अस्वीकृत")
+                                    try:
+                                        sync_df_to_sql(pd.DataFrame(records_ws.get_all_records()), "bhraman_records")
+                                    except Exception:
+                                        pass
                                     st.cache_data.clear()
                                     st.rerun()
                     if not rec_found:
@@ -363,11 +371,19 @@ if APPROVAL_MODE:
                                     records_ws.update_cell(idx, 1, to_nepali(next_approved_sn))
                                     records_ws.update_cell(idx, 25, "स्वीकृत")
                                     records_ws.update_cell(idx, 26, f"{prev_info} | स्वीकृत मिति: {get_nepali_today()} (आदेश नं. {to_nepali(next_approved_sn)})".strip(" |"))
+                                    try:
+                                        sync_df_to_sql(pd.DataFrame(records_ws.get_all_records()), "bhraman_records")
+                                    except Exception:
+                                        pass
                                     st.cache_data.clear()
                                     st.success(f"🎉 स्वीकृत भयो! आधिकारिक भ्रमण आदेश नं. {to_nepali(next_approved_sn)} प्रदान गरियो।")
                                     st.rerun()
                                 if c2.button("❌ अस्वीकृत / फिर्ता", key=f"rej_app_{idx}", use_container_width=True):
                                     records_ws.update_cell(idx, 25, "अस्वीकृत")
+                                    try:
+                                        sync_df_to_sql(pd.DataFrame(records_ws.get_all_records()), "bhraman_records")
+                                    except Exception:
+                                        pass
                                     st.cache_data.clear()
                                     st.rerun()
                     if not app_found:
@@ -1420,17 +1436,15 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
-if st.button("🔄 SQL ब्याकअप (.sql) तयार पार्नुहोस्"):
-    st.download_button(
-        "📥 अनलाइन SQL ब्याकअप (.sql फाइल) डाउनलोड गर्नुहोस्",
-        data=generate_sql_dump(),
-        file_name="bhraman_online_backup.sql",
-        mime="application/sql"
-    )
-with st.expander("🔒 एडमिन SQL ब्याकअप (पासवर्ड आवश्यक)"):
+with st.expander("🔒 एडमिन SQL ब्याकअप (डाउनलोड गर्न पासवर्ड आवश्यक)"):
     sql_pin = st.text_input("SQL ब्याकअप पासवर्ड हान्नुहोस्:", type="password", key="sql_backup_pin")
     if sql_pin == "2070":
         if st.button("🔄 SQL ब्याकअप (.sql) तयार पार्नुहोस्"):
+            try:
+                sync_df_to_sql(records_df, "bhraman_records")
+                sync_df_to_sql(emp_df, "bhraman_employees")
+            except Exception:
+                pass
             st.download_button(
                 "📥 अनलाइन SQL ब्याकअप (.sql फाइल) डाउनलोड गर्नुहोस्",
                 data=generate_sql_dump(),
