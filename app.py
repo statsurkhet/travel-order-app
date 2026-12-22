@@ -197,7 +197,8 @@ if not records_df.empty and "स्थिति" in records_df.columns:
     _st_s = records_df["स्थिति"].astype(str).str.strip()
     _pend_rec = int((_st_s == "सिफारिस बाँकी").sum())
     _pend_app = int((_st_s == "सिफारिस भएको").sum())
-    _approved = int((_st_s == "स्वीकृत").sum())
+    _approved = int(_st_s.isin(["स्वीकृत", "", "nan", "None"]).sum())
+
 
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("📄 जम्मा अभिलेख", to_nepali(_tot_ord))
