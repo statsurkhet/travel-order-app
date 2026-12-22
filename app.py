@@ -119,8 +119,78 @@ except Exception as e:
     st.error(f"Google Sheet जडान हुन सकेन। विवरण: {e}")
     st.stop()
 
-st.subheader("अनलाइन भ्रमण आदेश प्रणाली ")
-st.title("तथ्याङ्क समन्वय कार्यालय, सुर्खेत")
+import base64
+import os
+
+def _get_logo_data_uri():
+    for fname, mime in [("logo.png", "image/png"), ("logo.jpg", "image/jpeg"), ("logo.jpeg", "image/jpeg")]:
+        if os.path.exists(fname):
+            with open(fname, "rb") as f:
+                b64 = base64.b64encode(f.read()).decode("utf-8")
+            return f"data:{mime};base64,{b64}"
+    return ""
+
+_logo_uri = _get_logo_data_uri()
+_logo_html = (
+    f'<img src="{_logo_uri}" style="width:70px;height:70px;object-fit:contain;'
+    f'background:#ffffff;border-radius:50%;padding:4px;flex-shrink:0;" alt="Logo">'
+    if _logo_uri else ""
+)
+
+st.markdown(f"""
+<style>
+    .block-container {{ padding-top: 1.1rem; padding-bottom: 1.5rem; }}
+    .gov-banner {{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: linear-gradient(90deg, #0B3D91 0%, #1554B5 100%);
+        color: #ffffff;
+        padding: 15px 22px;
+        border-radius: 10px;
+        border-bottom: 4px solid #DC143C;
+        margin-bottom: 12px;
+    }}
+    .gov-banner h2 {{ margin: 0; font-size: 1.45rem; color: #ffffff; line-height: 1.25; }}
+    .gov-banner p {{ margin: 4px 0 0 0; font-size: 0.92rem; color: #E8F0FE; }}
+    .gov-banner small {{ display: block; font-size: 0.78rem; color: #DCE6F9; margin-bottom: 2px; }}
+    .gov-banner .internal-note {{
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 0.74rem;
+        color: #F8FAFC;
+        background: rgba(255, 255, 255, 0.14);
+        padding: 2px 8px;
+        border-radius: 4px;
+    }}
+</style>
+<div class="gov-banner">
+    {_logo_html}
+    <div>
+        <small>नेपाल सरकार · प्रधानमन्त्री तथा मन्त्रिपरिषद्को कार्यालय · राष्ट्रिय तथ्याङ्क कार्यालय</small>
+        <h2>तथ्याङ्क समन्वय कार्यालय, सुर्खेत</h2>
+        <p>एकीकृत भ्रमण आदेश (२२३), प्रतिवेदन (९०९), खर्च बिल (२२४) तथा भुक्तानी व्यवस्थापन प्रणाली</p>
+        <span class="internal-note">आन्तरिक कार्यसहजीकरण उपकरण — कागजात प्रिन्ट गरी आधिकारिक हस्ताक्षर पश्चात् मात्र लागू हुने</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+_tot_ord = len(records_df)
+_pend_rec = 0
+_pend_app = 0
+_approved = _tot_ord
+if not records_df.empty and "स्थिति" in records_df.columns:
+    _st_s = records_df["स्थिति"].astype(str).str.strip()
+    _pend_rec = int((_st_s == "सिफारिस बाँकी").sum())
+    _pend_app = int((_st_s == "सिफारिस भएको").sum())
+    _approved = int((_st_s == "स्वीकृत").sum())
+
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("📄 जम्मा अभिलेख", to_nepali(_tot_ord))
+m2.metric("⏳ सिफारिस बाँकी", to_nepali(_pend_rec))
+m3.metric("📝 स्वीकृति बाँकी", to_nepali(_pend_app))
+m4.metric("✅ स्वीकृत आदेश", to_nepali(_approved))
+
 
 APPROVAL_MODE = True  # पछि पुरानै सिधै आदेश नं. आउने प्रणालीमा फर्काउन यसलाई False बनाउनुहोस्
 
