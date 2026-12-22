@@ -147,7 +147,8 @@ st.markdown(f"""
         display: flex;
         align-items: center;
         gap: 16px;
-        background: linear-gradient(90deg, #0B3D91 0%, #1554B5 100%);
+        background: #1D4273;
+
         color: #ffffff;
         padding: 15px 22px;
         border-radius: 10px;
