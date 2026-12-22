@@ -1428,4 +1428,16 @@ if st.button("🔄 SQL ब्याकअप (.sql) तयार पार्न
         file_name="bhraman_online_backup.sql",
         mime="application/sql"
     )
+with st.expander("🔒 एडमिन SQL ब्याकअप (पासवर्ड आवश्यक)"):
+    sql_pin = st.text_input("SQL ब्याकअप पासवर्ड हान्नुहोस्:", type="password", key="sql_backup_pin")
+    if sql_pin == "2070":
+        if st.button("🔄 SQL ब्याकअप (.sql) तयार पार्नुहोस्"):
+            st.download_button(
+                "📥 अनलाइन SQL ब्याकअप (.sql फाइल) डाउनलोड गर्नुहोस्",
+                data=generate_sql_dump(),
+                file_name="bhraman_online_backup.sql",
+                mime="application/sql"
+            )
+    elif sql_pin:
+        st.error("❌ पासवर्ड मिलेन।")
 
