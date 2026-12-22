@@ -139,7 +139,8 @@ _logo_html = (
 
 st.markdown(f"""
 <style>
-    .block-container {{ padding-top: 1.1rem; padding-bottom: 1.5rem; }}
+        .block-container {{ padding-top: 3.4rem; padding-bottom: 1.5rem; }}
+
     .gov-banner {{
         display: flex;
         align-items: center;
