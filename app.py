@@ -132,10 +132,10 @@ def _get_logo_data_uri():
 
 _logo_uri = _get_logo_data_uri()
 _logo_html = (
-    f'<img src="{_logo_uri}" style="width:70px;height:70px;object-fit:contain;'
-    f'background:#ffffff;border-radius:50%;padding:4px;flex-shrink:0;" alt="Logo">'
+    f'<img src="{_logo_uri}" style="width:92px;height:92px;object-fit:contain;flex-shrink:0;" alt="Logo">'
     if _logo_uri else ""
 )
+
 
 st.markdown(f"""
 <style>
@@ -171,13 +171,18 @@ _banner_html = (
     '<div class="gov-banner">'
     f'{_logo_html}'
     '<div>'
-    '<small>नेपाल सरकार · प्रधानमन्त्री तथा मन्त्रिपरिषद्को कार्यालय · राष्ट्रिय तथ्याङ्क कार्यालय</small>'
-    '<h2>तथ्याङ्क समन्वय कार्यालय, सुर्खेत</h2>'
+    '<small style="line-height:1.45;font-size:0.86rem;color:#FFFFFF;">'
+    'नेपाल सरकार<br>'
+    'प्रधानमन्त्री तथा मन्त्रिपरिषद्को कार्यालय<br>'
+    'राष्ट्रिय तथ्याङ्क कार्यालय'
+    '</small>'
+    '<h2 style="margin:3px 0 4px 0;padding:0;font-size:1.5rem;color:#FFFFFF;">तथ्याङ्क समन्वय कार्यालय, सुर्खेत</h2>'
     '<p>एकीकृत भ्रमण आदेश (२२३), प्रतिवेदन (९०९), खर्च बिल (२२४) तथा भुक्तानी व्यवस्थापन प्रणाली</p>'
     '<span class="internal-note">आन्तरिक कार्यसहजीकरण उपकरण — कागजात प्रिन्ट गरी आधिकारिक हस्ताक्षर पश्चात् मात्र लागू हुने</span>'
     '</div>'
     '</div>'
 )
+
 st.markdown(_banner_html, unsafe_allow_html=True)
 
 
