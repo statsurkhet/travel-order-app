@@ -134,7 +134,8 @@ def _get_logo_data_uri():
 
 _logo_uri = _get_logo_data_uri()
 _logo_html = (
-    f'<img src="{_logo_uri}" style="width:92px;height:92px;object-fit:contain;mix-blend-mode:multiply;flex-shrink:0;" alt="Logo">'
+        f'<img src="{_logo_uri}" style="width:86px;height:86px;object-fit:contain;background:#ffffff;border-radius:50%;padding:5px;flex-shrink:0;" alt="Logo">'
+
     if _logo_uri else ""
 )
 
