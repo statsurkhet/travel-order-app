@@ -105,8 +105,7 @@ def load_sheet_data():
         p_list = ["नेपाल श्रम शक्ति सर्वेक्षण", "स्थानीय तह प्रोफाइल निर्माण", "प्रशासनिक तथा नियमित कार्य", "अन्य"]
     r_df = pd.DataFrame(rec_data)
     e_df = pd.DataFrame(emp_data)
-    sync_df_to_sql(r_df, "bhraman_records")
-    sync_df_to_sql(e_df, "bhraman_employees")
+ 
     return r_df, e_df, p_list
 
 try:
