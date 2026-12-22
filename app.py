@@ -123,12 +123,14 @@ import base64
 import os
 
 def _get_logo_data_uri():
-    for fname, mime in [("logo.png", "image/png"), ("logo.jpg", "image/jpeg"), ("logo.jpeg", "image/jpeg")]:
-        if os.path.exists(fname):
-            with open(fname, "rb") as f:
-                b64 = base64.b64encode(f.read()).decode("utf-8")
-            return f"data:{mime};base64,{b64}"
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    fpath = os.path.join(base_dir, "gov_logo.jpg")
+    if os.path.exists(fpath):
+        with open(fpath, "rb") as f:
+            b64 = base64.b64encode(f.read()).decode("utf-8")
+        return f"data:image/jpeg;base64,{b64}"
     return ""
+
 
 _logo_uri = _get_logo_data_uri()
 _logo_html = (
