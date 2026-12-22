@@ -641,11 +641,41 @@ def build_report_docx(rep_ctx):
         ("५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण:", rep_ctx["attachments"])
     ]):
         _cell_txt(t2.cell(idx * 2, 0), ttl, 11.5, True)
-        _cell_txt(t2.cell(idx * 2 + 1, 0), f"{val_txt}\n", 11)
+        _cell_txt(t2.cell(idx * 2 + 1, 0), f"{val_txt}", 11)
 
     ps = doc_r.add_paragraph()
     ps.paragraph_format.space_before = Pt(18)
     _set_font(ps.add_run(f"..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {rep_ctx['name']}\nपद: {rep_ctx['post']}\nमिति: {rep_ctx['rep_date']}"), 11.5)
+    from docx.shared import Inches, Pt
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    for sec in doc_r.sections:
+        sec.top_margin = Inches(0.4)
+        sec.bottom_margin = Inches(0.4)
+        sec.left_margin = Inches(0.6)
+        sec.right_margin = Inches(0.6)
+
+    for p in doc_r.paragraphs:
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(1.5)
+        p.paragraph_format.line_spacing = 1.0
+
+    for tbl in doc_r.tables:
+        tblPr = tbl._tbl.tblPr
+        tblCellMar = OxmlElement("w:tblCellMar")
+        for m, val in [("top", "40"), ("bottom", "40"), ("left", "100"), ("right", "100")]:
+            node = OxmlElement(f"w:{m}")
+            node.set(qn("w:w"), val)
+            node.set(qn("w:type"), "dxa")
+            tblCellMar.append(node)
+        tblPr.append(tblCellMar)
+        for row in tbl.rows:
+            for cell in row.cells:
+                for p in cell.paragraphs:
+                    p.paragraph_format.space_before = Pt(0)
+                    p.paragraph_format.space_after = Pt(1)
+                    p.paragraph_format.line_spacing = 1.0
 
     rbio = io.BytesIO()
     doc_r.save(rbio)
