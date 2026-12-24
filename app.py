@@ -739,7 +739,7 @@ def _get_col_val(row, keywords, default=""):
     return default
 
 def build_report_docx(rep_ctx):
-    from docx.shared import Inches
+    from docx.shared import Inches, Pt, RGBColor
 
     doc_r = Document()
     for s in doc_r.sections:
