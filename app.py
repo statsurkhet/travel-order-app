@@ -1156,7 +1156,10 @@ with tab4:
             leg_arr_date = c4.text_input("पहुँच मिति", value=b_st_dt, key=f"lad_{sel_sn_bill}_{idx}")
 
             c5, c6, c7, c8 = st.columns(4)
-            leg_mode = c5.text_input("भ्रमण साधन", value="सरकारी", key=f"lm_{sel_sn_bill}_{idx}") if str(globals().get("b_mode", globals().get("b_vehicle", ""))).strip() == "सरकारी" else c5.selectbox("भ्रमण साधन", ["हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "अटो", "मोटरसाइकल", "अन्य"], key=f"lm_{sel_sn_bill}_{idx}")
+            _lm_sel = c5.selectbox("भ्रमण साधन", ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"], index=0, key=f"lm_{sel_sn_bill}_{idx}")
+            _lm_oth = c5.text_input("अन्य साधन लेख्नुहोस्", "", key=f"lm_oth_{sel_sn_bill}_{idx}", placeholder="जस्तै: बोलेरो, डुङ्गा") if _lm_sel == "अन्य" else ""
+            leg_mode = (_lm_oth.strip() or "अन्य") if _lm_sel == "अन्य" else _lm_sel
+
 
             leg_fare = parse_any_num(c6.text_input("भ्रमण खर्च (रु.)", value="०", key=f"lfare_{sel_sn_bill}_{idx}"), 0.0)
             leg_days = parse_any_num(c7.text_input("दैनिक भत्ता दिन", value="१", key=f"ldays_{sel_sn_bill}_{idx}"), 0.0)
