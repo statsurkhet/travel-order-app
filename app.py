@@ -1302,205 +1302,205 @@ if "records_ws" in globals():
 # ==================== MULTI-ORDER PAYMENT APPLICATION ====================
 with tab_niv:
 
-st.subheader("📝 भ्रमण भत्ता भुक्तानी निवेदन (१ वा सोभन्दा बढी आदेशको एकमुष्ट)")
-    
-    if "records_ws" in globals():
-        app_rows = records_ws.get_all_records()
-        if app_rows:
-            app_df = pd.DataFrame(app_rows)
-            name_col = "नाम" if "नाम" in app_df.columns else "कर्मचारीको नाम"
-            emp_names = sorted([str(x).strip() for x in app_df[name_col].dropna().unique() if str(x).strip()])
-    
-            ac1, ac2 = st.columns([2, 1])
-            sel_app_emp = ac1.selectbox("निवेदक कर्मचारी छान्नुहोस्", emp_names, key="app_emp_sel")
-            app_date_in = ac2.text_input("निवेदन मिति", value="", placeholder="जस्तै: २०८३/०९/१०", key="app_dt_in")
-    
-            emp_orders = app_df[app_df[name_col].astype(str).str.strip() == sel_app_emp].copy()
-            emp_orders["label_opt"] = emp_orders.apply(
-                lambda r: f"सि.नं. {to_nepali(str(r.get('क्र.सं.', '')))} | {r.get('भ्रमण स्थान', '')} ({to_nepali(str(r.get('देखि साल', '')))}/{to_nepali(str(r.get('देखि महिना', '')))}/{to_nepali(str(r.get('देखि गते', '')))} - {to_nepali(str(r.get('सम्म गते', '')))})",
-                axis=1
-            )
-    
-            sel_labels = st.multiselect(
-                "भुक्तानी माग गर्ने १ वा सोभन्दा बढी भ्रमण आदेश छान्नुहोस्:",
-                options=emp_orders["label_opt"].tolist(),
-                key="app_multi_orders"
-            )
-    
-            if sel_labels:
-                chosen_df = emp_orders[emp_orders["label_opt"].isin(sel_labels)]
-                st.markdown("**प्रत्येक छानिएको आदेशको भ्रमण खर्च बिलअनुसारको खुद भुक्तानी रकम (रु.) लेख्नुहोस्:**")
-                order_items = []
-                total_claim = 0.0
-    
-                for idx, (_, r) in enumerate(chosen_df.iterrows(), start=1):
-                    sn_txt = to_nepali(str(r.get("क्र.सं.", "")))
-                    ord_dt = f"{to_nepali(str(r.get('आदेश साल', '')))}/{to_nepali(str(r.get('आदेश महिना', '')))}/{to_nepali(str(r.get('आदेश गते', '')))}"
-                    st_dt = f"{to_nepali(str(r.get('देखि साल', '')))}/{to_nepali(str(r.get('देखि महिना', '')))}/{to_nepali(str(r.get('देखि गते', '')))}"
-                    en_dt = f"{to_nepali(str(r.get('सम्म साल', '')))}/{to_nepali(str(r.get('सम्म महिना', '')))}/{to_nepali(str(r.get('सम्म गते', '')))}"
-                    pl_txt = str(r.get("भ्रमण स्थान", ""))
-                    pur_txt = str(r.get("उद्देश्य", ""))
-    
-                    amt = st.number_input(
-                        f"{to_nepali(str(idx))}. आदेश सि.नं. {sn_txt} ({pl_txt}) को खुद भुक्तानी रकम रु.:",
-                        min_value=0.0,
-                        step=100.0,
-                        key=f"amt_ord_{sn_txt}_{idx}"
-                    )
-                    total_claim += amt
-                    order_items.append({
-                        "idx": to_nepali(str(idx)),
-                        "sn": sn_txt,
-                        "ord_dt": ord_dt,
-                        "place": pl_txt,
-                        "purpose": pur_txt,
-                        "period": f"{st_dt} देखि {en_dt}",
-                        "amt": f"{amt:,.2f}"
-                    })
-    
-                tot_nep = to_nepali(f"{total_claim:,.2f}")
-                st.info(f"💰 कुल माग गरिएको जम्मा भुक्तानी रकम: **रु. {tot_nep}/–**")
-    
-                first_row = chosen_df.iloc[0]
-                emp_post_txt = str(first_row.get("पद", ""))
-    
-                doc_nb = Document()
-                normal_style = doc_nb.styles["Normal"]
-                normal_style.font.name = "Kalimati"
-                normal_style.font.size = Pt(11.5)
-    
-                for s in doc_nb.sections:
-                    s.orientation = WD_ORIENT.PORTRAIT
-                    s.page_width, s.page_height = Inches(8.27), Inches(11.69)
-                    s.top_margin, s.bottom_margin = Inches(0.8), Inches(0.8)
-                    s.left_margin, s.right_margin = Inches(0.95), Inches(0.8)
-    
-                def _nb_run(p, text, size=11.5, bold=False, underline=False):
-                    r = p.add_run(text)
-                    r.font.name = "Kalimati"
-                    r.font.size = Pt(size)
-                    r.bold = bold
-                    r.underline = underline
-                    return r
-    
-                def _nb_cell(cell, text, size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER):
-                    cell.text = ""
-                    p = cell.paragraphs[0]
-                    p.alignment = align
-                    p.paragraph_format.space_before = Pt(2)
-                    p.paragraph_format.space_after = Pt(2)
-                    _nb_run(p, text, size=size, bold=bold)
-    
-                hdr_tbl = doc_nb.add_table(rows=1, cols=2)
-                hdr_tbl.autofit = False
-                hdr_tbl.columns[0].width = Inches(4.5)
-                hdr_tbl.columns[1].width = Inches(2.02)
-                to_office = (
-                    "तथ्याङ्क समन्वय कार्यालय\nसुर्खेत"
-                    if ("समन्वय अधिकारी" in emp_post_txt or "कार्यालय प्रमुख" in emp_post_txt)
-                    else "श्रीमान कार्यालय प्रमुख\nतथ्याङ्क समन्वय कार्यालय सुर्खेत"
+    st.subheader("📝 भ्रमण भत्ता भुक्तानी निवेदन (१ वा सोभन्दा बढी आदेशको एकमुष्ट)")
+        
+        if "records_ws" in globals():
+            app_rows = records_ws.get_all_records()
+            if app_rows:
+                app_df = pd.DataFrame(app_rows)
+                name_col = "नाम" if "नाम" in app_df.columns else "कर्मचारीको नाम"
+                emp_names = sorted([str(x).strip() for x in app_df[name_col].dropna().unique() if str(x).strip()])
+        
+                ac1, ac2 = st.columns([2, 1])
+                sel_app_emp = ac1.selectbox("निवेदक कर्मचारी छान्नुहोस्", emp_names, key="app_emp_sel")
+                app_date_in = ac2.text_input("निवेदन मिति", value="", placeholder="जस्तै: २०८३/०९/१०", key="app_dt_in")
+        
+                emp_orders = app_df[app_df[name_col].astype(str).str.strip() == sel_app_emp].copy()
+                emp_orders["label_opt"] = emp_orders.apply(
+                    lambda r: f"सि.नं. {to_nepali(str(r.get('क्र.सं.', '')))} | {r.get('भ्रमण स्थान', '')} ({to_nepali(str(r.get('देखि साल', '')))}/{to_nepali(str(r.get('देखि महिना', '')))}/{to_nepali(str(r.get('देखि गते', '')))} - {to_nepali(str(r.get('सम्म गते', '')))})",
+                    axis=1
                 )
-                _nb_cell(hdr_tbl.cell(0, 0), to_office, size=11.5, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT)
-                _nb_cell(hdr_tbl.cell(0, 1), f"मिति: {to_nepali(app_date_in)}", size=11.5, bold=False, align=WD_ALIGN_PARAGRAPH.RIGHT)
-    
-                p_sub = doc_nb.add_paragraph()
-                p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                p_sub.paragraph_format.space_before = Pt(8)
-                p_sub.paragraph_format.space_after = Pt(8)
-                _nb_run(p_sub, "विषय: भुक्तानी सम्बन्धमा।", size=12, bold=True, underline=True)
-    
-                p_sal = doc_nb.add_paragraph()
-                p_sal.paragraph_format.space_after = Pt(4)
-                _nb_run(p_sal, "महोदय,", size=11.5)
-    
-                if len(order_items) == 1:
-                    intro_txt = (
-                        "उपरोक्त सम्बन्धमा यस कार्यालयबाट स्वीकृत तपसिल बमोजिमको भ्रमण आदेशमा उल्लेखित उद्देश्यबमोजिम "
-                        "म निवेदकले तोकिएको भ्रमण स्थानमा खटी तोकिएको कार्य सन्तोषजनक रूपमा सम्पन्न गरी सो को नियमानुसारको "
-                        "भ्रमण प्रतिवेदन, म.ले.प.फा.नं. २२४ बमोजिमको भ्रमण खर्च बिल तथा आवश्यक बिल/भरपाई यसै निवेदन साथ संलग्न "
-                        f"राखी पेश गरेको छु। अतः तपसिल बमोजिमको खुद भुक्तानी पाउने जम्मा रकम रु. {tot_nep}/– नियमानुसार मेरो बैंक खातामा "
-                        "भुक्तानी उपलब्ध गराई दिनुहुन अनुरोध गर्दछु।"
-                    )
-                    att_txt = (
-                        "संलग्न कागजातहरू:\n"
-                        "१. स्वीकृत भ्रमण आदेश\n"
-                        "२. भ्रमण प्रतिवेदन\n"
-                        "३. भ्रमण खर्च बिल तथा रसिद/बिल"
-                    )
-                else:
-                    intro_txt = (
-                        "उपरोक्त सम्बन्धमा यस कार्यालयबाट स्वीकृत तपसिल बमोजिमका भ्रमण आदेशहरूमा उल्लेखित उद्देश्यबमोजिम "
-                        "म निवेदकले तोकिएको भ्रमण स्थानमा खटी तोकिएको कार्य सन्तोषजनक रूपमा सम्पन्न गरी सो को नियमानुसारको "
-                        "भ्रमण प्रतिवेदनहरू, म.ले.प.फा.नं. २२४ बमोजिमको भ्रमण खर्च बिलहरू तथा आवश्यक बिल/भरपाईहरू यसै निवेदन साथ संलग्न "
-                        f"राखी पेश गरेको छु। अतः तपसिल बमोजिमको खुद भुक्तानी पाउने जम्मा रकम रु. {tot_nep}/– नियमानुसार मेरो बैंक खातामा "
-                        "भुक्तानी उपलब्ध गराई दिनुहुन अनुरोध गर्दछु।"
-                    )
-                    att_txt = (
-                        "संलग्न कागजातहरू:\n"
-                        "१. स्वीकृत भ्रमण आदेशहरू\n"
-                        "२. भ्रमण प्रतिवेदनहरू\n"
-                        "३. भ्रमण खर्च बिल (म.ले.प.फा.नं. २२४) तथा रसिद/बिलहरू"
-                    )
-    
-                p_body = doc_nb.add_paragraph()
-                p_body.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-                p_body.paragraph_format.line_spacing = 1.35
-                p_body.paragraph_format.space_after = Pt(8)
-                _nb_run(p_body, intro_txt, size=11.5)
-    
-                p_tap = doc_nb.add_paragraph()
-                p_tap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                p_tap.paragraph_format.space_after = Pt(4)
-                _nb_run(p_tap, "तपसिल", size=11.5, bold=True)
-    
-                tbl_nb = doc_nb.add_table(rows=len(order_items) + 2, cols=6)
-                tbl_nb.style = "Table Grid"
-                hdrs = ["क्र.सं.", "आदेश सि.नं.", "आदेश मिति", "भ्रमण स्थान र उद्देश्य", "भ्रमण अवधि", "भुक्तानी रकम रु."]
-                for ci, h in enumerate(hdrs):
-                    _nb_cell(tbl_nb.cell(0, ci), h, size=10, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-    
-                for ri, it in enumerate(order_items, start=1):
-                    _nb_cell(tbl_nb.cell(ri, 0), it["idx"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
-                    _nb_cell(tbl_nb.cell(ri, 1), it["sn"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
-                    _nb_cell(tbl_nb.cell(ri, 2), it["ord_dt"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
-                    _nb_cell(tbl_nb.cell(ri, 3), f"{it['place']} - {it['purpose']}" if it['purpose'] else it['place'], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT)
-    
-                    _nb_cell(tbl_nb.cell(ri, 4), it["period"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
-                    _nb_cell(tbl_nb.cell(ri, 5), to_nepali(it["amt"]), size=10, bold=False, align=WD_ALIGN_PARAGRAPH.RIGHT)
-    
-                tot_row = len(order_items) + 1
-                tbl_nb.cell(tot_row, 0).merge(tbl_nb.cell(tot_row, 4))
-                _nb_cell(tbl_nb.cell(tot_row, 0), "कुल जम्मा भुक्तानी पाउने रकम रु.", size=10.5, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
-                _nb_cell(tbl_nb.cell(tot_row, 5), tot_nep, size=10.5, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
-    
-                p_att = doc_nb.add_paragraph()
-                p_att.paragraph_format.space_before = Pt(10)
-                p_att.paragraph_format.space_after = Pt(18)
-                _nb_run(p_att, att_txt, size=11)
-    
-                p_sig = doc_nb.add_paragraph()
-                p_sig.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-                _nb_run(
-                    p_sig,
-                    "निवेदक\n"
-                    f"नाम: {sel_app_emp}\n"
-                    f"पद: {emp_post_txt}\n"
-                    "तथ्याङ्क समन्वय कार्यालय, सुर्खेत",
-    
-                    size=11.5
+        
+                sel_labels = st.multiselect(
+                    "भुक्तानी माग गर्ने १ वा सोभन्दा बढी भ्रमण आदेश छान्नुहोस्:",
+                    options=emp_orders["label_opt"].tolist(),
+                    key="app_multi_orders"
                 )
-    
-                nb_bio = io.BytesIO()
-                doc_nb.save(nb_bio)
-                nb_bio.seek(0)
-    
-                st.download_button(
-                    label="⬇️ भ्रमण भत्ता भुक्तानी निवेदन (Word) डाउनलोड गर्नुहोस्",
-                    data=nb_bio,
-                    file_name=f"Bhraman_Bhuktani_Nibedan_{sel_app_emp}.docx",
-                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    key="dl_multi_nibedan"
-                )
+        
+                if sel_labels:
+                    chosen_df = emp_orders[emp_orders["label_opt"].isin(sel_labels)]
+                    st.markdown("**प्रत्येक छानिएको आदेशको भ्रमण खर्च बिलअनुसारको खुद भुक्तानी रकम (रु.) लेख्नुहोस्:**")
+                    order_items = []
+                    total_claim = 0.0
+        
+                    for idx, (_, r) in enumerate(chosen_df.iterrows(), start=1):
+                        sn_txt = to_nepali(str(r.get("क्र.सं.", "")))
+                        ord_dt = f"{to_nepali(str(r.get('आदेश साल', '')))}/{to_nepali(str(r.get('आदेश महिना', '')))}/{to_nepali(str(r.get('आदेश गते', '')))}"
+                        st_dt = f"{to_nepali(str(r.get('देखि साल', '')))}/{to_nepali(str(r.get('देखि महिना', '')))}/{to_nepali(str(r.get('देखि गते', '')))}"
+                        en_dt = f"{to_nepali(str(r.get('सम्म साल', '')))}/{to_nepali(str(r.get('सम्म महिना', '')))}/{to_nepali(str(r.get('सम्म गते', '')))}"
+                        pl_txt = str(r.get("भ्रमण स्थान", ""))
+                        pur_txt = str(r.get("उद्देश्य", ""))
+        
+                        amt = st.number_input(
+                            f"{to_nepali(str(idx))}. आदेश सि.नं. {sn_txt} ({pl_txt}) को खुद भुक्तानी रकम रु.:",
+                            min_value=0.0,
+                            step=100.0,
+                            key=f"amt_ord_{sn_txt}_{idx}"
+                        )
+                        total_claim += amt
+                        order_items.append({
+                            "idx": to_nepali(str(idx)),
+                            "sn": sn_txt,
+                            "ord_dt": ord_dt,
+                            "place": pl_txt,
+                            "purpose": pur_txt,
+                            "period": f"{st_dt} देखि {en_dt}",
+                            "amt": f"{amt:,.2f}"
+                        })
+        
+                    tot_nep = to_nepali(f"{total_claim:,.2f}")
+                    st.info(f"💰 कुल माग गरिएको जम्मा भुक्तानी रकम: **रु. {tot_nep}/–**")
+        
+                    first_row = chosen_df.iloc[0]
+                    emp_post_txt = str(first_row.get("पद", ""))
+        
+                    doc_nb = Document()
+                    normal_style = doc_nb.styles["Normal"]
+                    normal_style.font.name = "Kalimati"
+                    normal_style.font.size = Pt(11.5)
+        
+                    for s in doc_nb.sections:
+                        s.orientation = WD_ORIENT.PORTRAIT
+                        s.page_width, s.page_height = Inches(8.27), Inches(11.69)
+                        s.top_margin, s.bottom_margin = Inches(0.8), Inches(0.8)
+                        s.left_margin, s.right_margin = Inches(0.95), Inches(0.8)
+        
+                    def _nb_run(p, text, size=11.5, bold=False, underline=False):
+                        r = p.add_run(text)
+                        r.font.name = "Kalimati"
+                        r.font.size = Pt(size)
+                        r.bold = bold
+                        r.underline = underline
+                        return r
+        
+                    def _nb_cell(cell, text, size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER):
+                        cell.text = ""
+                        p = cell.paragraphs[0]
+                        p.alignment = align
+                        p.paragraph_format.space_before = Pt(2)
+                        p.paragraph_format.space_after = Pt(2)
+                        _nb_run(p, text, size=size, bold=bold)
+        
+                    hdr_tbl = doc_nb.add_table(rows=1, cols=2)
+                    hdr_tbl.autofit = False
+                    hdr_tbl.columns[0].width = Inches(4.5)
+                    hdr_tbl.columns[1].width = Inches(2.02)
+                    to_office = (
+                        "तथ्याङ्क समन्वय कार्यालय\nसुर्खेत"
+                        if ("समन्वय अधिकारी" in emp_post_txt or "कार्यालय प्रमुख" in emp_post_txt)
+                        else "श्रीमान कार्यालय प्रमुख\nतथ्याङ्क समन्वय कार्यालय सुर्खेत"
+                    )
+                    _nb_cell(hdr_tbl.cell(0, 0), to_office, size=11.5, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT)
+                    _nb_cell(hdr_tbl.cell(0, 1), f"मिति: {to_nepali(app_date_in)}", size=11.5, bold=False, align=WD_ALIGN_PARAGRAPH.RIGHT)
+        
+                    p_sub = doc_nb.add_paragraph()
+                    p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p_sub.paragraph_format.space_before = Pt(8)
+                    p_sub.paragraph_format.space_after = Pt(8)
+                    _nb_run(p_sub, "विषय: भुक्तानी सम्बन्धमा।", size=12, bold=True, underline=True)
+        
+                    p_sal = doc_nb.add_paragraph()
+                    p_sal.paragraph_format.space_after = Pt(4)
+                    _nb_run(p_sal, "महोदय,", size=11.5)
+        
+                    if len(order_items) == 1:
+                        intro_txt = (
+                            "उपरोक्त सम्बन्धमा यस कार्यालयबाट स्वीकृत तपसिल बमोजिमको भ्रमण आदेशमा उल्लेखित उद्देश्यबमोजिम "
+                            "म निवेदकले तोकिएको भ्रमण स्थानमा खटी तोकिएको कार्य सन्तोषजनक रूपमा सम्पन्न गरी सो को नियमानुसारको "
+                            "भ्रमण प्रतिवेदन, म.ले.प.फा.नं. २२४ बमोजिमको भ्रमण खर्च बिल तथा आवश्यक बिल/भरपाई यसै निवेदन साथ संलग्न "
+                            f"राखी पेश गरेको छु। अतः तपसिल बमोजिमको खुद भुक्तानी पाउने जम्मा रकम रु. {tot_nep}/– नियमानुसार मेरो बैंक खातामा "
+                            "भुक्तानी उपलब्ध गराई दिनुहुन अनुरोध गर्दछु।"
+                        )
+                        att_txt = (
+                            "संलग्न कागजातहरू:\n"
+                            "१. स्वीकृत भ्रमण आदेश\n"
+                            "२. भ्रमण प्रतिवेदन\n"
+                            "३. भ्रमण खर्च बिल तथा रसिद/बिल"
+                        )
+                    else:
+                        intro_txt = (
+                            "उपरोक्त सम्बन्धमा यस कार्यालयबाट स्वीकृत तपसिल बमोजिमका भ्रमण आदेशहरूमा उल्लेखित उद्देश्यबमोजिम "
+                            "म निवेदकले तोकिएको भ्रमण स्थानमा खटी तोकिएको कार्य सन्तोषजनक रूपमा सम्पन्न गरी सो को नियमानुसारको "
+                            "भ्रमण प्रतिवेदनहरू, म.ले.प.फा.नं. २२४ बमोजिमको भ्रमण खर्च बिलहरू तथा आवश्यक बिल/भरपाईहरू यसै निवेदन साथ संलग्न "
+                            f"राखी पेश गरेको छु। अतः तपसिल बमोजिमको खुद भुक्तानी पाउने जम्मा रकम रु. {tot_nep}/– नियमानुसार मेरो बैंक खातामा "
+                            "भुक्तानी उपलब्ध गराई दिनुहुन अनुरोध गर्दछु।"
+                        )
+                        att_txt = (
+                            "संलग्न कागजातहरू:\n"
+                            "१. स्वीकृत भ्रमण आदेशहरू\n"
+                            "२. भ्रमण प्रतिवेदनहरू\n"
+                            "३. भ्रमण खर्च बिल (म.ले.प.फा.नं. २२४) तथा रसिद/बिलहरू"
+                        )
+        
+                    p_body = doc_nb.add_paragraph()
+                    p_body.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                    p_body.paragraph_format.line_spacing = 1.35
+                    p_body.paragraph_format.space_after = Pt(8)
+                    _nb_run(p_body, intro_txt, size=11.5)
+        
+                    p_tap = doc_nb.add_paragraph()
+                    p_tap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p_tap.paragraph_format.space_after = Pt(4)
+                    _nb_run(p_tap, "तपसिल", size=11.5, bold=True)
+        
+                    tbl_nb = doc_nb.add_table(rows=len(order_items) + 2, cols=6)
+                    tbl_nb.style = "Table Grid"
+                    hdrs = ["क्र.सं.", "आदेश सि.नं.", "आदेश मिति", "भ्रमण स्थान र उद्देश्य", "भ्रमण अवधि", "भुक्तानी रकम रु."]
+                    for ci, h in enumerate(hdrs):
+                        _nb_cell(tbl_nb.cell(0, ci), h, size=10, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
+        
+                    for ri, it in enumerate(order_items, start=1):
+                        _nb_cell(tbl_nb.cell(ri, 0), it["idx"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
+                        _nb_cell(tbl_nb.cell(ri, 1), it["sn"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
+                        _nb_cell(tbl_nb.cell(ri, 2), it["ord_dt"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
+                        _nb_cell(tbl_nb.cell(ri, 3), f"{it['place']} - {it['purpose']}" if it['purpose'] else it['place'], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT)
+        
+                        _nb_cell(tbl_nb.cell(ri, 4), it["period"], size=10, bold=False, align=WD_ALIGN_PARAGRAPH.CENTER)
+                        _nb_cell(tbl_nb.cell(ri, 5), to_nepali(it["amt"]), size=10, bold=False, align=WD_ALIGN_PARAGRAPH.RIGHT)
+        
+                    tot_row = len(order_items) + 1
+                    tbl_nb.cell(tot_row, 0).merge(tbl_nb.cell(tot_row, 4))
+                    _nb_cell(tbl_nb.cell(tot_row, 0), "कुल जम्मा भुक्तानी पाउने रकम रु.", size=10.5, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
+                    _nb_cell(tbl_nb.cell(tot_row, 5), tot_nep, size=10.5, bold=True, align=WD_ALIGN_PARAGRAPH.RIGHT)
+        
+                    p_att = doc_nb.add_paragraph()
+                    p_att.paragraph_format.space_before = Pt(10)
+                    p_att.paragraph_format.space_after = Pt(18)
+                    _nb_run(p_att, att_txt, size=11)
+        
+                    p_sig = doc_nb.add_paragraph()
+                    p_sig.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+                    _nb_run(
+                        p_sig,
+                        "निवेदक\n"
+                        f"नाम: {sel_app_emp}\n"
+                        f"पद: {emp_post_txt}\n"
+                        "तथ्याङ्क समन्वय कार्यालय, सुर्खेत",
+        
+                        size=11.5
+                    )
+        
+                    nb_bio = io.BytesIO()
+                    doc_nb.save(nb_bio)
+                    nb_bio.seek(0)
+        
+                    st.download_button(
+                        label="⬇️ भ्रमण भत्ता भुक्तानी निवेदन (Word) डाउनलोड गर्नुहोस्",
+                        data=nb_bio,
+                        file_name=f"Bhraman_Bhuktani_Nibedan_{sel_app_emp}.docx",
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        key="dl_multi_nibedan"
+                    )
 # ==================== VEHICLE LOGBOOK MODULE ====================
 st.divider()
 st.subheader("🚗 सवारी लगबुक (Vehicle Logbook)")
