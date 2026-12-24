@@ -1196,7 +1196,9 @@ with tab4:
             leg_mode = (_lm_oth.strip() or "अन्य") if _lm_sel == "अन्य" else _lm_sel
 
 
-            leg_fare = parse_any_num(c6.text_input("भ्रमण खर्च (रु.)", value="०", key=f"lfare_{sel_sn_bill}_{idx}"), 0.0)
+            _auto_go = _fare_for_place(leg_to, leg_mode, b_place) if "सुर्खेत" in str(leg_from) or "त.स.का." in str(leg_from) else "0"
+            leg_fare = parse_any_num(c6.text_input("भ्रमण खर्च (रु.)", value=_auto_go, key=f"lfare_{sel_sn_bill}_{idx}_{leg_mode}_{leg_to}"), 0.0)
+
             leg_days = parse_any_num(c7.text_input("दैनिक भत्ता दिन", value="१", key=f"ldays_{sel_sn_bill}_{idx}"), 0.0)
             leg_rate = parse_any_num(c8.text_input("भत्ता दर (रु.)", value=fmt_num(auto_rate), key=f"lrate_{sel_sn_bill}_{idx}"), auto_rate)
 
@@ -1242,7 +1244,9 @@ with tab4:
         _rm_oth = r5.text_input("अन्य फर्कने साधन लेख्नुहोस्", "", key=f"rm_oth_{sel_sn_bill}", placeholder="जस्तै: बोलेरो, डुङ्गा") if _rm_sel == "अन्य" else ""
         ret_mode = (_rm_oth.strip() or "अन्य") if _rm_sel == "अन्य" else _rm_sel
 
-        ret_fare = parse_any_num(r6.text_input("फर्कने यातायात खर्च (रु.)", value="०", key=f"rfare_{sel_sn_bill}"), 0.0)
+        _auto_ret = _fare_for_place(prev_place, ret_mode, b_place)
+        ret_fare = parse_any_num(r6.text_input("फर्कने यातायात खर्च (रु.)", value=_auto_ret, key=f"rfare_{sel_sn_bill}_{ret_mode}_{prev_place}"), 0.0)
+
         ret_days = parse_any_num(r7.text_input("फर्कने दिन (०.२५)", value="०.२५", key=f"rdays_{sel_sn_bill}"), 0.0)
         rate_ret = parse_any_num(r8.text_input("फर्कने भत्ता दर (रु.)", value=fmt_num(base_rate), key=f"rret_{sel_sn_bill}"), base_rate)
 
