@@ -247,14 +247,57 @@ with tab1:
         with col_e:
             emp_name = st.selectbox("भ्रमण गर्ने कर्मचारीको नाम", emp_df["नाम"].tolist())
         with col_pr:
-            program_name = st.selectbox("कुन कार्यक्रम अन्तर्गत हो?", program_list)
-            program_name = program_name.split(" ")[0].strip() if (program_name and "." in program_name.split(" ")[0]) else program_name
+            _raw_prog = st.selectbox("कुन कार्यक्रम अन्तर्गत हो?", program_list)
+            program_name = _raw_prog.split(" ")[0].strip() if (_raw_prog and "." in _raw_prog.split(" ")[0]) else _raw_prog
+
+        import re
+
+        LOCAL_BODIES = {
+            "सुर्खेत": [
+                "वीरेन्द्रनगर न.पा.", "भेरीगङ्गा न.पा.", "गुर्भाकोट न.पा.", "पञ्चपुरी न.पा.", "लेकबेशी न.पा.",
+                "चौकुने गा.पा.", "बराहताल गा.पा.", "चिङ्गाड गा.पा.", "सिम्ता गा.पा.",
+            ],
+            "दैलेख": [
+                "नारायण न.पा.", "दुल्लु न.पा.", "चामुण्डा बिन्द्रासैनी न.पा.", "आठबीस न.पा.",
+                "भगवतीमाई गा.पा.", "गुराँस गा.पा.", "डुङ्गेश्वर गा.पा.", "नौमूले गा.पा.",
+                "महाबु गा.पा.", "भैरवी गा.पा.", "ठाँटीकाँध गा.पा.",
+            ],
+            "जाजरकोट": [
+                "भेरी न.पा.", "छेडागाड न.पा.", "नलगाड न.पा.",
+                "बारेकोट गा.पा.", "कुशे गा.पा.", "जुनीचाँदे गा.पा.", "शिवालय गा.पा.",
+            ],
+            "रुकुम पश्चिम": [
+                "मुसिकोट न.पा.", "चौरजहारी न.पा.", "आठबिसकोट न.पा.",
+                "बाँफिकोट गा.पा.", "त्रिवेणी गा.पा.", "सानीभेरी गा.पा.",
+            ],
+            "सल्यान": [
+                "शारदा न.पा.", "बागचौर न.पा.", "बनगाड कुपिण्डे न.पा.",
+                "कालीमाटी गा.पा.", "त्रिवेणी गा.पा.", "कपुरकोट गा.पा.", "छत्रेश्वरी गा.पा.",
+                "सिद्धकुमाख गा.पा.", "कुमाख गा.पा.", "दार्मा गा.पा.",
+            ],
+        }
 
         col_p1, col_p2 = st.columns(2)
         with col_p1:
-            place = st.text_input("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला)")
+            sel_dists = st.multiselect("जिल्ला छान्नुहोस्", list(LOCAL_BODIES.keys()) + ["अन्य जिल्ला"], default=["सुर्खेत"])
+            palika_opts = [f"{p}, {d}" for d in sel_dists if d in LOCAL_BODIES for p in LOCAL_BODIES[d]]
+            sel_palikas = st.multiselect("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला)", palika_opts)
+            extra_place = st.text_input("थप स्थान / अन्य जिल्ला (ऐच्छिक)", "")
+            place = ", ".join(sel_palikas + ([extra_place.strip()] if extra_place.strip() else []))
         with col_p2:
-            purpose = st.text_input("६. भ्रमण गर्ने उद्देश्य")
+            clean_prog_title = re.sub(
+                r"^[0-9०-९]+(?:\.[0-9०-९]+)*\s*[-–:]?\s*",
+                "",
+                str(_raw_prog or ""),
+            ).strip()
+            if st.session_state.get("_last_prog_for_purpose") != clean_prog_title:
+                st.session_state["_last_prog_for_purpose"] = clean_prog_title
+                st.session_state["purpose_in_box"] = clean_prog_title
+            purpose = st.text_input(
+                "६. भ्रमण गर्ने उद्देश्य (स्वतः आउँछ, मेटेर टाइप गर्न मिल्छ)",
+                key="purpose_in_box",
+            )
+
 
         st.markdown("#### २. भ्रमण अवधि")
         c1, c2, c3, c4, c5, c6 = st.columns(6)
