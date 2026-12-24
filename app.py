@@ -1156,7 +1156,8 @@ with tab4:
             leg_arr_date = c4.text_input("पहुँच मिति", value=b_st_dt, key=f"lad_{sel_sn_bill}_{idx}")
 
             c5, c6, c7, c8 = st.columns(4)
-            leg_mode = c5.text_input("भ्रमण साधन", value="जिप", key=f"lm_{sel_sn_bill}_{idx}")
+            leg_mode = c5.text_input("भ्रमण साधन", value="सरकारी", key=f"lm_{sel_sn_bill}_{idx}") if str(globals().get("b_mode", globals().get("b_vehicle", ""))).strip() == "सरकारी" else c5.selectbox("भ्रमण साधन", ["हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "अटो", "मोटरसाइकल", "अन्य"], key=f"lm_{sel_sn_bill}_{idx}")
+
             leg_fare = parse_any_num(c6.text_input("भ्रमण खर्च (रु.)", value="०", key=f"lfare_{sel_sn_bill}_{idx}"), 0.0)
             leg_days = parse_any_num(c7.text_input("दैनिक भत्ता दिन", value="१", key=f"ldays_{sel_sn_bill}_{idx}"), 0.0)
             leg_rate = parse_any_num(c8.text_input("भत्ता दर (रु.)", value=fmt_num(auto_rate), key=f"lrate_{sel_sn_bill}_{idx}"), auto_rate)
