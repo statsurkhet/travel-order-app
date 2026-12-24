@@ -555,8 +555,6 @@ with tab2:
                 filtered_df["भ्रमण उद्देश्य"].astype(str).str.contains(search_place, case=False)
             ]
 
-        st.dataframe(filtered_df.iloc[::-1], use_container_width=True, hide_index=True)
-
         st.markdown("---")
         st.markdown("#### स्वीकृत भ्रमण आदेश प्रिन्ट / डाउनलोड गर्नुहोस्")
         _ord_list = sorted(filtered_df["क्र.सं."].dropna().tolist(), key=lambda x: int(str(x).strip()) if str(x).strip().isdigit() else 0, reverse=True)
