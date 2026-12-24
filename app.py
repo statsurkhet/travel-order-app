@@ -596,6 +596,9 @@ with tab2:
                 file_name=f"Bhraman_Aadesh_{selected_sn}_{row['कर्मचारीको नाम']}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
+    st.markdown("---")
+    st.dataframe(filtered_df.iloc[::-1], use_container_width=True, hide_index=True)
+
            # ==================== TAB 3 & 4: AUTO TEMPLATES ====================
 import os
 from docx import Document
