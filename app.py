@@ -1189,11 +1189,11 @@ with tab4:
             if leg_to.strip():
                 prev_place = leg_to.strip()
 
-        st.markdown("**अन्तिम चरण: कार्यालय (त स का सुर्खेत) फर्किएको विवरण**")
+        st.markdown("**अन्तिम चरण: कार्यालय (तसका सुर्खेत) फर्किएको विवरण**")
         r1, r2, r3, r4 = st.columns(4)
         ret_from = r1.text_input("फर्कने प्रस्थान स्थान", value=prev_place, key=f"rf_{sel_sn_bill}_{num_dest}")
         ret_date = r2.text_input("फर्कने मिति", value=b_en_dt, key=f"rd_{sel_sn_bill}")
-        ret_to = r3.text_input("अन्तिम पहुँच स्थान", value="त का सुर्खेत", key=f"rt_{sel_sn_bill}")
+        ret_to = r3.text_input("अन्तिम पहुँच स्थान", value="तसका सुर्खेत", key=f"rt_{sel_sn_bill}")
         ret_arr_date = r4.text_input("फर्किएको मिति", value=b_en_dt, key=f"rad_{sel_sn_bill}")
         r5, r6, r7, r8 = st.columns(4)
         ret_mode = r5.text_input("फर्कने साधन", value="जिप", key=f"rm_{sel_sn_bill}")
