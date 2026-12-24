@@ -279,9 +279,9 @@ with tab1:
 
         col_p1, col_p2 = st.columns(2)
         with col_p1:
-            sel_dists = st.multiselect("जिल्ला छान्नुहोस्", list(LOCAL_BODIES.keys()) + ["अन्य जिल्ला"], default=["सुर्खेत"], key="dist_sel_box")
-            palika_opts = [f"{p}, {d}" for d in sel_dists if d in LOCAL_BODIES for p in LOCAL_BODIES[d]]
-            sel_palikas = st.multiselect("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला)", palika_opts, key=f"palika_sel_{'_'.join(sel_dists)}")
+            palika_opts = [f"{p}, {d}" for d, ps in LOCAL_BODIES.items() for p in ps]
+            sel_palikas = st.multiselect("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला टाइप वा छान्नुहोस्)", palika_opts, key="palika_sel_all")
+
             extra_place = st.text_input("अन्य स्थान / अन्य जिल्ला भए यहाँ टाइप गर्नुहोस् (ऐच्छिक)", "", key="extra_place_box")
             _by_dist = {}
             for _item in sel_palikas:
@@ -294,18 +294,12 @@ with tab1:
 
 
         with col_p2:
-            clean_prog_title = re.sub(
-                r"^[0-9०-९]+(?:\.[0-9०-९]+)*\s*[-–:]?\s*",
-                "",
-                str(_raw_prog or ""),
-            ).strip()
+            clean_prog_title = re.sub(r"^[0-9०-९]+(?:\.[0-9०-९]+)*\s*[-–:]?\s*", "", str(_raw_prog or "")).strip()
             if st.session_state.get("_last_prog_for_purpose") != clean_prog_title:
                 st.session_state["_last_prog_for_purpose"] = clean_prog_title
                 st.session_state["purpose_in_box"] = clean_prog_title
-            purpose = st.text_input(
-                "६. भ्रमण गर्ने उद्देश्य (स्वतः आउँछ, मेटेर टाइप गर्न मिल्छ)",
-                key="purpose_in_box",
-            )
+            purpose = st.text_input("६. भ्रमण गर्ने उद्देश्य", key="purpose_in_box", placeholder="यहाँ पूरै उद्देश्य टाइप गर्न वा सच्याउन सक्नुहुन्छ")
+
 
 
         st.markdown("#### २. भ्रमण अवधि")
