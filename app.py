@@ -739,6 +739,8 @@ def _get_col_val(row, keywords, default=""):
     return default
 
 def build_report_docx(rep_ctx):
+    from docx.shared import Inches
+
     doc_r = Document()
     for s in doc_r.sections:
         s.top_margin, s.bottom_margin = Inches(0.45), Inches(0.45)
