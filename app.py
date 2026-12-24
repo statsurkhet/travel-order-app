@@ -279,11 +279,20 @@ with tab1:
 
         col_p1, col_p2 = st.columns(2)
         with col_p1:
-            sel_dists = st.multiselect("जिल्ला छान्नुहोस्", list(LOCAL_BODIES.keys()) + ["अन्य जिल्ला"], default=["सुर्खेत"])
+            sel_dists = st.multiselect("जिल्ला छान्नुहोस्", list(LOCAL_BODIES.keys()) + ["अन्य जिल्ला"], default=["सुर्खेत"], key="dist_sel_box")
             palika_opts = [f"{p}, {d}" for d in sel_dists if d in LOCAL_BODIES for p in LOCAL_BODIES[d]]
-            sel_palikas = st.multiselect("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला)", palika_opts)
-            extra_place = st.text_input("थप स्थान / अन्य जिल्ला (ऐच्छिक)", "")
-            place = ", ".join(sel_palikas + ([extra_place.strip()] if extra_place.strip() else []))
+            sel_palikas = st.multiselect("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला)", palika_opts, key=f"palika_sel_{'_'.join(sel_dists)}")
+            extra_place = st.text_input("अन्य स्थान / अन्य जिल्ला भए यहाँ टाइप गर्नुहोस् (ऐच्छिक)", "", key="extra_place_box")
+            _by_dist = {}
+            for _item in sel_palikas:
+                _p_part, _d_part = [x.strip() for x in _item.split(",", 1)]
+                _by_dist.setdefault(_d_part, []).append(_p_part)
+            _grouped = [f"{', '.join(_ps)} ({_d})" for _d, _ps in _by_dist.items()]
+            if extra_place.strip():
+                _grouped.append(extra_place.strip())
+            place = ", ".join(_grouped)
+
+
         with col_p2:
             clean_prog_title = re.sub(
                 r"^[0-9०-९]+(?:\.[0-9०-९]+)*\s*[-–:]?\s*",
