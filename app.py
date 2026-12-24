@@ -1148,7 +1148,10 @@ with tab4:
             c1, c2, c3, c4 = st.columns(4)
             leg_from = c1.text_input("प्रस्थान स्थान", value=prev_place, key=f"lf_{sel_sn_bill}_{idx}")
             leg_date = c2.text_input("प्रस्थान मिति", value=b_st_dt, key=f"ld_{sel_sn_bill}_{idx}")
-            default_to = b_place if idx == 1 else ""
+            default_to = re.sub(r"\s+", " ", re.sub(r"\s*,\s*", ", ", re.sub(r"\([^)]*\)", "", str(b_place or "")).replace("न.पा.", "").replace("गा.पा.", ""))).strip(" ,") if idx == 1 else ""
+
+
+
             leg_to = c3.text_input(f"पहुँच स्थान (गन्तव्य {to_nepali(idx)})", value=default_to, key=f"lt_{sel_sn_bill}_{idx}")
             leg_arr_date = c4.text_input("पहुँच मिति", value=b_st_dt, key=f"lad_{sel_sn_bill}_{idx}")
 
