@@ -1203,7 +1203,10 @@ with tab4:
         ret_to = r3.text_input("अन्तिम पहुँच स्थान", value="तसका सुर्खेत", key=f"rt_{sel_sn_bill}")
         ret_arr_date = r4.text_input("फर्किएको मिति", value=b_en_dt, key=f"rad_{sel_sn_bill}")
         r5, r6, r7, r8 = st.columns(4)
-        ret_mode = r5.text_input("फर्कने साधन", value="जिप", key=f"rm_{sel_sn_bill}")
+        _rm_sel = r5.selectbox("फर्कने साधन", ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"], index=0, key=f"rm_{sel_sn_bill}")
+        _rm_oth = r5.text_input("अन्य फर्कने साधन लेख्नुहोस्", "", key=f"rm_oth_{sel_sn_bill}", placeholder="जस्तै: बोलेरो, डुङ्गा") if _rm_sel == "अन्य" else ""
+        ret_mode = (_rm_oth.strip() or "अन्य") if _rm_sel == "अन्य" else _rm_sel
+
         ret_fare = parse_any_num(r6.text_input("फर्कने यातायात खर्च (रु.)", value="०", key=f"rfare_{sel_sn_bill}"), 0.0)
         ret_days = parse_any_num(r7.text_input("फर्कने दिन (०.२५)", value="०.२५", key=f"rdays_{sel_sn_bill}"), 0.0)
         rate_ret = parse_any_num(r8.text_input("फर्कने भत्ता दर (रु.)", value=fmt_num(base_rate), key=f"rret_{sel_sn_bill}"), base_rate)
