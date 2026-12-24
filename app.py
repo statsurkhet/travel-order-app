@@ -917,8 +917,9 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     _cell_txt(tm.cell(0, 0), "देखि", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 2).merge(tm.cell(0, 3))
     _cell_txt(tm.cell(0, 2), "सम्म", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+    tm.cell(0, 4).merge(tm.cell(0, 5))
     _cell_txt(tm.cell(0, 4), "भ्रमण", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
-    _cell_txt(tm.cell(0, 5), "भ्रमण", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+
     tm.cell(0, 6).merge(tm.cell(0, 8))
     _cell_txt(tm.cell(0, 6), "दैनिक भत्ता", 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     tm.cell(0, 9).merge(tm.cell(0, 10))
