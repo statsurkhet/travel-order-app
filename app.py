@@ -349,8 +349,9 @@ with tab1:
 
     if submitted:
         k_code = ""
-        if not place or not purpose:
-            st.warning("कृपया 'भ्रमण गर्ने स्थान' र 'भ्रमण गर्ने उद्देश्य' अनिवार्य भर्नुहोस्।")
+        if not str(emp_name).strip() or not str(place).strip() or not str(purpose).strip():
+            st.warning("कृपया * चिन्ह भएका सबै अनिवार्य विवरण ('कर्मचारीको नाम', 'भ्रमण गर्ने स्थान', 'भ्रमण गर्ने उद्देश्य') भर्नुहोस्।")
+
         else:
             emp_row = emp_df[emp_df["नाम"] == emp_name].iloc[0]
             emp_id = str(emp_row["संकेत नं."])
