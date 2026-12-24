@@ -558,10 +558,18 @@ with tab2:
         st.dataframe(filtered_df.iloc[::-1], use_container_width=True, hide_index=True)
 
         st.markdown("---")
-        st.markdown("#### पुरानो भ्रमण आदेश पुनः प्रिन्ट / डाउनलोड गर्नुहोस्")
-        selected_sn = st.selectbox("भ्रमण आदेश क्र.सं. छान्नुहोस्", filtered_df["क्र.सं."].tolist()[::-1])
+        st.markdown("#### स्वीकृत भ्रमण आदेश प्रिन्ट / डाउनलोड गर्नुहोस्")
+        _ord_list = sorted(filtered_df["क्र.सं."].dropna().tolist(), key=lambda x: int(str(x).strip()) if str(x).strip().isdigit() else 0, reverse=True)
+        def _fmt_ord_opt(sn):
+            _r = filtered_df[filtered_df["क्र.सं."] == sn].iloc[0]
+            _nm = _r.get("कर्मचारीको नाम", _r.get("नाम", ""))
+            _s = f"{_r.get('देखि साल', '')}/{_r.get('देखि महिना', '')}/{_r.get('देखि गते', '')}"
+            _e = f"{_r.get('सम्म साल', '')}/{_r.get('सम्म महिना', '')}/{_r.get('सम्म गते', '')}"
+            return f"{sn} — {_nm} ({_s} - {_e})"
+        selected_sn = st.selectbox("भ्रमण आदेश (लेटेस्ट माथि: क्र.सं., कर्मचारी र अवधि) छान्नुहोस्", _ord_list, index=0, format_func=_fmt_ord_opt)
+
         
-        if st.button("पुरानो आदेशको Word फाइल तयार पार्नुहोस्"):
+        if st.button("आदेशको Word फाइल तयार पार्नुहोस्"):
             row = filtered_df[filtered_df["क्र.सं."] == selected_sn].iloc[0]
             veh = str(row["साधन"])
             old_context = {
