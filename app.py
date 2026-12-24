@@ -213,20 +213,23 @@ m4.metric("✅ स्वीकृत आदेश", to_nepali(_approved))
 APPROVAL_MODE = True  # पछि पुरानै सिधै आदेश नं. आउने प्रणालीमा फर्काउन यसलाई False बनाउनुहोस्
 
 if APPROVAL_MODE:
-    tab1, tab_app, tab2, tab3, tab4 = st.tabs([
-        "📝 नयाँ भ्रमण आदेश",
-        "✅ सिफारिस / स्वीकृति",
-        "📁 स्वीकृत आदेश / प्रिन्ट",
-        "📄 भ्रमण प्रतिवेदन",
-        "🧾 भ्रमण खर्च बिल"
+    tab1, tab_app, tab2, tab3, tab4, tab_niv = st.tabs([
+        "📝 नयाँ आदेश",
+        "✅ स्वीकृति",
+        "📁 आदेश प्रिन्ट",
+        "📄 प्रतिवेदन",
+        "🧾 खर्च बिल",
+        "✉️ निवेदन",
     ])
 else:
-    tab1, tab2, tab3, tab4 = st.tabs([
-        "📝 नयाँ भ्रमण आदेश",
-        "📁 स्वीकृत आदेश / प्रिन्ट",
-        "📄 भ्रमण प्रतिवेदन",
-        "🧾 भ्रमण खर्च बिल"
+    tab1, tab2, tab3, tab4, tab_niv = st.tabs([
+        "📝 नयाँ आदेश",
+        "📁 आदेश प्रिन्ट",
+        "📄 प्रतिवेदन",
+        "🧾 खर्च बिल",
+        "✉️ निवेदन",
     ])
+
 
 
 # ================= TAB 1: NEW TRAVEL ORDER =================
@@ -1626,4 +1629,30 @@ with st.expander("🔒 एडमिन SQL ब्याकअप (डाउन�
             )
     elif sql_pin:
         st.error("❌ पासवर्ड मिलेन।")
+with tab_niv:
+    st.markdown("#### निवेदन तयार / डाउनलोड गर्नुहोस्")
+    _niv_date = st.text_input("मिति", "", key="niv_date_box", placeholder="जस्तै: २०८३/०९/०९")
+    _niv_to = st.text_area("प्राप्तकर्ता", "श्री कार्यालय प्रमुखज्यू,\nतथ्याङ्क समन्वय कार्यालय, सुर्खेत।", key="niv_to_box", height=80)
+    _niv_sub = st.text_input("विषय", "", key="niv_sub_box", placeholder="जस्तै: भ्रमण खर्च भुक्तानी सम्बन्धमा।")
+    _niv_body = st.text_area("व्यहोरा", "", key="niv_body_box", height=180, placeholder="यहाँ निवेदनको व्यहोरा लेख्नुहोस्...")
+    _niv_sig = st.text_input("निवेदक (नाम र पद)", "", key="niv_sig_box")
+    if st.button("निवेदनको Word फाइल तयार पार्नुहोस्", key="niv_build_btn"):
+        from io import BytesIO
+        from docx import Document
+        _d = Document()
+        if _niv_date.strip():
+            _p = _d.add_paragraph(f"मिति: {_niv_date.strip()}")
+            _p.alignment = 2
+        _d.add_paragraph(_niv_to.strip())
+        _d.add_paragraph(f"विषय: {_niv_sub.strip()}")
+        _d.add_paragraph(_niv_body.strip())
+        _d.add_paragraph(f"\nनिवेदक,\n{_niv_sig.strip()}")
+        _buf = BytesIO()
+        _d.save(_buf)
+        st.download_button(
+            label="निवेदन डाउनलोड गर्नुहोस् (Word)",
+            data=_buf.getvalue(),
+            file_name="nibedan.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
 
