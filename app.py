@@ -865,11 +865,14 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     '''))
 
     ti.cell(3, 1).merge(ti.cell(3, 2))
+    _bill_purp = re.sub(r"\s*\([^)]*क्रियाकलाप[^)]*\)", "", str(info_ctx["purpose"])).strip()
+
     info_data = [
         (f"नाम: {info_ctx['name']}", "", ""),
         (f"पद: {info_ctx['post']}", f"नत्थी रसिद बिल आदिको संख्या: {info_ctx['receipt_count']}", f"भ्रमण आदेश सि नं. {info_ctx['sn']} सँग सम्बन्धित"),
         (f"कर्मचारी संकेत नं.: {info_ctx['emp_id']}", "", f"भ्रमण प्रतिवेदन दर्ता नं.: {info_ctx['rep_reg_no']}"),
-        ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", f"भ्रमणको उद्देश्य: {info_ctx['purpose']}", ""),
+        ("कार्यालय: तथ्याङ्क समन्वय कार्यालय, सुर्खेत।", f"भ्रमणको उद्देश्य: {_bill_purp}", ""),
+
         (f"कर्मचारीको स्थायी ठेगाना: {info_ctx['perm_address']}", "", "")
     ]
     for i, (c0, c1, c2) in enumerate(info_data):
