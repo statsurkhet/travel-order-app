@@ -1555,7 +1555,8 @@ with tab_niv:
                         )
 # ==================== VEHICLE LOGBOOK MODULE ====================
 st.divider()
-st.subheader("🚗 सवारी लगबुक (Vehicle Logbook)")
+st.subheader("🚗 लगबुक (Vehicle Logbook)")
+
 
 try:
     sh_obj = records_ws.spreadsheet
