@@ -240,17 +240,17 @@ with tab1:
         _yrs = [2082, 2083, 2084, 2085]
         col1, col2, col3 = st.columns(3)
         with col1:
-            o_year = to_nepali(st.selectbox("आदेश साल", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="oy"))
+            o_year = to_nepali(st.selectbox("आदेश साल :red[*]", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="oy"))
         with col2:
-            o_month = to_nepali(st.selectbox("आदेश महिना", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="om"))
+            o_month = to_nepali(st.selectbox("आदेश महिना :red[*]", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="om"))
         with col3:
-            o_day = to_nepali(st.selectbox("आदेश गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="od"))
+            o_day = to_nepali(st.selectbox("आदेश गते :red[*}", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="od"))
 
         col_e, col_pr = st.columns(2)
         with col_e:
-            emp_name = st.selectbox("भ्रमण गर्ने कर्मचारीको नाम", emp_df["नाम"].tolist())
+            emp_name = st.selectbox("भ्रमण गर्ने कर्मचारीको नाम :red[*]", emp_df["नाम"].tolist())
         with col_pr:
-            _raw_prog = st.selectbox("कुन कार्यक्रम अन्तर्गत हो?", program_list)
+            _raw_prog = st.selectbox("कुन कार्यक्रम अन्तर्गत हो? :red[*]", program_list)
             program_name = _raw_prog.split(" ")[0].strip() if (_raw_prog and "." in _raw_prog.split(" ")[0]) else _raw_prog
 
         import re
@@ -283,7 +283,7 @@ with tab1:
         col_p1, col_p2 = st.columns(2)
         with col_p1:
             palika_opts = [f"{p}, {d}" for d, ps in LOCAL_BODIES.items() for p in ps]
-            sel_palikas = st.multiselect("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला टाइप वा छान्नुहोस्)", palika_opts, key="palika_sel_all")
+            sel_palikas = st.multiselect("५. भ्रमण गर्ने स्थान (नपा/गापा र जिल्ला टाइप वा छान्नुहोस्) :red[*]", palika_opts, key="palika_sel_all")
 
             extra_place = st.text_input("अन्य स्थान / अन्य जिल्ला भए यहाँ टाइप गर्नुहोस् (ऐच्छिक)", "", key="extra_place_box")
             _by_dist = {}
@@ -307,23 +307,23 @@ with tab1:
 
         st.markdown("#### २. भ्रमण अवधि")
         c1, c2, c3, c4, c5, c6 = st.columns(6)
-        with c1:
-            s_year = to_nepali(st.selectbox("देखि साल", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="sy"))
-        with c2:
-            s_month = to_nepali(st.selectbox("देखि महिना", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="sm"))
-        with c3:
-            s_day = to_nepali(st.selectbox("देखि गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="sd"))
-        with c4:
-            e_year = to_nepali(st.selectbox("सम्म साल", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="ey"))
-        with c5:
-            e_month = to_nepali(st.selectbox("सम्म महिना", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda x: NEPALI_MONTHS[x], key="em"))
-        with c6:
-            e_day = to_nepali(st.selectbox("सम्म गते", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="ed"))
+            with c1:
+                s_year = to_nepali(st.selectbox("देखि साल :red[*]", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="sy"))
+            with c2:
+                s_month = to_nepali(st.selectbox("देखि महिना :red[*]", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda m: f"{to_nepali(m)} ({NEPALI_MONTHS[m]})", key="sm"))
+            with c3:
+                s_day = to_nepali(st.selectbox("देखि गते :red[*]", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="sd"))
+            with c4:
+                e_year = to_nepali(st.selectbox("सम्म साल :red[*]", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="ey"))
+            with c5:
+                e_month = to_nepali(st.selectbox("सम्म महिना :red[*]", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda m: f"{to_nepali(m)} ({NEPALI_MONTHS[m]})", key="em"))
+            with c6:
+                e_day = to_nepali(st.selectbox("सम्म गते :red[*]", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="ed"))
 
         st.markdown("#### ३. साधन, पेश्की र अन्य विवरण")
         col_v, col_a, col_k = st.columns(3)
         with col_v:
-            vehicle = st.selectbox("८. भ्रमण गर्ने साधन", ["सरकारी", "सार्वजनिक", "भाडाको"])
+            vehicle = st.selectbox("८. भ्रमण गर्ने साधन :red[*]", ["सरकारी", "सार्वजनिक", "भाडाको"])
         with col_a:
             advance = st.text_input("९. माग गरिएको पेश्की रकम (रु.)", "0")
         with col_k:
