@@ -307,18 +307,18 @@ with tab1:
 
         st.markdown("#### २. भ्रमण अवधि")
         c1, c2, c3, c4, c5, c6 = st.columns(6)
-            with c1:
-                s_year = to_nepali(st.selectbox("देखि साल :red[*]", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="sy"))
-            with c2:
-                s_month = to_nepali(st.selectbox("देखि महिना :red[*]", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda m: f"{to_nepali(m)} ({NEPALI_MONTHS[m]})", key="sm"))
-            with c3:
-                s_day = to_nepali(st.selectbox("देखि गते :red[*]", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="sd"))
-            with c4:
-                e_year = to_nepali(st.selectbox("सम्म साल :red[*]", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="ey"))
-            with c5:
-                e_month = to_nepali(st.selectbox("सम्म महिना :red[*]", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda m: f"{to_nepali(m)} ({NEPALI_MONTHS[m]})", key="em"))
-            with c6:
-                e_day = to_nepali(st.selectbox("सम्म गते :red[*]", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="ed"))
+        with c1:
+            s_year = to_nepali(st.selectbox("देखि साल :red[*]", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="sy"))
+        with c2:
+            s_month = to_nepali(st.selectbox("देखि महिना :red[*]", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda m: f"{to_nepali(m)} ({NEPALI_MONTHS[m]})", key="sm"))
+        with c3:
+            s_day = to_nepali(st.selectbox("देखि गते :red[*]", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="sd"))
+        with c4:
+            e_year = to_nepali(st.selectbox("सम्म साल :red[*]", _yrs, index=_yrs.index(_td.year) if _td.year in _yrs else 1, format_func=to_nepali, key="ey"))
+        with c5:
+            e_month = to_nepali(st.selectbox("सम्म महिना :red[*]", list(NEPALI_MONTHS.keys()), index=_td.month - 1, format_func=lambda m: f"{to_nepali(m)} ({NEPALI_MONTHS[m]})", key="em"))
+        with c6:
+            e_day = to_nepali(st.selectbox("सम्म गते :red[*]", list(range(1, 33)), index=_td.day - 1, format_func=to_nepali, key="ed"))
 
         st.markdown("#### ३. साधन, पेश्की र अन्य विवरण")
         col_v, col_a, col_k = st.columns(3)
