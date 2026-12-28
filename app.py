@@ -1157,7 +1157,25 @@ with st.expander("भुक्तानी विवरण", expanded=False):
         _tot_da = 0.0
         _tot_misc = 0.0
 
-        for _, _lg in _edited_legs.fillna("").iterrows():
+        _sort_df = _edited_legs.fillna("").copy()
+        _non_empty_dt = [d.strip() for d in _sort_df["देखि मिति"].astype(str) if d.strip()]
+        _fallback_dt = _non_empty_dt[0] if _non_empty_dt else ""
+        _sort_df["_ord_key"] = _sort_df["देखि मिति"].astype(str).str.strip().replace("", _fallback_dt)
+        _sort_df = _sort_df.sort_values("_ord_key", kind="stable").drop(columns=["_ord_key"])
+
+        _prev_to = "तसका सुर्खेत"
+        for _ix in _sort_df.index:
+            if bool(_sort_df.at[_ix, "बसाइ?"]):
+                continue
+            _cur_from = str(_sort_df.at[_ix, "देखि स्थान"]).strip()
+            _cur_to = str(_sort_df.at[_ix, "सम्म स्थान"]).strip()
+            if not _cur_from or (_cur_to == "तसका सुर्खेत" and _prev_to != "तसका सुर्खेत"):
+                _sort_df.at[_ix, "देखि स्थान"] = _prev_to
+            if _cur_to:
+                _prev_to = _cur_to
+
+        for _, _lg in _sort_df.iterrows():
+
             _is_stay = bool(_lg.get("बसाइ?", False))
             _fare_v = float(_lg.get("भ्रमण खर्च") or 0.0)
             _days_v = float(_lg.get("दिन") or 0.0)
