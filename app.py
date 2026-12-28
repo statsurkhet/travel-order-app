@@ -97,6 +97,64 @@ with st.sidebar:
         st.session_state.authenticated = False
         st.session_state.pop("auth_user", None)
         st.rerun()
+if is_admin:
+    with st.expander("एडमिन: सबै कर्मचारीको एकमुष्ट Secrets ब्लक बनाउनुहोस्"):
+        with st.form("admin_bulk_users_form"):
+            bulk_text = st.text_area(
+                "प्रति लाइन: username, पूरा नाम, पासवर्ड, role (role नलेखे staff मानिन्छ)",
+                height=160,
+                placeholder="laxman, लक्ष्मण कडेल, Temp@104, staff\nbinod, बिनोद आचार्य, Temp@101, admin",
+            )
+            bulk_btn = st.form_submit_button("सबैको Secrets ब्लक तयार गर्नुहोस्")
+
+        if bulk_btn:
+            import hashlib
+
+            existing = st.secrets.get("app_users", {})
+            existing_names = {
+                str(v.get("name", "")).strip()
+                for v in existing.values()
+                if isinstance(v, dict)
+            }
+            blocks = []
+            skipped = []
+            errors = []
+
+            for line_no, raw_line in enumerate(bulk_text.splitlines(), start=1):
+                line = raw_line.strip()
+                if not line:
+                    continue
+                parts = [p.strip() for p in line.split(",")]
+                if len(parts) < 3:
+                    errors.append(f"लाइन {line_no}: कम्तीमा username, पूरा नाम, पासवर्ड चाहिन्छ।")
+                    continue
+                uid_clean = parts[0].lower()
+                name_clean = parts[1]
+                pw_clean = parts[2]
+                role_clean = parts[3].lower() if len(parts) >= 4 and parts[3] else "staff"
+
+                if not uid_clean.isidentifier():
+                    errors.append(f"लाइन {line_no}: '{uid_clean}' मान्य username होइन।")
+                elif role_clean not in ("staff", "admin"):
+                    errors.append(f"लाइन {line_no}: role 'staff' वा 'admin' मात्र हुनुपर्छ।")
+                elif uid_clean in existing or name_clean in existing_names:
+                    skipped.append(f"{uid_clean} ({name_clean})")
+                else:
+                    pw_hash = hashlib.sha256(pw_clean.encode("utf-8")).hexdigest()
+                    blocks.append(
+                        f"[app_users.{uid_clean}]\n"
+                        f'name = "{name_clean}"\n'
+                        f'role = "{role_clean}"\n'
+                        f'pw_hash = "{pw_hash}"'
+                    )
+
+            for err in errors:
+                st.error(err)
+            if skipped:
+                st.info("पहिले नै Secrets मा भएकाले छोडिएका: " + ", ".join(skipped))
+            if blocks:
+                st.success(f"जम्मा {len(blocks)} जनाको ब्लक तयार भयो। तलको पूरा कोड कपी गरी Settings → Secrets मा पेस्ट गर्नुहोस्:")
+                st.code("\n\n".join(blocks), language="toml")
 
 # Google Sheets Connection
 
