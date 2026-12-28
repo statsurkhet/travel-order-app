@@ -206,7 +206,7 @@ m3.metric("📝 स्वीकृति बाँकी", to_nepali(_pend_app))
 m4.metric("✅ स्वीकृत आदेश", to_nepali(_approved))
 
 
-APPROVAL_MODE = True  # पछि पुरानै सिधै आदेश नं. आउने प्रणालीमा फर्काउन यसलाई False बनाउनुहोस्
+APPROVAL_MODE = False  # पछि पुरानै सिधै आदेश नं. आउने प्रणालीमा फर्काउन यसलाई False बनाउनुहोस्
 
 if APPROVAL_MODE:
     tab1, tab_app, tab2, tab3, tab4, tab_niv = st.tabs([
