@@ -1157,6 +1157,30 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             if len(_cur) > 2:
                 _cur.pop(-2)
                 st.rerun()
+    _cp_ord = st.selectbox(
+        "भ्रमण आदेश नं.",
+        _ord_opts if _ord_opts else [""],
+        format_func=lambda x: _ord_labels.get(str(x).strip(), str(x)),
+        key="cp_ord",
+    )
+
+    _b_post = ""
+    if _cp_ord and not records_df.empty and "क्र.सं." in records_df.columns:
+        _rm = records_df[records_df["क्र.सं."].astype(str).str.strip() == str(_cp_ord).strip()]
+        if not _rm.empty:
+            _b_post = str(_rm.iloc[0].get("पद", "")).strip()
+            _nm_txt = str(_rm.iloc[0].get("कर्मचारीको नाम", "")).strip()
+            if not _b_post and "emp_df" in globals() and not emp_df.empty and _nm_txt:
+                _em = emp_df[emp_df.iloc[:, 0].astype(str).str.strip() == _nm_txt]
+                if not _em.empty:
+                    _b_post = str(_em.iloc[0].get("पद", "")).strip()
+
+    if any(k in _b_post for k in ["अधिकारी", "अधिकृत"]):
+        _auto_rate = 1600.0
+    elif any(k in _b_post for k in ["सहयोगी", "चालक"]):
+        _auto_rate = 1000.0
+    else:
+        _auto_rate = 1200.0
 
     with st.form("common_post_travel_form"):
         _c0, _c1, _c2, _c3 = st.columns(4)
