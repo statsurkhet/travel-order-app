@@ -1079,24 +1079,62 @@ with st.expander("भुक्तानी विवरण", expanded=False):
         else []
     )
     with st.form("common_post_travel_form"):
-        _cp_ord = st.selectbox("भ्रमण आदेश नं. छान्नुहोस्", _ord_opts if _ord_opts else [""], key="cp_ord")
-        _c1, _c2, _c3 = st.columns(3)
+        _c0, _c1, _c2, _c3 = st.columns(4)
+        with _c0:
+            _cp_ord = st.selectbox("भ्रमण आदेश नं.", _ord_opts if _ord_opts else [""], key="cp_ord")
         with _c1:
-            _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३।०९।१३", key="cp_sub_dt")
+            _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३-९-९", key="cp_sub_dt")
         with _c2:
-            _cp_days = st.number_input("जम्मा दिन", min_value=1, value=1, step=1, key="cp_days")
+            _cp_rate = st.number_input("दैनिक भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key="cp_rate")
         with _c3:
-            _cp_nights = st.number_input("जम्मा रात", min_value=0, value=0, step=1, key="cp_nights")
+            _cp_mode_def = st.text_input("प्रमुख साधन", value="कार/जिप", key="cp_mode_def")
 
-        _e1, _e2, _e3, _e4 = st.columns(4)
-        with _e1:
-            _cp_da = st.number_input("दैनिक भत्ता (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_da")
-        with _e2:
-            _cp_lodge = st.number_input("बास खर्च (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_lodge")
-        with _e3:
-            _cp_travel = st.number_input("यातायात / इन्धन (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_travel")
-        with _e4:
-            _cp_misc = st.number_input("अन्य खर्च (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_misc")
+        st.markdown("**यात्रा तथा बसाइ विवरण (धेरै ठाउँ भए तलको खाली पङ्क्तिमा क्लिक गरी जति पनि थप्नुहोस्)**")
+        _default_legs = pd.DataFrame([
+            {
+                "बसाइ?": False,
+                "देखि स्थान": "तसका सुर्खेत",
+                "देखि मिति": "२०८३-९-३",
+                "सम्म स्थान": "गुर्भाकोट, भेरीगङ्गा, चौकुने",
+                "सम्म मिति": "२०८३-९-३",
+                "साधन / बसाइ विवरण": _cp_mode_def,
+                "भ्रमण खर्च": 500.0,
+                "दिन": 1.0,
+                "फुटकर विवरण": "",
+                "फुटकर रकम": 0.0,
+            },
+            {
+                "बसाइ?": True,
+                "देखि स्थान": "",
+                "देखि मिति": "",
+                "सम्म स्थान": "",
+                "सम्म मिति": "",
+                "साधन / बसाइ विवरण": "मिति ३ देखि ९ सम्म काम गरेको",
+                "भ्रमण खर्च": 0.0,
+                "दिन": 5.0,
+                "फुटकर विवरण": "",
+                "फुटकर रकम": 0.0,
+            },
+            {
+                "बसाइ?": False,
+                "देखि स्थान": "गुर्भाकोट, भेरीगङ्गा, चौकुने",
+                "देखि मिति": "२०८३-९-९",
+                "सम्म स्थान": "तसका सुर्खेत",
+                "सम्म मिति": "२०८३-९-९",
+                "साधन / बसाइ विवरण": _cp_mode_def,
+                "भ्रमण खर्च": 250.0,
+                "दिन": 0.25,
+                "फुटकर विवरण": "",
+                "फुटकर रकम": 300.0,
+            },
+        ])
+        _edited_legs = st.data_editor(
+            _default_legs,
+            num_rows="dynamic",
+            use_container_width=True,
+            hide_index=True,
+            key="cp_legs_editor",
+        )
 
         _cp_summary = st.text_area(
             "गरिएका मुख्य कार्य र उपलब्धि",
@@ -1112,17 +1150,67 @@ with st.expander("भुक्तानी विवरण", expanded=False):
         _cp_save = st.form_submit_button("भुक्तानी विवरण सुरक्षित गर्नुहोस्")
 
     if _cp_save:
-        _cp_total = _cp_da + _cp_lodge + _cp_travel + _cp_misc
+        _rate_v = float(_cp_rate)
+        _built_rows = []
+        _tot_fare = 0.0
+        _tot_days = 0.0
+        _tot_da = 0.0
+        _tot_misc = 0.0
+
+        for _, _lg in _edited_legs.fillna("").iterrows():
+            _is_stay = bool(_lg.get("बसाइ?", False))
+            _fare_v = float(_lg.get("भ्रमण खर्च") or 0.0)
+            _days_v = float(_lg.get("दिन") or 0.0)
+            _misc_v = float(_lg.get("फुटकर रकम") or 0.0)
+            _da_v = _days_v * _rate_v
+            _row_v = _fare_v + _da_v + _misc_v
+            _desc_v = str(_lg.get("साधन / बसाइ विवरण", "")).strip()
+            _mdesc_v = str(_lg.get("फुटकर विवरण", "")).strip()
+
+            _tot_fare += _fare_v
+            _tot_days += _days_v
+            _tot_da += _da_v
+            _tot_misc += _misc_v
+
+            if _is_stay:
+                _built_rows.append({
+                    "is_stay": True,
+                    "note": _desc_v,
+                    "fare": to_nepali(f"{_fare_v:.0f}"),
+                    "days": to_nepali(f"{_days_v:g}"),
+                    "rate": to_nepali(f"{_rate_v:.0f}"),
+                    "da_tot": to_nepali(f"{_da_v:.0f}"),
+                    "misc_desc": _mdesc_v,
+                    "misc_amt": to_nepali(f"{_misc_v:.0f}") if _misc_v > 0 else "",
+                    "row_tot": to_nepali(f"{_row_v:.0f}"),
+                })
+            else:
+                _built_rows.append({
+                    "from": str(_lg.get("देखि स्थान", "")).strip(),
+                    "from_dt": str(_lg.get("देखि मिति", "")).strip(),
+                    "to": str(_lg.get("सम्म स्थान", "")).strip(),
+                    "to_dt": str(_lg.get("सम्म मिति", "")).strip(),
+                    "mode": _desc_v or _cp_mode_def.strip(),
+                    "fare": to_nepali(f"{_fare_v:.0f}"),
+                    "days": to_nepali(f"{_days_v:g}"),
+                    "rate": to_nepali(f"{_rate_v:.0f}"),
+                    "da_tot": to_nepali(f"{_da_v:.0f}"),
+                    "misc_desc": _mdesc_v,
+                    "misc_amt": to_nepali(f"{_misc_v:.0f}") if _misc_v > 0 else "",
+                    "row_tot": to_nepali(f"{_row_v:.0f}"),
+                })
+
+        _cp_total = _tot_fare + _tot_da + _tot_misc
         _entry = {
             "order_no": _cp_ord,
             "submit_date": _cp_sub_dt.strip(),
-            "days": int(_cp_days),
-            "nights": int(_cp_nights),
-            "daily_allowance": float(_cp_da),
-            "lodging_cost": float(_cp_lodge),
-            "travel_cost": float(_cp_travel),
-            "misc_cost": float(_cp_misc),
-            "gross_total": float(_cp_total),
+            "days": _tot_days,
+            "rate": _rate_v,
+            "daily_allowance": _tot_da,
+            "travel_cost": _tot_fare,
+            "misc_cost": _tot_misc,
+            "gross_total": _cp_total,
+            "bill_rows": _built_rows,
             "summary_text": _cp_summary.strip(),
             "docs": list(_cp_docs),
         }
@@ -1146,7 +1234,6 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             _emp_nm = str(_r.get("कर्मचारीको नाम", "")).strip()
             _place_nm = str(_r.get("भ्रमण स्थान", "")).strip()
             _purp_nm = str(_r.get("उद्देश्य", "")).strip()
-            _mode_nm = str(_r.get("साधन", _r.get("भ्रमण गर्ने साधन", ""))).strip()
             _adv_val = float(_r.get("पेश्की", _r.get("पेश्की रकम", 0)) or 0)
 
             _dl1, _dl2 = st.columns(2)
@@ -1157,7 +1244,7 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     "name": _emp_nm,
                     "start_date": _s_dt,
                     "end_date": _e_dt,
-                    "days": to_nepali(_cp["days"]),
+                    "days": to_nepali(f"{_cp['days']:g}"),
                     "place": _place_nm,
                     "purpose": _purp_nm,
                     "main_work": _cp["summary_text"],
@@ -1176,9 +1263,6 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     )
 
             if "खर्च बिल" in _cp_sel_docs:
-                _days_n = max(1, int(_cp["days"]))
-                _da_rate = round(float(_cp["daily_allowance"]) / _days_n, 2)
-                _misc_sum = float(_cp["lodging_cost"]) + float(_cp["misc_cost"])
                 _grand = float(_cp["gross_total"])
                 _net = _grand - _adv_val
                 _info_ctx = {
@@ -1191,33 +1275,17 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     "perm_address": "",
                     "sn": to_nepali(_cp["order_no"]),
                 }
-                _rows_list = [
-                    {
-                        "from": "वीरेन्द्रनगर",
-                        "from_dt": _s_dt,
-                        "to": _place_nm,
-                        "to_dt": _e_dt,
-                        "mode": _mode_nm,
-                        "fare": to_nepali(f"{_cp['travel_cost']:.0f}"),
-                        "days": to_nepali(_days_n),
-                        "rate": to_nepali(f"{_da_rate:.0f}"),
-                        "da_tot": to_nepali(f"{_cp['daily_allowance']:.0f}"),
-                        "misc_desc": "बास/फुटकर" if _misc_sum > 0 else "",
-                        "misc_amt": to_nepali(f"{_misc_sum:.0f}"),
-                        "row_tot": to_nepali(f"{_grand:.0f}"),
-                    }
-                ]
                 _totals_ctx = {
                     "tot_fare": to_nepali(f"{_cp['travel_cost']:.0f}"),
-                    "tot_days": to_nepali(_days_n),
+                    "tot_days": to_nepali(f"{_cp['days']:g}"),
                     "tot_da": to_nepali(f"{_cp['daily_allowance']:.0f}"),
-                    "tot_misc": to_nepali(f"{_misc_sum:.0f}"),
+                    "tot_misc": to_nepali(f"{_cp['misc_cost']:.0f}"),
                     "grand_tot": to_nepali(f"{_grand:.0f}"),
                     "advance": to_nepali(f"{_adv_val:.0f}"),
                     "net_tot": to_nepali(f"{_net:.0f}"),
                     "sub_date": _cp["submit_date"],
                 }
-                _bill_bio = build_dynamic_bill_docx(_info_ctx, _rows_list, _totals_ctx)
+                _bill_bio = build_dynamic_bill_docx(_info_ctx, _cp["bill_rows"], _totals_ctx)
                 with _dl2:
                     st.download_button(
                         "साझा खर्च बिल (.docx) डाउनलोड गर्नुहोस्",
@@ -1253,9 +1321,6 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     _ord_lines.append(
                         f"भ्रमण आदेश नं. {to_nepali(_ono)} (जम्मा खर्च रु. {to_nepali(_ov_amt)})"
                     )
-
-
-                    
                 _net_all = _tot_all - _adv_all
 
                 _doc_nb = Document()
