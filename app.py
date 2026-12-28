@@ -1072,6 +1072,213 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     return bio
 
 
+with st.expander("भुक्तानी विवरण", expanded=False):
+    _ord_opts = (
+        records_df["क्र.सं."].astype(str).tolist()
+        if "क्र.सं." in records_df.columns and not records_df.empty
+        else []
+    )
+    with st.form("common_post_travel_form"):
+        _cp_ord = st.selectbox("भ्रमण आदेश नं. छान्नुहोस्", _ord_opts if _ord_opts else [""], key="cp_ord")
+        _c1, _c2, _c3 = st.columns(3)
+        with _c1:
+            _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३।०९।१३", key="cp_sub_dt")
+        with _c2:
+            _cp_days = st.number_input("जम्मा दिन", min_value=1, value=1, step=1, key="cp_days")
+        with _c3:
+            _cp_nights = st.number_input("जम्मा रात", min_value=0, value=0, step=1, key="cp_nights")
+
+        _e1, _e2, _e3, _e4 = st.columns(4)
+        with _e1:
+            _cp_da = st.number_input("दैनिक भत्ता (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_da")
+        with _e2:
+            _cp_lodge = st.number_input("बास खर्च (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_lodge")
+        with _e3:
+            _cp_travel = st.number_input("यातायात / इन्धन (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_travel")
+        with _e4:
+            _cp_misc = st.number_input("अन्य खर्च (रु.)", min_value=0.0, value=0.0, step=100.0, key="cp_misc")
+
+        _cp_summary = st.text_area(
+            "गरिएका मुख्य कार्य र उपलब्धि",
+            placeholder="भ्रमण अवधिमा सम्पन्न मुख्य काम, भेटघाट र निष्कर्ष यहाँ लेख्नुहोस्...",
+            key="cp_summary",
+        )
+        _cp_docs = st.multiselect(
+            "कुन–कुन कागजात तयार गर्ने?",
+            ["प्रतिवेदन", "खर्च बिल", "भुक्तानी निवेदन"],
+            default=["प्रतिवेदन", "खर्च बिल", "भुक्तानी निवेदन"],
+            key="cp_docs",
+        )
+        _cp_save = st.form_submit_button("भुक्तानी विवरण सुरक्षित गर्नुहोस्")
+
+    if _cp_save:
+        _cp_total = _cp_da + _cp_lodge + _cp_travel + _cp_misc
+        _entry = {
+            "order_no": _cp_ord,
+            "submit_date": _cp_sub_dt.strip(),
+            "days": int(_cp_days),
+            "nights": int(_cp_nights),
+            "daily_allowance": float(_cp_da),
+            "lodging_cost": float(_cp_lodge),
+            "travel_cost": float(_cp_travel),
+            "misc_cost": float(_cp_misc),
+            "gross_total": float(_cp_total),
+            "summary_text": _cp_summary.strip(),
+            "docs": list(_cp_docs),
+        }
+        st.session_state["common_post_data"] = _entry
+        _cmap = st.session_state.setdefault("common_post_map", {})
+        _cmap[_cp_ord] = _entry
+        _multi_sum = sum(v["gross_total"] for v in _cmap.values())
+        st.success(
+            f"आदेश नं. {_cp_ord} सेभ भयो (रु. {_cp_total:,.2f}) | "
+            f"हालसम्म सेभ भएका {len(_cmap)} आदेशको कुल रकम: रु. {_multi_sum:,.2f}"
+        )
+
+    if "common_post_data" in st.session_state:
+        _cp = st.session_state["common_post_data"]
+        _cp_sel_docs = _cp.get("docs", [])
+        _m_df = records_df[records_df["क्र.सं."].astype(str) == str(_cp["order_no"])]
+        if not _m_df.empty:
+            _r = _m_df.iloc[0]
+            _s_dt = f"{_r.get('देखि साल', '')}/{_r.get('देखि महिना', '')}/{_r.get('देखि गते', '')}"
+            _e_dt = f"{_r.get('सम्म साल', '')}/{_r.get('सम्म महिना', '')}/{_r.get('सम्म गते', '')}"
+            _emp_nm = str(_r.get("कर्मचारीको नाम", "")).strip()
+            _place_nm = str(_r.get("भ्रमण स्थान", "")).strip()
+            _purp_nm = str(_r.get("उद्देश्य", "")).strip()
+            _mode_nm = str(_r.get("साधन", _r.get("भ्रमण गर्ने साधन", ""))).strip()
+            _adv_val = float(_r.get("पेश्की", _r.get("पेश्की रकम", 0)) or 0)
+
+            _dl1, _dl2 = st.columns(2)
+
+            if "प्रतिवेदन" in _cp_sel_docs:
+                _rep_ctx = {
+                    "sn": to_nepali(_cp["order_no"]),
+                    "name": _emp_nm,
+                    "start_date": _s_dt,
+                    "end_date": _e_dt,
+                    "days": to_nepali(_cp["days"]),
+                    "place": _place_nm,
+                    "purpose": _purp_nm,
+                    "main_work": _cp["summary_text"],
+                    "achievements": _cp["summary_text"],
+                    "suggestions": "",
+                    "attachments": "भ्रमण आदेश र खर्च बिल संलग्न",
+                }
+                _rep_bio = build_report_docx(_rep_ctx)
+                with _dl1:
+                    st.download_button(
+                        "साझा प्रतिवेदन (.docx) डाउनलोड गर्नुहोस्",
+                        data=_rep_bio.getvalue(),
+                        file_name=f"Pratibedan_{_cp['order_no']}.docx",
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        key="cp_dl_rep",
+                    )
+
+            if "खर्च बिल" in _cp_sel_docs:
+                _days_n = max(1, int(_cp["days"]))
+                _da_rate = round(float(_cp["daily_allowance"]) / _days_n, 2)
+                _misc_sum = float(_cp["lodging_cost"]) + float(_cp["misc_cost"])
+                _grand = float(_cp["gross_total"])
+                _net = _grand - _adv_val
+                _info_ctx = {
+                    "name": _emp_nm,
+                    "post": str(_r.get("पद", "")).strip(),
+                    "emp_id": str(_r.get("संकेत नं.", "")).strip(),
+                    "purpose": _purp_nm,
+                    "receipt_count": "",
+                    "rep_reg_no": "",
+                    "perm_address": "",
+                    "sn": to_nepali(_cp["order_no"]),
+                }
+                _rows_list = [
+                    {
+                        "from": "वीरेन्द्रनगर",
+                        "from_dt": _s_dt,
+                        "to": _place_nm,
+                        "to_dt": _e_dt,
+                        "mode": _mode_nm,
+                        "fare": to_nepali(f"{_cp['travel_cost']:.0f}"),
+                        "days": to_nepali(_days_n),
+                        "rate": to_nepali(f"{_da_rate:.0f}"),
+                        "da_tot": to_nepali(f"{_cp['daily_allowance']:.0f}"),
+                        "misc_desc": "बास/फुटकर" if _misc_sum > 0 else "",
+                        "misc_amt": to_nepali(f"{_misc_sum:.0f}"),
+                        "row_tot": to_nepali(f"{_grand:.0f}"),
+                    }
+                ]
+                _totals_ctx = {
+                    "tot_fare": to_nepali(f"{_cp['travel_cost']:.0f}"),
+                    "tot_days": to_nepali(_days_n),
+                    "tot_da": to_nepali(f"{_cp['daily_allowance']:.0f}"),
+                    "tot_misc": to_nepali(f"{_misc_sum:.0f}"),
+                    "grand_tot": to_nepali(f"{_grand:.0f}"),
+                    "advance": to_nepali(f"{_adv_val:.0f}"),
+                    "net_tot": to_nepali(f"{_net:.0f}"),
+                    "sub_date": _cp["submit_date"],
+                }
+                _bill_bio = build_dynamic_bill_docx(_info_ctx, _rows_list, _totals_ctx)
+                with _dl2:
+                    st.download_button(
+                        "साझा खर्च बिल (.docx) डाउनलोड गर्नुहोस्",
+                        data=_bill_bio.getvalue(),
+                        file_name=f"Kharcha_Bill_{_cp['order_no']}.docx",
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        key="cp_dl_bill",
+                    )
+
+        _cmap_now = st.session_state.get("common_post_map", {})
+        if "भुक्तानी निवेदन" in _cp_sel_docs and _cmap_now:
+            _picked_ords = st.multiselect(
+                "संयुक्त भुक्तानी निवेदनमा समावेश गर्ने आदेश नं. छान्नुहोस् (१, २ वा ३ वटा)",
+                list(_cmap_now.keys()),
+                default=list(_cmap_now.keys()),
+                key="cp_niv_orders",
+            )
+            if _picked_ords:
+                _tot_all = 0.0
+                _adv_all = 0.0
+                _ord_lines = []
+                for _ono in _picked_ords:
+                    _ov = _cmap_now[_ono]
+                    _orow_df = records_df[records_df["क्र.सं."].astype(str) == str(_ono)]
+                    _o_adv = (
+                        float(_orow_df.iloc[0].get("पेश्की", _orow_df.iloc[0].get("पेश्की रकम", 0)) or 0)
+                        if not _orow_df.empty
+                        else 0.0
+                    )
+                    _tot_all += float(_ov["gross_total"])
+                    _adv_all += _o_adv
+                    _ord_lines.append(
+                        f"भ्रमण आदेश नं. {to_nepali(_ono)} (जम्मा खर्च रु. {to_nepali(f'{_ov[\"gross_total\"]:,.2f}')})"
+                    )
+                _net_all = _tot_all - _adv_all
+
+                _doc_nb = Document()
+                _p_dt = _doc_nb.add_paragraph(f"मिति: {_cp['submit_date']}")
+                _p_dt.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+                _doc_nb.add_paragraph("श्री कार्यालय प्रमुखज्यू,\nतथ्याङ्क समन्वय कार्यालय, सुर्खेत।")
+                _p_sb = _doc_nb.add_paragraph()
+                _p_sb.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                _p_sb.add_run("विषय: भ्रमण खर्च भुक्तानी गरिदिने बारे।").bold = True
+                _p_bd = _doc_nb.add_paragraph(
+                    f"महोदय,\nप्रस्तुत विषयमा संलग्न {', '.join(_ord_lines)} बमोजिमको भ्रमण कार्य सम्पन्न गरी "
+                    f"प्रतिवेदन तथा भ्रमण खर्च बिल (म.ले.प. २२४) यसै निवेदन साथ पेश गरेको छु। "
+                    f"कुल खर्च रु. {to_nepali(f'{_tot_all:,.2f}')} मध्ये पेश्की रु. {to_nepali(f'{_adv_all:,.2f}')} कटाई "
+                    f"बाँकी खुद भुक्तानी हुने रकम रु. {to_nepali(f'{_net_all:,.2f}')} भुक्तानी गरिदिनुहुन सादर अनुरोध गर्दछु।"
+                )
+                _p_bd.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+                _p_sg = _doc_nb.add_paragraph(f"\n\nनिवेदक\n..........................\n{_emp_nm}")
+                _p_sg.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+                _nb_bio = io.BytesIO()
+                _doc_nb.save(_nb_bio)
+                st.download_button(
+                    "संयुक्त भुक्तानी निवेदन (.docx) डाउनलोड गर्नुहोस्",
+                    data=_nb_bio.getvalue(),
+                    file_name="Bhuktani_Nibedan_Combined.docx",
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    key="cp_dl_niv",
+                )
 
 # ==================== TAB 3: TRAVEL REPORT ====================
 with tab3:
