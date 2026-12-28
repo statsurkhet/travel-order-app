@@ -1198,7 +1198,13 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             )
 
         with _c3:
-            _cp_mode_def = st.text_input("प्रमुख साधन", value="कार/जिप", key="cp_mode_def")
+            _cp_mode_def = st.selectbox(
+                "प्रमुख साधन",
+                ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"],
+                index=5,
+                key="cp_mode_def",
+            )
+
 
         st.markdown("**यात्रा तथा बसाइ विवरण (माथिका बटनबाट जाने र फर्कनेको बीचमा पङ्क्ति थप्नुहोस् वा हटाउनुहोस्)**")
         _default_legs = pd.DataFrame(st.session_state["cp_legs_list"])
