@@ -1087,16 +1087,38 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             _ed = f"{_orw.get('सम्म साल', '')}/{_orw.get('सम्म महिना', '')}/{_orw.get('सम्म गते', '')}".strip("/")
             _ord_labels[_k] = f"{_k} — {_nm} ({_sd} देखि {_ed})"
 
-    if "cp_legs_list" not in st.session_state:
+    _cur_ord_val = str(
+        st.session_state.get("cp_ord") or (_ord_opts[0] if _ord_opts else "")
+    ).strip()
+    if st.session_state.get("cp_legs_ord") != _cur_ord_val:
+        _o_place = ""
+        _o_s_dt = ""
+        _o_e_dt = ""
+        _o_s_day = ""
+        _o_e_day = ""
+        _o_mode = "कार/जिप"
+        if _cur_ord_val and not records_df.empty and "क्र.सं." in records_df.columns:
+            _om = records_df[records_df["क्र.सं."].astype(str).str.strip() == _cur_ord_val]
+            if not _om.empty:
+                _or = _om.iloc[0]
+                _o_place = str(_or.get("भ्रमण स्थान", "")).strip()
+                _o_s_day = str(_or.get("देखि गते", "")).strip()
+                _o_e_day = str(_or.get("सम्म गते", "")).strip()
+                _o_s_dt = f"{_or.get('देखि साल', '')}-{_or.get('देखि महिना', '')}-{_o_s_day}".strip("-")
+                _o_e_dt = f"{_or.get('सम्म साल', '')}-{_or.get('सम्म महिना', '')}-{_o_e_day}".strip("-")
+                _omd = str(_or.get("साधन", _or.get("भ्रमण गर्ने साधन", ""))).strip()
+                if _omd:
+                    _o_mode = _omd
+
         st.session_state["cp_legs_list"] = [
             {
                 "बसाइ?": False,
                 "देखि स्थान": "तसका सुर्खेत",
-                "देखि मिति": "२०८३-९-३",
-                "सम्म स्थान": "गुर्भाकोट",
-                "सम्म मिति": "२०८३-९-३",
-                "साधन / बसाइ विवरण": "कार/जिप",
-                "भ्रमण खर्च": 500.0,
+                "देखि मिति": _o_s_dt,
+                "सम्म स्थान": _o_place,
+                "सम्म मिति": _o_s_dt,
+                "साधन / बसाइ विवरण": _o_mode,
+                "भ्रमण खर्च": 0.0,
                 "दिन": 1.0,
                 "फुटकर विवरण": "",
                 "फुटकर रकम": 0.0,
@@ -1107,25 +1129,27 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                 "देखि मिति": "",
                 "सम्म स्थान": "",
                 "सम्म मिति": "",
-                "साधन / बसाइ विवरण": "मिति ३ देखि ९ सम्म काम गरेको",
+                "साधन / बसाइ विवरण": f"मिति {_o_s_day} देखि {_o_e_day} सम्म काम गरेको",
                 "भ्रमण खर्च": 0.0,
-                "दिन": 5.0,
+                "दिन": 0.0,
                 "फुटकर विवरण": "",
                 "फुटकर रकम": 0.0,
             },
             {
                 "बसाइ?": False,
-                "देखि स्थान": "गुर्भाकोट",
-                "देखि मिति": "२०८३-९-९",
+                "देखि स्थान": _o_place,
+                "देखि मिति": _o_e_dt,
                 "सम्म स्थान": "तसका सुर्खेत",
-                "सम्म मिति": "२०८३-९-९",
-                "साधन / बसाइ विवरण": "कार/जिप",
-                "भ्रमण खर्च": 250.0,
+                "सम्म मिति": _o_e_dt,
+                "साधन / बसाइ विवरण": _o_mode,
+                "भ्रमण खर्च": 0.0,
                 "दिन": 0.25,
                 "फुटकर विवरण": "",
-                "फुटकर रकम": 300.0,
+                "फुटकर रकम": 0.0,
             },
         ]
+        st.session_state["cp_legs_ord"] = _cur_ord_val
+
 
     _b_add, _b_del = st.columns(2)
     with _b_add:
