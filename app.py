@@ -1565,6 +1565,56 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             key="cp_dl_niv",
         )
+        for _one_ord in _picked_ords:
+            _ocp = st.session_state.get("common_post_map", {}).get(str(_one_ord))
+            if not _ocp:
+                continue
+            _o_rows = records_df[records_df["क्र.सं."].astype(str).str.strip() == str(_one_ord).strip()]
+            _orw = _o_rows.iloc[0] if not _o_rows.empty else {}
+            _o_emp = str(_orw.get("कर्मचारीको नाम", "")).strip()
+            _o_purp = next(
+                (str(_orw.get(_ck, "")).strip() for _ck in getattr(_orw, "index", []) if "उद्देश्य" in str(_ck) and str(_orw.get(_ck, "")).strip()),
+                "",
+            )
+            _o_sdt = f"{_orw.get('देखि साल', '')}/{_orw.get('देखि महिना', '')}/{_orw.get('देखि गते', '')}".strip("/")
+            _o_edt = f"{_orw.get('सम्म साल', '')}/{_orw.get('सम्म महिना', '')}/{_orw.get('सम्म गते', '')}".strip("/")
+            _o_grand = float(_ocp["travel_cost"]) + float(_ocp["da_total"]) + float(_ocp["misc_total"])
+            _o_adv = float(_ocp.get("advance", 0.0))
+            _o_net = _o_grand - _o_adv
+            _o_info = {
+                "name": _o_emp,
+                "post": str(_orw.get("पद", "")).strip(),
+                "emp_id": str(_orw.get("संकेत नं.", "")).strip(),
+                "purpose": _o_purp,
+                "receipt_count": "",
+                "rep_reg_no": "",
+                "perm_address": "",
+                "sn": to_nepali(str(_one_ord)),
+                "order_date": to_nepali(_o_sdt) if _o_sdt else _ocp["submit_date"],
+                "bill_date": to_nepali(_o_edt) if _o_edt else _ocp["submit_date"],
+                "submit_date": to_nepali(_o_edt) if _o_edt else _ocp["submit_date"],
+                "sub_date": to_nepali(_o_edt) if _o_edt else _ocp["submit_date"],
+                "date": to_nepali(_o_edt) if _o_edt else _ocp["submit_date"],
+            }
+            _o_tot = {
+                "tot_fare": to_nepali(f"{_ocp['travel_cost']:.0f}"),
+                "tot_days": to_nepali(f"{_ocp['days']:g}"),
+                "tot_da": to_nepali(f"{_ocp['da_total']:.0f}"),
+                "tot_misc": to_nepali(f"{_ocp['misc_total']:.0f}"),
+                "grand_tot": to_nepali(f"{_o_grand:.0f}"),
+                "grand_total": to_nepali(f"{_o_grand:.0f}"),
+                "net_total": to_nepali(f"{_o_net:.0f}"),
+                "net_payable": to_nepali(f"{_o_net:.0f}"),
+                "adv": to_nepali(f"{_o_adv:.0f}"),
+            }
+            _o_bio = build_dynamic_bill_docx(_o_info, _ocp["bill_rows"], _o_tot)
+            st.download_button(
+                f"खर्च बिल — आदेश नं. {to_nepali(str(_one_ord))} (.docx)",
+                data=_o_bio.getvalue(),
+                file_name=f"Kharcha_Bill_{_one_ord}.docx",
+                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                key=f"cp_dl_bill_{_one_ord}",
+            )
 
 
 # ==================== TAB 3: TRAVEL REPORT ====================
