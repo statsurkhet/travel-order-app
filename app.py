@@ -627,6 +627,32 @@ with tab2:
             _c = _c | (_show_df["created_by"].astype(str).str.strip().str.lower() == current_user["username"])
         _show_df = _show_df[_c]
     st.dataframe(_show_df.iloc[::-1], use_container_width=True, hide_index=True)
+    if is_admin:
+        with st.expander("दर्ता / स्वीकृत भइसकेको भ्रमण आदेश सच्याउनुहोस् (कार्यालय लगइन मात्र)", expanded=False):
+            _raw_all = records_ws.get_all_values()
+            if len(_raw_all) > 1:
+                _data_rows = _raw_all[1:]
+                _sn_map = {str(r[0]).strip(): (i + 2, r) for i, r in enumerate(_data_rows) if len(r) >= 9 and str(r[0]).strip()}
+                if _sn_map:
+                    _ed_sn = st.selectbox("सच्याउने भ्रमण आदेश क्र.सं. छान्नुहोस्", list(_sn_map.keys())[::-1], key="adm_ed_sn")
+                    _row_idx, _rvals = _sn_map[_ed_sn]
+                    _cur_place = _rvals[7] if len(_rvals) > 7 else ""
+                    _cur_purpose = _rvals[8] if len(_rvals) > 8 else ""
+                    with st.form("adm_edit_order_form"):
+                        _new_place = st.text_input("भ्रमण गर्ने स्थान", value=_cur_place, key="adm_ed_place")
+                        _new_purpose = st.text_input("भ्रमण गर्ने उद्देश्य", value=_cur_purpose, key="adm_ed_purpose")
+                        _ed_reason = st.text_input("सच्याउनुको कारण", placeholder="जस्तै: पालिका वा उद्देश्यमा हिज्जे सुधार", key="adm_ed_reason")
+                        _save_ed = st.form_submit_button("उही क्र.सं. मा अद्यावधिक गर्नुहोस्")
+                    if _save_ed:
+                        records_ws.update_cell(_row_idx, 8, _new_place.strip())
+                        records_ws.update_cell(_row_idx, 9, _new_purpose.strip())
+                        if _ed_reason.strip():
+                            records_ws.update_cell(_row_idx, 23, f"संशोधित: {_ed_reason.strip()}")
+                        st.cache_data.clear()
+                        st.success(f"क्र.सं. {_ed_sn} सफलतापूर्वक अद्यावधिक भयो।")
+                        st.rerun()
+    else:
+        st.caption("दर्ता भइसकेको भ्रमण आदेशमा त्रुटि सच्याउनुपरे कार्यालय लगइनबाट मात्र संशोधन गर्न सकिन्छ।")
 
 
            # ==================== TAB 3 & 4: AUTO TEMPLATES ====================
