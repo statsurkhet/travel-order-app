@@ -1319,7 +1319,8 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             _misc_v = float(_lg.get("फुटकर रकम") or 0.0)
             _da_v = _days_v * _rate_v
             _row_v = _fare_v + _da_v + _misc_v
-            _desc_v = str(_lg.get("साधन / बसाइ विवरण", "")).strip()
+            _desc_v = _cp_mode_def.strip() if (not _is_stay and str(_lg.get("साधन / बसाइ विवरण", "")).strip() in ("", "सार्वजनिक सवारी")) else str(_lg.get("साधन / बसाइ विवरण", "")).strip()
+
             _mdesc_v = str(_lg.get("फुटकर विवरण", "")).strip()
 
             _tot_fare += _fare_v
