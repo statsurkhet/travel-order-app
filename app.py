@@ -1317,7 +1317,7 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             _dl1, _dl2 = st.columns(2)
 
             if "प्रतिवेदन" in _cp_sel_docs:
-                    _rep_ctx = {
+                _rep_ctx = {
                     "sn": to_nepali(_cp["order_no"]),
                     "name": _emp_nm,
                     "post": str(_r.get("पद", "")).strip(),
