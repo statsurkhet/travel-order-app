@@ -1171,11 +1171,27 @@ with st.expander("भुक्तानी विवरण", expanded=False):
         )
 
 
-        _cp_summary = st.text_area(
-            "गरिएका मुख्य कार्य र उपलब्धि",
-            placeholder="भ्रमण अवधिमा सम्पन्न मुख्य काम, भेटघाट र निष्कर्ष यहाँ लेख्नुहोस्...",
-            key="cp_summary",
+        _cp_main_work = st.text_area(
+            "२. सम्पादित मुख्य मुख्य काम:",
+            placeholder="भ्रमण अवधिमा सम्पादित मुख्य कामहरू...",
+            key="cp_main_work",
         )
+        _cp_achievements = st.text_area(
+            "३. सिकाइ तथा उपलब्धि:",
+            placeholder="भ्रमणबाट प्राप्त सिकाइ तथा उपलब्धि...",
+            key="cp_achievements",
+        )
+        _cp_suggestions = st.text_area(
+            "४. सारांश तथा सुझावहरू:",
+            placeholder="सारांश तथा आगामी दिनका सुझावहरू...",
+            key="cp_suggestions",
+        )
+        _cp_attachments = st.text_input(
+            "५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण:",
+            value="भ्रमण आदेश, हाजिरी प्रमाणित पत्र तथा टिकट/बिलहरू",
+            key="cp_attachments",
+        )
+
         _cp_docs = st.multiselect(
             "कुन–कुन कागजात तयार गर्ने?",
             ["प्रतिवेदन", "खर्च बिल", "भुक्तानी निवेदन"],
