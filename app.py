@@ -619,7 +619,14 @@ with tab2:
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             )
     st.markdown("---")
-    st.dataframe(filtered_df.iloc[::-1], use_container_width=True, hide_index=True)
+    _show_df = filtered_df
+    if not is_admin:
+        _c = _show_df["कर्मचारीको नाम"].astype(str).str.strip() == current_user["name"]
+        if "created_by" in _show_df.columns:
+            _c = _c | (_show_df["created_by"].astype(str).str.strip().str.lower() == current_user["username"])
+        _show_df = _show_df[_c]
+    st.dataframe(_show_df.iloc[::-1], use_container_width=True, hide_index=True)
+
 
            # ==================== TAB 3 & 4: AUTO TEMPLATES ====================
 import os
