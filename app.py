@@ -1255,7 +1255,7 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     )
 
 
-                    )
+                    
                 _net_all = _tot_all - _adv_all
 
                 _doc_nb = Document()
