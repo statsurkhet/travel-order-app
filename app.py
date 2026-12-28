@@ -1249,8 +1249,12 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     )
                     _tot_all += float(_ov["gross_total"])
                     _adv_all += _o_adv
+                    _ov_amt = f"{float(_ov['gross_total']):,.2f}"
                     _ord_lines.append(
-                        f"भ्रमण आदेश नं. {to_nepali(_ono)} (जम्मा खर्च रु. {to_nepali(f'{_ov[\"gross_total\"]:,.2f}')})"
+                        f"भ्रमण आदेश नं. {to_nepali(_ono)} (जम्मा खर्च रु. {to_nepali(_ov_amt)})"
+                    )
+
+
                     )
                 _net_all = _tot_all - _adv_all
 
