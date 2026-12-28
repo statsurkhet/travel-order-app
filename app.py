@@ -1012,7 +1012,8 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     _prevent_row_split(tm.rows[last_r])
     ct = tm.cell(last_r, 0).merge(tm.cell(last_r, 4))
     _cell_txt(ct, "जम्मा", 10, True, WD_ALIGN_PARAGRAPH.RIGHT)
-    for c, val in [(5, totals_ctx["tot_fare"]), (6, totals_ctx["tot_days"]), (7, ""), (8, totals_ctx["tot_da"]), (9, ""), (10, totals_ctx["tot_misc"]), (11, totals_ctx["grand_total"]), (12, "")]:
+    for c, val in [(5, totals_ctx.get("tot_fare", "")), (6, totals_ctx.get("tot_days", "")), (7, ""), (8, totals_ctx.get("tot_da", "")), (9, ""), (10, totals_ctx.get("tot_misc", totals_ctx.get("misc_tot", ""))), (11, totals_ctx.get("grand_tot", totals_ctx.get("tot_grand", "")))]:
+
         _cell_txt(tm.cell(last_r, c), val, 10, True, WD_ALIGN_PARAGRAPH.CENTER)
 
 
