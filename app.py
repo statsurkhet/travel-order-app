@@ -1308,19 +1308,22 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             _dl1, _dl2 = st.columns(2)
 
             if "प्रतिवेदन" in _cp_sel_docs:
-                _rep_ctx = {
+                    _rep_ctx = {
                     "sn": to_nepali(_cp["order_no"]),
                     "name": _emp_nm,
+                    "post": str(_r.get("पद", "")).strip(),
+                    "submit_date": _cp["submit_date"],
                     "start_date": _s_dt,
                     "end_date": _e_dt,
                     "days": to_nepali(f"{_cp['days']:g}"),
                     "place": _place_nm,
                     "purpose": _purp_nm,
-                    "main_work": _cp["summary_text"],
-                    "achievements": _cp["summary_text"],
-                    "suggestions": "",
-                    "attachments": "भ्रमण आदेश र खर्च बिल संलग्न",
+                    "main_work": _cp["main_work"],
+                    "achievements": _cp["achievements"],
+                    "suggestions": _cp["suggestions"],
+                    "attachments": _cp["attachments"],
                 }
+
                 _rep_bio = build_report_docx(_rep_ctx)
                 with _dl1:
                     st.download_button(
