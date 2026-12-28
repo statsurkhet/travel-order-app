@@ -1443,6 +1443,11 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     "tot_da": to_nepali(f"{_cp['daily_allowance']:.0f}"),
                     "tot_misc": to_nepali(f"{_cp['misc_cost']:.0f}"),
                     "grand_tot": to_nepali(f"{_grand:.0f}"),
+                    "grand_total": to_nepali(f"{_grand:.0f}"),
+                    "net_total": to_nepali(f"{_net:.0f}"),
+                    "net_payable": to_nepali(f"{_net:.0f}"),
+                    "adv": to_nepali(f"{_adv_val:.0f}"),
+
                     "advance": to_nepali(f"{_adv_val:.0f}"),
                     "net_tot": to_nepali(f"{_net:.0f}"),
                     "sub_date": _cp["submit_date"],
