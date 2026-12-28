@@ -1432,7 +1432,8 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     "name": _emp_nm,
                     "post": str(_r.get("पद", "")).strip(),
                     "emp_id": str(_r.get("संकेत नं.", "")).strip(),
-                    "purpose": _purp_nm,
+                    "purpose": _purp_nm or next((str(_r.get(_ck, "")).strip() for _ck in _r.index if "उद्देश्य" in str(_ck) and str(_r.get(_ck, "")).strip()), ""),
+
                     "receipt_count": "",
                     "rep_reg_no": "",
                     "perm_address": "",
