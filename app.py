@@ -1578,9 +1578,14 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             )
             _o_sdt = f"{_orw.get('देखि साल', '')}/{_orw.get('देखि महिना', '')}/{_orw.get('देखि गते', '')}".strip("/")
             _o_edt = f"{_orw.get('सम्म साल', '')}/{_orw.get('सम्म महिना', '')}/{_orw.get('सम्म गते', '')}".strip("/")
-            _o_grand = float(_ocp["travel_cost"]) + float(_ocp["da_total"]) + float(_ocp["misc_total"])
-            _o_adv = float(_ocp.get("advance", 0.0))
+            _o_fare = float(_ocp.get("travel_cost", _ocp.get("fare_total", 0.0)) or 0.0)
+            _o_da = float(_ocp.get("da_total", _ocp.get("daily_allowance", 0.0)) or 0.0)
+            _o_misc = float(_ocp.get("misc_total", _ocp.get("other_total", 0.0)) or 0.0)
+            _o_days = float(_ocp.get("days", _ocp.get("tot_days", 0.0)) or 0.0)
+            _o_grand = _o_fare + _o_da + _o_misc
+            _o_adv = float(_ocp.get("advance", _ocp.get("adv", 0.0)) or 0.0)
             _o_net = _o_grand - _o_adv
+
             _o_info = {
                 "name": _o_emp,
                 "post": str(_orw.get("पद", "")).strip(),
@@ -1597,10 +1602,11 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                 "date": to_nepali(_o_edt) if _o_edt else _ocp["submit_date"],
             }
             _o_tot = {
-                "tot_fare": to_nepali(f"{_ocp['travel_cost']:.0f}"),
-                "tot_days": to_nepali(f"{_ocp['days']:g}"),
-                "tot_da": to_nepali(f"{_ocp['da_total']:.0f}"),
-                "tot_misc": to_nepali(f"{_ocp['misc_total']:.0f}"),
+                "tot_fare": to_nepali(f"{_o_fare:.0f}"),
+                "tot_days": to_nepali(f"{_o_days:g}"),
+                "tot_da": to_nepali(f"{_o_da:.0f}"),
+                "tot_misc": to_nepali(f"{_o_misc:.0f}"),
+
                 "grand_tot": to_nepali(f"{_o_grand:.0f}"),
                 "grand_total": to_nepali(f"{_o_grand:.0f}"),
                 "net_total": to_nepali(f"{_o_net:.0f}"),
