@@ -1402,7 +1402,8 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     "sn": to_nepali(_cp["order_no"]),
                     "name": _emp_nm,
                     "post": str(_r.get("पद", "")).strip(),
-                    "submit_date": _cp["submit_date"],
+                    "submit_date": to_nepali(_e_dt) if _e_dt.strip("/") else _cp["submit_date"],
+
                     "start_date": _s_dt,
                     "end_date": _e_dt,
                     "days": to_nepali(f"{_cp['days']:g}"),
