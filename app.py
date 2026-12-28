@@ -1078,26 +1078,15 @@ with st.expander("भुक्तानी विवरण", expanded=False):
         if "क्र.सं." in records_df.columns and not records_df.empty
         else []
     )
-    with st.form("common_post_travel_form"):
-        _c0, _c1, _c2, _c3 = st.columns(4)
-        with _c0:
-            _cp_ord = st.selectbox("भ्रमण आदेश नं.", _ord_opts if _ord_opts else [""], key="cp_ord")
-        with _c1:
-            _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३-९-९", key="cp_sub_dt")
-        with _c2:
-            _cp_rate = st.number_input("दैनिक भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key="cp_rate")
-        with _c3:
-            _cp_mode_def = st.text_input("प्रमुख साधन", value="कार/जिप", key="cp_mode_def")
-
-        st.markdown("**यात्रा तथा बसाइ विवरण (धेरै ठाउँ भए तलको खाली पङ्क्तिमा क्लिक गरी जति पनि थप्नुहोस्)**")
-        _default_legs = pd.DataFrame([
+    if "cp_legs_list" not in st.session_state:
+        st.session_state["cp_legs_list"] = [
             {
                 "बसाइ?": False,
                 "देखि स्थान": "तसका सुर्खेत",
                 "देखि मिति": "२०८३-९-३",
-                "सम्म स्थान": "गुर्भाकोट, भेरीगङ्गा, चौकुने",
+                "सम्म स्थान": "गुर्भाकोट",
                 "सम्म मिति": "२०८३-९-३",
-                "साधन / बसाइ विवरण": _cp_mode_def,
+                "साधन / बसाइ विवरण": "कार/जिप",
                 "भ्रमण खर्च": 500.0,
                 "दिन": 1.0,
                 "फुटकर विवरण": "",
@@ -1117,24 +1106,70 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             },
             {
                 "बसाइ?": False,
-                "देखि स्थान": "गुर्भाकोट, भेरीगङ्गा, चौकुने",
+                "देखि स्थान": "गुर्भाकोट",
                 "देखि मिति": "२०८३-९-९",
                 "सम्म स्थान": "तसका सुर्खेत",
                 "सम्म मिति": "२०८३-९-९",
-                "साधन / बसाइ विवरण": _cp_mode_def,
+                "साधन / बसाइ विवरण": "कार/जिप",
                 "भ्रमण खर्च": 250.0,
                 "दिन": 0.25,
                 "फुटकर विवरण": "",
                 "फुटकर रकम": 300.0,
             },
-        ])
+        ]
+
+    _b_add, _b_del = st.columns(2)
+    with _b_add:
+        if st.button("➕ बीचमा पङ्क्ति थप्नुहोस्", key="cp_btn_add_mid"):
+            _cur = st.session_state["cp_legs_list"]
+            _prev = "तसका सुर्खेत"
+            for _row in _cur[:-1]:
+                if not _row.get("बसाइ?") and str(_row.get("सम्म स्थान", "")).strip():
+                    _prev = str(_row["सम्म स्थान"]).strip()
+            _cur.insert(
+                max(1, len(_cur) - 1),
+                {
+                    "बसाइ?": False,
+                    "देखि स्थान": _prev,
+                    "देखि मिति": "",
+                    "सम्म स्थान": "",
+                    "सम्म मिति": "",
+                    "साधन / बसाइ विवरण": "कार/जिप",
+                    "भ्रमण खर्च": 0.0,
+                    "दिन": 1.0,
+                    "फुटकर विवरण": "",
+                    "फुटकर रकम": 0.0,
+                },
+            )
+            st.rerun()
+    with _b_del:
+        if st.button("➖ अन्तिम बीचको पङ्क्ति हटाउनुहोस्", key="cp_btn_del_mid"):
+            _cur = st.session_state["cp_legs_list"]
+            if len(_cur) > 2:
+                _cur.pop(-2)
+                st.rerun()
+
+    with st.form("common_post_travel_form"):
+        _c0, _c1, _c2, _c3 = st.columns(4)
+        with _c0:
+            _cp_ord = st.selectbox("भ्रमण आदेश नं.", _ord_opts if _ord_opts else [""], key="cp_ord")
+        with _c1:
+            _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३-९-९", key="cp_sub_dt")
+        with _c2:
+            _cp_rate = st.number_input("दैनिक भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key="cp_rate")
+        with _c3:
+            _cp_mode_def = st.text_input("प्रमुख साधन", value="कार/जिप", key="cp_mode_def")
+
+        st.markdown("**यात्रा तथा बसाइ विवरण (माथिका बटनबाट जाने र फर्कनेको बीचमा पङ्क्ति थप्नुहोस् वा हटाउनुहोस्)**")
+        _default_legs = pd.DataFrame(st.session_state["cp_legs_list"])
         _edited_legs = st.data_editor(
             _default_legs,
-            num_rows="dynamic",
+            num_rows="fixed",
             use_container_width=True,
             hide_index=True,
             key="cp_legs_editor",
         )
+
 
         _cp_summary = st.text_area(
             "गरिएका मुख्य कार्य र उपलब्धि",
