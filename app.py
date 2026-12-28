@@ -412,7 +412,8 @@ with tab1:
                     next_sn, o_year, o_month, o_day, emp_id, emp_name, emp_post,
                     place, purpose, s_year, s_month, s_day, e_year, e_month, e_day,
                     vehicle, advance, other_details, k_code, program_name,
-                    "", "", "", remarks, "स्वीकृत", ""
+                    "", "", "", remarks, "स्वीकृत", current_user["username"]
+
                 ]
                 records_ws.append_row(new_row)
                 st.cache_data.clear()
