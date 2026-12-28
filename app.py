@@ -1554,15 +1554,16 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             _sig_lines += f"\n{_niv_post}"
         _set_font(_p_sg.add_run(_sig_lines), size=11)
 
-                _nb_bio = io.BytesIO()
-                _doc_nb.save(_nb_bio)
-                st.download_button(
-                    "संयुक्त भुक्तानी निवेदन (.docx) डाउनलोड गर्नुहोस्",
-                    data=_nb_bio.getvalue(),
-                    file_name="Bhuktani_Nibedan_Combined.docx",
-                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    key="cp_dl_niv",
-                )
+        _nb_bio = io.BytesIO()
+        _doc_nb.save(_nb_bio)
+        st.download_button(
+            "संयुक्त भुक्तानी निवेदन (.docx) डाउनलोड गर्नुहोस्",
+            data=_nb_bio.getvalue(),
+            file_name="Bhuktani_Nibedan_Combined.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            key="cp_dl_niv",
+        )
+
 
 # ==================== TAB 3: TRAVEL REPORT ====================
 with tab3:
