@@ -1239,6 +1239,18 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                 _sort_df.at[_ix, "देखि स्थान"] = _prev_to
             if _cur_to:
                 _prev_to = _cur_to
+        for _ix in _sort_df.index:
+            if bool(_sort_df.at[_ix, "बसाइ?"]):
+                continue
+            _cur_fare = float(_sort_df.at[_ix, "भ्रमण खर्च"] or 0.0)
+            if _cur_fare == 0.0 and "_fare_for_place" in globals():
+                _to_p = str(_sort_df.at[_ix, "सम्म स्थान"]).strip()
+                _fr_p = str(_sort_df.at[_ix, "देखि स्थान"]).strip()
+                _md_p = str(_sort_df.at[_ix, "साधन / बसाइ विवरण"]).strip() or _cp_mode_def.strip()
+                _target_p = _fr_p if _to_p == "तसका सुर्खेत" else _to_p
+                _auto_f = str(_fare_for_place(_target_p, _md_p)).replace(",", "").strip()
+                if _auto_f.replace(".", "", 1).isdigit():
+                    _sort_df.at[_ix, "भ्रमण खर्च"] = float(_auto_f)
 
         for _, _lg in _sort_df.iterrows():
 
