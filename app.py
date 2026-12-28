@@ -1362,7 +1362,11 @@ with st.expander("भुक्तानी विवरण", expanded=False):
             "misc_cost": _tot_misc,
             "gross_total": _cp_total,
             "bill_rows": _built_rows,
-            "summary_text": _cp_summary.strip(),
+            "main_work": _cp_main_work.strip(),
+            "achievements": _cp_achievements.strip(),
+            "suggestions": _cp_suggestions.strip(),
+            "attachments": _cp_attachments.strip(),
+
             "docs": list(_cp_docs),
         }
         st.session_state["common_post_data"] = _entry
