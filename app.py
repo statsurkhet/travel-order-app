@@ -1078,6 +1078,15 @@ with st.expander("भुक्तानी विवरण", expanded=False):
         if "क्र.सं." in records_df.columns and not records_df.empty
         else []
     )
+    _ord_labels = {}
+    if not records_df.empty and "क्र.सं." in records_df.columns:
+        for _, _orw in records_df.iterrows():
+            _k = str(_orw.get("क्र.सं.", "")).strip()
+            _nm = str(_orw.get("कर्मचारीको नाम", "")).strip()
+            _sd = f"{_orw.get('देखि साल', '')}/{_orw.get('देखि महिना', '')}/{_orw.get('देखि गते', '')}".strip("/")
+            _ed = f"{_orw.get('सम्म साल', '')}/{_orw.get('सम्म महिना', '')}/{_orw.get('सम्म गते', '')}".strip("/")
+            _ord_labels[_k] = f"{_k} — {_nm} ({_sd} देखि {_ed})"
+
     if "cp_legs_list" not in st.session_state:
         st.session_state["cp_legs_list"] = [
             {
