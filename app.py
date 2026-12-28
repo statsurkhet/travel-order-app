@@ -848,7 +848,10 @@ def build_report_docx(rep_ctx):
 
     ps = doc_r.add_paragraph()
     ps.paragraph_format.space_before = Pt(18)
-    _set_font(ps.add_run(f"..........................................\nभ्रमणमा जाने कर्मचारी\nनाम: {rep_ctx['name']}\nपद: {rep_ctx['post']}\nमिति: {rep_ctx['rep_date']}"), 11.5)
+    _r_post = rep_ctx.get("post") or rep_ctx.get("position") or rep_ctx.get("designation") or ""
+    _r_dt = rep_ctx.get("submit_date") or rep_ctx.get("sub_date") or rep_ctx.get("date") or ""
+    _set_font(ps.add_run(f"..........................\nभ्रमणमा जाने कर्मचारी\nनाम: {rep_ctx.get('name', '')}\nपद: {_r_post}\nमिति: {_r_dt}"), size=10.5)
+
     from docx.shared import Inches, Pt
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
