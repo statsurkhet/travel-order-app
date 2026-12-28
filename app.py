@@ -1437,6 +1437,8 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     "rep_reg_no": "",
                     "perm_address": "",
                     "sn": to_nepali(_cp["order_no"]),
+                    "order_date": to_nepali(_s_dt) if _s_dt.strip("/") else _cp["submit_date"],
+
                 }
                 _totals_ctx = {
                     "tot_fare": to_nepali(f"{_cp['travel_cost']:.0f}"),
