@@ -1189,7 +1189,14 @@ with st.expander("भुक्तानी विवरण", expanded=False):
         with _c1:
             _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३-९-९", key="cp_sub_dt")
         with _c2:
-            _cp_rate = st.number_input("दैनिक भत्ता दर (रु.)", min_value=0.0, value=1200.0, step=100.0, key="cp_rate")
+            _cp_rate = st.number_input(
+                "दैनिक भत्ता दर (रु.)",
+                min_value=0.0,
+                value=float(_auto_rate),
+                step=100.0,
+                key=f"cp_rate_{_cp_ord}_{int(_auto_rate)}",
+            )
+
         with _c3:
             _cp_mode_def = st.text_input("प्रमुख साधन", value="कार/जिप", key="cp_mode_def")
 
