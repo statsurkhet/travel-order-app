@@ -1438,6 +1438,10 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                     "perm_address": "",
                     "sn": to_nepali(_cp["order_no"]),
                     "order_date": to_nepali(_s_dt) if _s_dt.strip("/") else _cp["submit_date"],
+                    "bill_date": to_nepali(_e_dt) if _e_dt.strip("/") else _cp["submit_date"],
+                    "submit_date": to_nepali(_e_dt) if _e_dt.strip("/") else _cp["submit_date"],
+                    "sub_date": to_nepali(_e_dt) if _e_dt.strip("/") else _cp["submit_date"],
+                    "date": to_nepali(_e_dt) if _e_dt.strip("/") else _cp["submit_date"],
 
                 }
                 _totals_ctx = {
