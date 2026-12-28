@@ -1184,13 +1184,7 @@ with st.expander("भुक्तानी विवरण", expanded=False):
 
     with st.form("common_post_travel_form"):
         _c0, _c1, _c2, _c3 = st.columns(4)
-        with _c0:
-            _cp_ord = st.selectbox(
-                "भ्रमण आदेश नं.",
-                _ord_opts if _ord_opts else [""],
-                format_func=lambda x: _ord_labels.get(str(x).strip(), str(x)),
-                key="cp_ord",
-            )
+        
 
         with _c1:
             _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३-९-९", key="cp_sub_dt")
