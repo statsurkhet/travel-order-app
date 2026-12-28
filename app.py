@@ -58,21 +58,45 @@ def to_nepali(val):
     return str(val).translate(eng_to_nep)
 
 st.set_page_config(page_title="अनलाइन भ्रमण आदेश - तथ्याङ्क समन्वय कार्यालय", page_icon="✈️", layout="wide")
-# ==================== SIMPLE PASSWORD LOCK ====================
+# ==================== USER ID & ROLE LOGIN ====================
+import hashlib
+import hmac
+
+def _check_pw(plain_text: str, saved_hash: str) -> bool:
+    digest = hashlib.sha256(plain_text.encode("utf-8")).hexdigest()
+    return hmac.compare_digest(digest, saved_hash.strip().lower())
+
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 
-if not st.session_state.authenticated:
+if not st.session_state.authenticated or "auth_user" not in st.session_state:
     st.title("🔒 तथ्याङ्क समन्वय कार्यालय, सुर्खेत")
     st.subheader("भ्रमण व्यवस्थापन प्रणाली लगइन")
-    pin_in = st.text_input("कार्यालयको पासवर्ड (Password) लेख्नुहोस्:", type="password")
+    u_in = st.text_input("युजर आईडी (User ID) लेख्नुहोस्:").strip().lower()
+    pin_in = st.text_input("पासवर्ड (Password) लेख्नुहोस्:", type="password")
     if st.button("प्रवेश गर्नुहोस्", type="primary"):
-        if pin_in == "Surkhet@204":
+        rec = st.secrets.get("app_users", {}).get(u_in)
+        if rec and _check_pw(pin_in, str(rec.get("pw_hash", ""))):
             st.session_state.authenticated = True
+            st.session_state["auth_user"] = {
+                "username": u_in,
+                "name": str(rec.get("name", u_in)).strip(),
+                "role": str(rec.get("role", "staff")).strip().lower(),
+            }
             st.rerun()
         else:
-            st.error("❌ पासवर्ड मिलेन! कृपया सही पासवर्ड राख्नुहोस्।")
+            st.error("❌ युजर आईडी वा पासवर्ड मिलेन! कृपया सही विवरण राख्नुहोस्।")
     st.stop()
+
+current_user = st.session_state["auth_user"]
+is_admin = current_user["role"] == "admin"
+
+with st.sidebar:
+    st.write(f"प्रयोगकर्ता: **{current_user['name']}**")
+    if st.button("लगआउट गर्नुहोस्", key="btn_logout_user"):
+        st.session_state.authenticated = False
+        st.session_state.pop("auth_user", None)
+        st.rerun()
 
 # Google Sheets Connection
 
