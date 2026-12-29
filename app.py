@@ -1210,6 +1210,7 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     bio.seek(0)
     return bio
 
+st.markdown('<div id="bhuktani-bibaran"></div>', unsafe_allow_html=True)
 
 with st.expander("भुक्तानी विवरण", expanded=False):
     _ord_opts = (
