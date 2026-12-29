@@ -1348,7 +1348,7 @@ with tab_bhuktani:
         _auto_rate = 1000.0
     else:
         _auto_rate = 1200.0
-
+    _extra_steps = st.number_input("बीचमा थप यात्रा चरण संख्या", min_value=0, max_value=5, value=0, step=1, key="cp_extra_steps")
     with st.form("common_post_travel_form"):
         _c0, _c1, _c2, _c3 = st.columns(4)
         
@@ -1375,10 +1375,12 @@ with tab_bhuktani:
 
     VEHICLE_OPTIONS = ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"]
     _base_legs = list(st.session_state.get("cp_legs_list", []))
-    _extra_steps = st.number_input("बीचमा थप यात्रा चरण संख्या", min_value=0, max_value=5, value=0, step=1, key="cp_extra_steps")
+    
     for _ex in range(int(_extra_steps)):
         _ins_pos = max(len(_base_legs) - 1, 0)
         _base_legs.insert(_ins_pos, {"बसाइ?": False, "देखि स्थान": "", "देखि मिति": "", "सम्म स्थान": "", "सम्म मिति": "", "साधन / बसाइ विवरण": "सरकारी", "भ्रमण खर्च": 0.0, "दिन": 0.0, "फुटकर विवरण": "", "फुटकर रकम": 0.0})
+        _base_legs.insert(_ins_pos + 1, {"बसाइ?": True, "देखि स्थान": "", "देखि मिति": "", "सम्म स्थान": "", "सम्म मिति": "", "साधन / बसाइ विवरण": "", "भ्रमण खर्च": 0.0, "दिन": 0.0, "फुटकर विवरण": "", "फुटकर रकम": 0.0})
+
 
     _ord_tag = str(st.session_state.get("cp_legs_ord", "")).strip()
     _built_legs = []
