@@ -2036,10 +2036,13 @@ with tab4:
             )
 
 # ==================== TRAVEL REGISTER EXPORT ====================
-st.divider()
-st.subheader("📚 भ्रमण आदेश दर्ता किताब (Register) डाउनलोड")
+if is_admin:
+    st.divider()
+    st.subheader("📚 भ्रमण आदेश दर्ता किताब (Register) डाउनलोड")
 
-if "records_ws" in globals():
+
+if is_admin and "records_ws" in globals():
+
     reg_rows = records_ws.get_all_records()
     if reg_rows:
         reg_df = pd.DataFrame(reg_rows)
