@@ -105,6 +105,8 @@ if is_admin:
                 height=160,
                 placeholder="laxman, लक्ष्मण कडेल, Temp@104, staff\nbinod, बिनोद आचार्य, Temp@101, admin",
             )
+            overwrite_existing = st.checkbox("पहिले नै Secrets मा भए पनि नयाँ पासवर्डको ब्लक बनाउनुहोस्")
+
             bulk_btn = st.form_submit_button("सबैको Secrets ब्लक तयार गर्नुहोस्")
 
         if bulk_btn:
