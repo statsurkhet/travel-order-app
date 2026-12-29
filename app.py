@@ -1394,11 +1394,15 @@ with tab_bhuktani:
             _title = f"बीचको विवरण {_i} (बसाइ / थप यात्रा)"
 
         st.markdown(f"#### {_title}")
-        _r1 = st.columns(4)
-        _fp = _r1[0].text_input("प्रस्थान स्थान", value=str(_leg.get("देखि स्थान", "")), key=f"leg_fp_{_ord_tag}_{_i}")
-        _fd = _r1[1].text_input("प्रस्थान मिति", value=str(_leg.get("देखि मिति", "")), key=f"leg_fd_{_ord_tag}_{_i}")
-        _tp = _r1[2].text_input("पहुँच स्थान", value=str(_leg.get("सम्म स्थान", "")), key=f"leg_tp_{_ord_tag}_{_i}")
-        _td = _r1[3].text_input("पहुँच मिति", value=str(_leg.get("सम्म मिति", "")), key=f"leg_td_{_ord_tag}_{_i}")
+        
+            if _is_stay:
+            _fp, _fd, _tp, _td = "", "", "", ""
+        else:
+            _r1 = st.columns(4)
+            _fp = _r1[0].text_input("प्रस्थान स्थान", value=str(_leg.get("देखि स्थान", "")), key=f"leg_fp_{_ord_tag}_{_i}")
+            _fd = _r1[1].text_input("प्रस्थान मिति", value=str(_leg.get("देखि मिति", "")), key=f"leg_fd_{_ord_tag}_{_i}")
+            _tp = _r1[2].text_input("पहुँच स्थान", value=str(_leg.get("सम्म स्थान", "")), key=f"leg_tp_{_ord_tag}_{_i}")
+            _td = _r1[3].text_input("पहुँच मिति", value=str(_leg.get("सम्म मिति", "")), key=f"leg_td_{_ord_tag}_{_i}")
 
         _r2 = st.columns(5)
         _cur_det = str(_leg.get("साधन / बसाइ विवरण", "")).strip()
