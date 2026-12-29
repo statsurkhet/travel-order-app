@@ -262,7 +262,12 @@ try:
     records_ws = sheet.worksheet("Records")
     emp_ws = sheet.worksheet("Employees")
     records_df, emp_df, program_list = load_sheet_data()
-    
+    if not is_admin and "कर्मचारीको नाम" in records_df.columns:
+        records_df = records_df[
+            records_df["कर्मचारीको नाम"].astype(str).str.strip()
+            == str(current_user.get("name", "")).strip()
+        ].copy()
+
 
 except Exception as e:
     st.error(f"Google Sheet जडान हुन सकेन। विवरण: {e}")
