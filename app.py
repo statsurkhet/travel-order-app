@@ -1373,15 +1373,54 @@ with tab_bhuktani:
             )
 
 
-        st.markdown("**यात्रा तथा बसाइ विवरण (माथिका बटनबाट जाने र फर्कनेको बीचमा पङ्क्ति थप्नुहोस् वा हटाउनुहोस्)**")
-        _default_legs = pd.DataFrame(st.session_state["cp_legs_list"])
-        _edited_legs = st.data_editor(
-            _default_legs,
-            num_rows="fixed",
-            use_container_width=True,
-            hide_index=True,
-            key="cp_legs_editor",
-        )
+    VEHICLE_OPTIONS = ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"]
+    _base_legs = list(st.session_state.get("cp_legs_list", []))
+    _ord_tag = str(st.session_state.get("cp_legs_ord", "")).strip()
+    _built_legs = []
+
+    for _i, _leg in enumerate(_base_legs):
+        _is_stay = bool(_leg.get("बसाइ?", False))
+        if _i == 0:
+            _title = "चरण १: कार्यालयबाट गन्तव्य प्रस्थान"
+        elif _i == len(_base_legs) - 1:
+            _title = "अन्तिम चरण: कार्यालय फर्किएको विवरण"
+        else:
+            _title = f"बीचको विवरण {_i} (बसाइ / थप यात्रा)"
+
+        st.markdown(f"#### {_title}")
+        _r1 = st.columns(4)
+        _fp = _r1[0].text_input("प्रस्थान स्थान", value=str(_leg.get("देखि स्थान", "")), key=f"leg_fp_{_ord_tag}_{_i}")
+        _fd = _r1[1].text_input("प्रस्थान मिति", value=str(_leg.get("देखि मिति", "")), key=f"leg_fd_{_ord_tag}_{_i}")
+        _tp = _r1[2].text_input("पहुँच स्थान", value=str(_leg.get("सम्म स्थान", "")), key=f"leg_tp_{_ord_tag}_{_i}")
+        _td = _r1[3].text_input("पहुँच मिति", value=str(_leg.get("सम्म मिति", "")), key=f"leg_td_{_ord_tag}_{_i}")
+
+        _r2 = st.columns(5)
+        _cur_det = str(_leg.get("साधन / बसाइ विवरण", "")).strip()
+        if _is_stay:
+            _det = _r2[0].text_input("बसाइ विवरण", value=_cur_det, key=f"leg_det_{_ord_tag}_{_i}")
+        else:
+            _m_idx = VEHICLE_OPTIONS.index(_cur_det) if _cur_det in VEHICLE_OPTIONS else 0
+            _det = _r2[0].selectbox("भ्रमण साधन", VEHICLE_OPTIONS, index=_m_idx, key=f"leg_mode_{_ord_tag}_{_i}")
+        _fare = _r2[1].number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=float(_leg.get("भ्रमण खर्च", 0.0) or 0.0), step=50.0, key=f"leg_fare_{_ord_tag}_{_i}")
+        _days = _r2[2].number_input("दिन", min_value=0.0, value=float(_leg.get("दिन", 0.0) or 0.0), step=0.25, key=f"leg_days_{_ord_tag}_{_i}")
+        _mdesc = _r2[3].text_input("फुटकर विवरण", value=str(_leg.get("फुटकर विवरण", "")), key=f"leg_md_{_ord_tag}_{_i}")
+        _mamt = _r2[4].number_input("फुटकर रकम (रु.)", min_value=0.0, value=float(_leg.get("फुटकर रकम", 0.0) or 0.0), step=50.0, key=f"leg_ma_{_ord_tag}_{_i}")
+
+        _built_legs.append({
+            "बसाइ?": _is_stay,
+            "देखि स्थान": _fp,
+            "देखि मिति": _fd,
+            "सम्म स्थान": _tp,
+            "सम्म मिति": _td,
+            "साधन / बसाइ विवरण": _det,
+            "भ्रमण खर्च": _fare,
+            "दिन": _days,
+            "फुटकर विवरण": _mdesc,
+            "फुटकर रकम": _mamt,
+        })
+
+    _edited_legs = pd.DataFrame(_built_legs)
+
 
 
         _cp_main_work = st.text_area(
