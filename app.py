@@ -381,6 +381,7 @@ else:
         "✉️ निवेदन",
     ])
 
+st.markdown("[भुक्तानी विवरण खण्डमा जानुहोस्](#bhuktani-bibaran)")
 
 
 # ================= TAB 1: NEW TRAVEL ORDER =================
