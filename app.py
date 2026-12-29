@@ -373,15 +373,17 @@ if APPROVAL_MODE:
         "✉️ निवेदन",
     ])
 else:
-    tab1, tab2, tab3, tab4, tab_niv = st.tabs([
-        "📝 नयाँ आदेश",
-        "📁 आदेश प्रिन्ट",
-        "📄 प्रतिवेदन",
-        "🧾 खर्च बिल",
-        "✉️ निवेदन",
+       tab1, tab_bhuktani, tab2, tab3, tab4, tab_niv = st.tabs([
+        "नयाँ आदेश",
+        "भुक्तानी विवरण",
+        "आदेश प्रिन्ट",
+        "प्रतिवेदन",
+        "खर्च बिल",
+        "निवेदन",
     ])
 
-st.markdown("[भुक्तानी विवरण खण्डमा जानुहोस्](#bhuktani-bibaran)")
+
+
 
 
 # ================= TAB 1: NEW TRAVEL ORDER =================
@@ -1210,9 +1212,10 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     bio.seek(0)
     return bio
 
-st.markdown('<div id="bhuktani-bibaran"></div>', unsafe_allow_html=True)
 
-with st.expander("भुक्तानी विवरण", expanded=False):
+
+with tab_bhuktani:
+
     _ord_opts = (
         records_df["क्र.सं."].astype(str).tolist()
         if "क्र.सं." in records_df.columns and not records_df.empty
