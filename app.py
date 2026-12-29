@@ -1367,7 +1367,8 @@ with tab_bhuktani:
             )
 
         with _c3:
-                      _cp_mode_def = str(_o_mode).strip() or "कार/जिप"
+           _cp_mode_def = "कार/जिप"
+
 
 
 
