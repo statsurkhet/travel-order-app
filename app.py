@@ -757,8 +757,11 @@ with tab2:
         if "created_by" in _show_df.columns:
             _c = _c | (_show_df["created_by"].astype(str).str.strip().str.lower() == current_user["username"])
         _show_df = _show_df[_c]
-    st.dataframe(_show_df.iloc[::-1], use_container_width=True, hide_index=True)
+         
+
     if is_admin:
+        st.dataframe(_show_df.iloc[::-1], use_container_width=True, hide_index=True)
+
         with st.expander("दर्ता / स्वीकृत भइसकेको भ्रमण आदेश सच्याउनुहोस् (कार्यालय लगइन मात्र)", expanded=False):
             _raw_all = records_ws.get_all_values()
             if len(_raw_all) > 1:
