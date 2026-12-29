@@ -151,7 +151,7 @@ if is_admin:
                     errors.append(f"लाइन {line_no}: '{uid_clean}' मान्य username होइन।")
                 elif role_clean not in ("staff", "admin"):
                     errors.append(f"लाइन {line_no}: role 'staff' वा 'admin' मात्र हुनुपर्छ।")
-                    elif (not overwrite_existing) and (uid_clean in existing or name_clean in existing_names):
+                elif (not overwrite_existing) and (uid_clean in existing or name_clean in existing_names):
 
                     skipped.append(f"{uid_clean} ({name_clean})")
                 else:
