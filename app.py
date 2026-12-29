@@ -168,6 +168,59 @@ def get_google_sheet():
         creds_dict = dict(st.secrets["gcp_service_account"])
         client = gspread.service_account_from_dict(creds_dict)
     return client.open("Bhraman_Aadesh_Record")
+import hashlib
+import hmac
+
+def get_or_create_pw_ws():
+    spreadsheet = get_google_sheet()
+    try:
+        return spreadsheet.worksheet("user_passwords")
+    except Exception:
+        ws = spreadsheet.add_worksheet(title="user_passwords", rows=100, cols=2)
+        ws.append_row(["username", "pw_hash"])
+        return ws
+
+def get_active_pw_hash(username: str, secret_hash: str) -> str:
+    uid = str(username).strip().lower()
+    try:
+        pw_ws = get_or_create_pw_ws()
+        for row in reversed(pw_ws.get_all_records()):
+            if str(row.get("username", "")).strip().lower() == uid:
+                sheet_hash = str(row.get("pw_hash", "")).strip().lower()
+                if sheet_hash:
+                    return sheet_hash
+    except Exception:
+        pass
+    return str(secret_hash).strip().lower()
+
+def render_change_password_box(current_uid: str, secret_hash: str):
+    with st.expander("पासवर्ड परिवर्तन गर्नुहोस्"):
+        with st.form("self_change_pw_form"):
+            old_pw = st.text_input("हालको पासवर्ड", type="password")
+            new_pw1 = st.text_input("नयाँ पासवर्ड", type="password")
+            new_pw2 = st.text_input("नयाँ पासवर्ड (फेरि लेख्नुहोस्)", type="password")
+            save_pw = st.form_submit_button("पासवर्ड अपडेट गर्नुहोस्")
+
+        if save_pw:
+            old_clean = old_pw.strip()
+            new1_clean = new_pw1.strip()
+            new2_clean = new_pw2.strip()
+            active_hash = get_active_pw_hash(current_uid, secret_hash)
+            old_hash = hashlib.sha256(old_clean.encode("utf-8")).hexdigest()
+
+            if not old_clean or not new1_clean:
+                st.error("हालको र नयाँ दुवै पासवर्ड अनिवार्य छन्।")
+            elif not active_hash or not hmac.compare_digest(old_hash, active_hash):
+                st.error("हालको पासवर्ड मिलेन।")
+            elif len(new1_clean) < 6:
+                st.error("नयाँ पासवर्ड कम्तीमा ६ अक्षरको राख्नुहोस्।")
+            elif new1_clean != new2_clean:
+                st.error("नयाँ पासवर्ड दुवै बाकसमा एउटै मिलेन।")
+            else:
+                new_hash = hashlib.sha256(new1_clean.encode("utf-8")).hexdigest()
+                pw_ws = get_or_create_pw_ws()
+                pw_ws.append_row([str(current_uid).strip().lower(), new_hash])
+                st.success("पासवर्ड सफलतापूर्वक परिवर्तन भयो। अर्को पटक लगइन गर्दा नयाँ पासवर्ड प्रयोग गर्नुहोस्।")
 
 
 def generate_word_doc(context):
