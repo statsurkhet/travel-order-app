@@ -1423,34 +1423,34 @@ with tab_bhuktani:
 
 
 
-        _cp_main_work = st.text_area(
+    _cp_main_work = st.text_area(
             "२. सम्पादित मुख्य मुख्य काम:",
             placeholder="भ्रमण अवधिमा सम्पादित मुख्य कामहरू...",
             key="cp_main_work",
         )
-        _cp_achievements = st.text_area(
+    _cp_achievements = st.text_area(
             "३. सिकाइ तथा उपलब्धि:",
             placeholder="भ्रमणबाट प्राप्त सिकाइ तथा उपलब्धि...",
             key="cp_achievements",
         )
-        _cp_suggestions = st.text_area(
+    _cp_suggestions = st.text_area(
             "४. सारांश तथा सुझावहरू:",
             placeholder="सारांश तथा आगामी दिनका सुझावहरू...",
             key="cp_suggestions",
         )
-        _cp_attachments = st.text_input(
+    _cp_attachments = st.text_input(
             "५. भ्रमण पुष्टि गर्ने संलग्न कागजातको विवरण:",
             value="भ्रमण आदेश, हाजिरी प्रमाणित पत्र तथा टिकट/बिलहरू",
             key="cp_attachments",
         )
 
-        _cp_docs = st.multiselect(
+    _cp_docs = st.multiselect(
             "कुन–कुन कागजात तयार गर्ने?",
             ["प्रतिवेदन", "खर्च बिल", "भुक्तानी निवेदन"],
             default=["प्रतिवेदन", "खर्च बिल", "भुक्तानी निवेदन"],
             key="cp_docs",
         )
-        _cp_save = st.form_submit_button("भुक्तानी विवरण सुरक्षित गर्नुहोस्")
+    _cp_save = st.form_submit_button("भुक्तानी विवरण सुरक्षित गर्नुहोस्")
 
     if _cp_save:
         _rate_v = float(_cp_rate)
