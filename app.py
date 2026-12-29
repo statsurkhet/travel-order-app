@@ -1395,7 +1395,7 @@ with tab_bhuktani:
 
         st.markdown(f"#### {_title}")
         
-            if _is_stay:
+        if _is_stay:
             _fp, _fd, _tp, _td = "", "", "", ""
         else:
             _r1 = st.columns(4)
