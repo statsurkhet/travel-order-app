@@ -1737,6 +1737,8 @@ with st.expander("भुक्तानी विवरण", expanded=False):
                 "net_total": to_nepali(f"{_o_net:.0f}"),
                 "net_payable": to_nepali(f"{_o_net:.0f}"),
                 "adv": to_nepali(f"{_o_adv:.0f}"),
+                "advance": to_nepali(f"{_o_adv:.0f}"),
+
             }
             _o_bio = build_dynamic_bill_docx(_o_info, _ocp["bill_rows"], _o_tot)
             st.download_button(
