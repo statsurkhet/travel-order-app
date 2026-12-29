@@ -1228,7 +1228,9 @@ with tab_bhuktani:
             _nm = str(_orw.get("कर्मचारीको नाम", "")).strip()
             _sd = f"{_orw.get('देखि साल', '')}/{_orw.get('देखि महिना', '')}/{_orw.get('देखि गते', '')}".strip("/")
             _ed = f"{_orw.get('सम्म साल', '')}/{_orw.get('सम्म महिना', '')}/{_orw.get('सम्म गते', '')}".strip("/")
-            _ord_labels[_k] = f"{_k} — {_nm} ({_sd} देखि {_ed})"
+            _purp = str(_orw.get("भ्रमणको उद्देश्य") or _orw.get("उद्देश्य") or "").strip()[:30]
+            _ord_labels[_k] = f"{_k} — {_nm} ({_sd} देखि {_ed}) | {_purp}" if _purp else f"{_k} — {_nm} ({_sd} देखि {_ed})"
+
 
     _cur_ord_val = str(
         st.session_state.get("cp_ord") or (_ord_opts[0] if _ord_opts else "")
@@ -1365,12 +1367,8 @@ with tab_bhuktani:
             )
 
         with _c3:
-            _cp_mode_def = st.selectbox(
-                "प्रमुख साधन",
-                ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"],
-                index=5,
-                key="cp_mode_def",
-            )
+                      _cp_mode_def = str(_o_mode).strip() or "कार/जिप"
+
 
 
     VEHICLE_OPTIONS = ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"]
