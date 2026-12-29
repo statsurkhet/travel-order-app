@@ -1371,6 +1371,14 @@ with tab_bhuktani:
 
 
 
+    _NEP_DIGITS = str.maketrans("०१२३४५६७८९।", "0123456789.")
+
+    def _to_float_any(raw_val, default=0.0):
+        cleaned = str(raw_val or "").translate(_NEP_DIGITS).replace(",", "").strip()
+        try:
+            return max(0.0, float(cleaned))
+        except ValueError:
+            return default
 
     VEHICLE_OPTIONS = ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"]
     _base_legs = list(st.session_state.get("cp_legs_list", []))
