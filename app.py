@@ -76,7 +76,19 @@ if not st.session_state.authenticated or "auth_user" not in st.session_state:
     pin_in = st.text_input("पासवर्ड (Password) लेख्नुहोस्:", type="password")
     if st.button("प्रवेश गर्नुहोस्", type="primary"):
         rec = st.secrets.get("app_users", {}).get(u_in)
-        if rec and _check_pw(pin_in, str(rec.get("pw_hash", ""))):
+        _saved_h = str(rec.get("pw_hash", "")).strip().lower() if rec else ""
+        if rec:
+            try:
+                _gc = gspread.service_account(filename="credentials.json") if os.path.exists("credentials.json") else gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
+                _pws = _gc.open("Bhraman_Aadesh_Record").worksheet("user_passwords")
+                for _pr in reversed(_pws.get_all_records()):
+                    if str(_pr.get("username", "")).strip().lower() == str(u_in).strip().lower() and str(_pr.get("pw_hash", "")).strip():
+                        _saved_h = str(_pr.get("pw_hash", "")).strip().lower()
+                        break
+            except Exception:
+                pass
+        if rec and _check_pw(pin_in, _saved_h):
+
             st.session_state.authenticated = True
             st.session_state["auth_user"] = {
                 "username": u_in,
