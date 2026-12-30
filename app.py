@@ -1427,6 +1427,7 @@ with tab_bhuktani:
             _fd = _r1[1].text_input("प्रस्थान मिति", value=str(_leg.get("देखि मिति", "")), key=f"leg_fd_{_ord_tag}_{_i}")
             _tp = _r1[2].text_input("पहुँच स्थान", value=str(_leg.get("सम्म स्थान", "")), key=f"leg_tp_{_ord_tag}_{_i}")
             _td = _r1[3].text_input("पहुँच मिति", value=str(_leg.get("सम्म मिति", "")), key=f"leg_td_{_ord_tag}_{_i}")
+            _last_place = _tp.strip() or _last_place
 
         _r2 = st.columns([2.5, 1, 1, 1.5, 1]) if _is_stay else st.columns(5)
 
