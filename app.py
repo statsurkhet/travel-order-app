@@ -1148,6 +1148,16 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
                     _pg.paragraph_format.space_before = Pt(0)
                     _pg.paragraph_format.space_after = Pt(0)
                     _pg.paragraph_format.line_spacing = 1.05
+    def _row_sort_key(_r):
+        if _r.get("is_stay"):
+            return (1, "")
+        _to_p = str(_r.get("to", "")).strip()
+        _from_d = str(_r.get("from_dt", "")).strip()
+        if "तसका" in _to_p or "कार्यालय" in _to_p:
+            return (2, _from_d)
+        return (0, _from_d)
+
+    rows_list = sorted(list(rows_list), key=_row_sort_key)
 
     for idx, r in enumerate(rows_list):
         r_idx = 3 + idx
