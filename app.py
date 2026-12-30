@@ -1162,9 +1162,11 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     _mid_and_start = [_r for _r in _rows_all if _r not in _ret_only]
     for _mr in _mid_and_start:
         if (not _mr.get("is_stay")) and abs(float(_to_float_any(_mr.get("days", 0)))) == 0.25:
-            _mr["days"] = 1.0
+                       _mr["days"] = "1"
+
     if _ret_only:
-        _ret_only[-1]["days"] = 0.25
+               _ret_only[-1]["days"] = "0.25"
+
     rows_list = _mid_and_start + _ret_only
 
 
