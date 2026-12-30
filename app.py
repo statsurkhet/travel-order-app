@@ -1415,17 +1415,18 @@ with tab_bhuktani:
             _tp = _r1[2].text_input("पहुँच स्थान", value=str(_leg.get("सम्म स्थान", "")), key=f"leg_tp_{_ord_tag}_{_i}")
             _td = _r1[3].text_input("पहुँच मिति", value=str(_leg.get("सम्म मिति", "")), key=f"leg_td_{_ord_tag}_{_i}")
 
-        _r2 = st.columns(5)
+        _r2 = st.columns([2.5, 1, 1, 1.5, 1]) if _is_stay else st.columns(5)
+
         _cur_det = str(_leg.get("साधन / बसाइ विवरण", "")).strip()
         if _is_stay:
             _det = _r2[0].text_input("बसाइ विवरण", value=_cur_det, key=f"leg_det_{_ord_tag}_{_i}")
         else:
             _m_idx = VEHICLE_OPTIONS.index(_cur_det) if _cur_det in VEHICLE_OPTIONS else 0
             _det = _r2[0].selectbox("भ्रमण साधन", VEHICLE_OPTIONS, index=_m_idx, key=f"leg_mode_{_ord_tag}_{_i}")
-        _fare = _r2[1].number_input("भ्रमण खर्च (रु.)", min_value=0.0, value=float(_leg.get("भ्रमण खर्च", 0.0) or 0.0), step=50.0, key=f"leg_fare_{_ord_tag}_{_i}")
-        _days = _r2[2].number_input("दिन", min_value=0.0, value=float(_leg.get("दिन", 0.0) or 0.0), step=0.25, key=f"leg_days_{_ord_tag}_{_i}")
+        _fare = _to_float_any(_r2[1].text_input("भ्रमण खर्च (रु.)", value=_to_nep_digits(_leg.get("भ्रमण खर्च", 0.0) or 0.0), key=f"leg_fare_{_ord_tag}_{_i}"))
+        _days = _to_float_any(_r2[2].text_input("दिन", value=_to_nep_digits(_leg.get("दिन", 0.0) or 0.0), key=f"leg_days_{_ord_tag}_{_i}"))
         _mdesc = _r2[3].text_input("फुटकर विवरण", value=str(_leg.get("फुटकर विवरण", "")), key=f"leg_md_{_ord_tag}_{_i}")
-        _mamt = _r2[4].number_input("फुटकर रकम (रु.)", min_value=0.0, value=float(_leg.get("फुटकर रकम", 0.0) or 0.0), step=50.0, key=f"leg_ma_{_ord_tag}_{_i}")
+        _mamt = _to_float_any(_r2[4].text_input("फुटकर रकम (रु.)", value=_to_nep_digits(_leg.get("फुटकर रकम", 0.0) or 0.0), key=f"leg_ma_{_ord_tag}_{_i}"))
 
         _built_legs.append({
             "बसाइ?": _is_stay,
