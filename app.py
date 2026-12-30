@@ -2561,7 +2561,8 @@ try:
                 st.success(f"✅ सवारी लगबुक क्र.सं. {to_nepali(str(next_lb_sn))} सफलतापूर्वक सेभ भयो!")
                 st.rerun()
 
-    log_records = log_ws.get_all_records()
+    log_records = _read_ws_records(log_ws, "log_ws")
+
     if log_records:
         log_df = pd.DataFrame(log_records)
         st.dataframe(log_df, use_container_width=True, hide_index=True)
