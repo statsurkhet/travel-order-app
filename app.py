@@ -513,7 +513,8 @@ with tab1:
             emp_id = str(emp_row["संकेत नं."])
             emp_post = str(emp_row["पद"])
 
-            all_records = records_ws.get_all_records()
+            all_records = _read_ws_records(records_ws, "Records")
+
             _d_map = str.maketrans("०१२३४५६७८९", "0123456789")
             _norm = lambda v: "".join(ch for ch in str(v).translate(_d_map) if ch.isdigit())
             for rec in all_records:
