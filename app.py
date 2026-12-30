@@ -1132,6 +1132,9 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
         _cell_txt(tm.cell(2, c), to_nepali(c + 1), 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     if len(rows_list) <= 8:
         _tm_tblPr = tm._tbl.tblPr
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+
         _tm_mar = OxmlElement("w:tblCellMar")
         for _side, _val in (("top", "30"), ("bottom", "30"), ("left", "45"), ("right", "45")):
             _nd = OxmlElement(f"w:{_side}")
