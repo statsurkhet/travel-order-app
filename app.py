@@ -2302,7 +2302,8 @@ with tab_niv:
     st.subheader("📝 भ्रमण भत्ता भुक्तानी निवेदन (१ वा सोभन्दा बढी आदेशको एकमुष्ट)")
             
     if "records_ws" in globals():
-                app_rows = records_ws.get_all_records()
+                app_rows = _read_ws_records(records_ws, "Records")
+
                 if app_rows:
                     app_df = pd.DataFrame(app_rows)
                     name_col = "नाम" if "नाम" in app_df.columns else "कर्मचारीको नाम"
