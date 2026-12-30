@@ -569,6 +569,7 @@ with tab1:
                 v2 = "✓" if vehicle == "सार्वजनिक" else ""
                 v3 = "✓" if vehicle == "भाडाको" else ""
 
+
                 context = {
                     "sn": to_nepali(next_sn),
                     "order_date": f"{o_year}/{o_month}/{o_day}",
