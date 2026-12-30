@@ -2541,7 +2541,8 @@ try:
             if not l_date.strip() or not l_to.strip():
                 st.warning("⚠️ कृपया मिति र गन्तव्य स्थान अवश्य भर्नुहोस्।")
             else:
-                ex_logs = log_ws.get_all_records()
+                ex_logs = _read_ws_records(log_ws, "log_ws")
+
                 next_lb_sn = len(ex_logs) + 1
                 log_ws.append_row([
                     to_nepali(str(next_lb_sn)),
