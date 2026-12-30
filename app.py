@@ -2244,7 +2244,8 @@ if is_admin:
 
 if is_admin and "records_ws" in globals():
 
-    reg_rows = records_ws.get_all_records()
+    reg_rows = _read_ws_records(records_ws, "Records")
+
     if reg_rows:
         reg_df = pd.DataFrame(reg_rows)
         fc1, fc2 = st.columns(2)
