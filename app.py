@@ -1465,12 +1465,22 @@ with tab_bhuktani:
 
         st.markdown(f"#### {_title}")
         _is_single_place = len(_base_legs) == 3
-        if _is_single_place and _is_stay and _i == 1 and _s_day_raw.isdigit() and _e_day_raw.isdigit():
-            _mid_s, _mid_e = int(_s_day_raw) + 1, int(_e_day_raw) - 1
-            if _mid_e >= _mid_s:
-                _leg = {**_leg, "साधन / बसाइ विवरण": _to_nep_digits(f"मिति {_mid_s} देखि {_mid_e} सम्म काम गरेको"), "दिन": float(_leg.get("दिन") or (_mid_e - _mid_s + 1))}
-        elif (not _is_single_place) and _is_stay:
-            _leg = {**_leg, "साधन / बसाइ विवरण": str(_leg.get("साधन / बसाइ विवरण", "") if "सम्म काम गरेको" not in str(_leg.get("साधन / बसाइ विवरण", "")) else "")}
+        _is_mid_row = 0 < _i < len(_base_legs) - 1
+        if _is_single_place and _is_mid_row and _is_stay:
+            _sp = [int(_x) for _x in str(_base_legs[0].get("देखि मिति", "")).translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
+            _ep = [int(_x) for _x in str(_base_legs[-1].get("सम्म मिति", "")).translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
+            if len(_sp) == 3 and len(_ep) == 3:
+                _mid_cnt = (_ep[0] * 365 + _ep[1] * 30 + _ep[2]) - (_sp[0] * 365 + _sp[1] * 30 + _sp[2]) - 1
+                if _mid_cnt >= 1:
+                    _ms_d = 1 if (_sp[1] != _ep[1] and _sp[2] >= 30) else (_sp[2] + 1)
+                    _me_d = 30 if (_sp[1] != _ep[1] and _ep[2] == 1) else (_ep[2] - 1)
+                    _ms_txt = f"{_sp[1]}-{_ms_d}" if _sp[1] != _ep[1] else f"{_ms_d}"
+                    _me_txt = f"{_ep[1]}-{_me_d}" if _sp[1] != _ep[1] else f"{_me_d}"
+                    _leg = {**_leg, "साधन / बसाइ विवरण": _to_nep_digits(f"मिति {_ms_txt} देखि {_me_txt} सम्म काम गरेको"), "दिन": float(_leg.get("दिन") or _mid_cnt)}
+                else:
+                    _leg = {**_leg, "साधन / बसाइ विवरण": "", "दिन": 0.0}
+        elif (not _is_single_place) and _is_mid_row:
+            _leg = {**_leg, "देखि स्थान": "", "देखि मिति": "", "सम्म स्थान": "", "सम्म मिति": "", "साधन / बसाइ विवरण": "", "दिन": 0.0}
         if (not _is_stay) and _i == len(_base_legs) - 1 and not str(_leg.get("देखि स्थान", "")).strip():
             _leg = {**_leg, "देखि स्थान": str(_base_legs[0].get("सम्म स्थान", "")).strip()}
 
