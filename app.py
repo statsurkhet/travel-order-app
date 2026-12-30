@@ -1,6 +1,12 @@
 import os
 import streamlit as st
 from sqlalchemy import create_engine, text
+import threading
+
+@st.cache_resource
+def _get_order_sn_lock():
+    return threading.Lock()
+
 @st.cache_data(ttl=180)
 def _read_ws_records(_ws, ws_name=""):
     return _ws.get_all_records()
@@ -541,22 +547,23 @@ with tab1:
                 st.cache_data.clear()
                 st.success(f"✅ माग पेश भयो! पहिले सिफारिसकर्ता ({rec_by}) कहाँ पठाइएको छ।")
             else:
-                max_sn = 0
-                for rec in all_records:
-                    d = _norm(rec.get("क्र.सं.", ""))
-                    if d:
-                        max_sn = max(max_sn, int(d))
-                next_sn = max_sn + 1
+                    with _get_order_sn_lock():
+                        max_sn = 0
+                        for _v in records_ws.col_values(1)[1:]:
+                            d = _norm(_v)
+                            if d and d.isdigit():
+                                max_sn = max(max_sn, int(d))
+                        next_sn = max_sn + 1
+    
+                        new_row = [
+                            next_sn, o_year, o_month, o_day, emp_id, emp_name, emp_post,
+                            place, purpose, s_year, s_month, s_day, e_year, e_month, e_day,
+                            vehicle, advance, other_details, k_code, program_name,
+                            "", "", "", remarks, "स्वीकृत", current_user["username"]
+                        ]
+                        records_ws.append_row(new_row)
+                        st.cache_data.clear()
 
-                new_row = [
-                    next_sn, o_year, o_month, o_day, emp_id, emp_name, emp_post,
-                    place, purpose, s_year, s_month, s_day, e_year, e_month, e_day,
-                    vehicle, advance, other_details, k_code, program_name,
-                    "", "", "", remarks, "स्वीकृत", current_user["username"]
-
-                ]
-                records_ws.append_row(new_row)
-                st.cache_data.clear()
 
                 v1 = "✓" if vehicle == "सरकारी" else ""
                 v2 = "✓" if vehicle == "सार्वजनिक" else ""
