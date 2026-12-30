@@ -626,7 +626,8 @@ if APPROVAL_MODE:
                                     records_ws.update_cell(idx, 25, "सिफारिस भएको")
                                     records_ws.update_cell(idx, 26, f"{prev_info} | सिफारिस मिति: {get_nepali_today()}".strip(" |"))
                                     try:
-                                        sync_df_to_sql(pd.DataFrame(records_ws.get_all_records()), "bhraman_records")
+                                                     sync_df_to_sql(pd.DataFrame(_read_ws_records(records_ws, "Records")), "bhraman_records")
+
                                     except Exception:
                                         pass
                                     st.cache_data.clear()
@@ -668,7 +669,8 @@ if APPROVAL_MODE:
                                     records_ws.update_cell(idx, 25, "स्वीकृत")
                                     records_ws.update_cell(idx, 26, f"{prev_info} | स्वीकृत मिति: {get_nepali_today()} (आदेश नं. {to_nepali(next_approved_sn)})".strip(" |"))
                                     try:
-                                        sync_df_to_sql(pd.DataFrame(records_ws.get_all_records()), "bhraman_records")
+                                                        sync_df_to_sql(pd.DataFrame(_read_ws_records(records_ws, "Records")), "bhraman_records")
+
                                     except Exception:
                                         pass
                                     st.cache_data.clear()
@@ -677,7 +679,8 @@ if APPROVAL_MODE:
                                 if c2.button("❌ अस्वीकृत / फिर्ता", key=f"rej_app_{idx}", use_container_width=True):
                                     records_ws.update_cell(idx, 25, "अस्वीकृत")
                                     try:
-                                        sync_df_to_sql(pd.DataFrame(records_ws.get_all_records()), "bhraman_records")
+                                                        sync_df_to_sql(pd.DataFrame(_read_ws_records(records_ws, "Records")), "bhraman_records")
+
                                     except Exception:
                                         pass
                                     st.cache_data.clear()
