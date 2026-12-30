@@ -198,7 +198,8 @@ def get_active_pw_hash(username: str, secret_hash: str) -> str:
     uid = str(username).strip().lower()
     try:
         pw_ws = get_or_create_pw_ws()
-        for row in reversed(pw_ws.get_all_records()):
+        for row in reversed(_read_ws_records(pw_ws, "user_passwords")):
+
             if str(row.get("username", "")).strip().lower() == uid:
                 sheet_hash = str(row.get("pw_hash", "")).strip().lower()
                 if sheet_hash:
