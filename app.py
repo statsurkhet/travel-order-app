@@ -1325,11 +1325,9 @@ with tab_bhuktani:
                 st.rerun()
         with _b_del:
                 if False and st.button("➖ अन्तिम बीचको पङ्क्ति हटाउनुहोस्", key="cp_btn_del_mid"):
+                    pass
 
-                _cur = st.session_state["cp_legs_list"]
-                if len(_cur) > 2:
-                    _cur.pop(-2)
-                    st.rerun()
+
     _cp_ord = st.selectbox(
         "भ्रमण आदेश नं.",
         _ord_opts if _ord_opts else [""],
