@@ -1205,9 +1205,14 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
                                 for _old_w in _tcPr_nw.findall(_qn_nw("w:tcW")):
                                     _tcPr_nw.remove(_old_w)
                                 _tcW = _OxmlEl_nw("w:tcW")
-                                _tcW.set(_qn_nw("w:w"), "1500")
+                                _tcW.set(_qn_nw("w:w"), "1320")
                                 _tcW.set(_qn_nw("w:type"), "dxa")
                                 _tcPr_nw.append(_tcW)
+    for _sec_b in doc_b.sections:
+        _sec_b.left_margin = Inches(0.55)
+        _sec_b.right_margin = Inches(0.55)
+        _sec_b.top_margin = Inches(0.45)
+        _sec_b.bottom_margin = Inches(0.40)
 
     p_sp2 = doc_b.add_paragraph()
     p_sp2.paragraph_format.space_before = Pt(0)
