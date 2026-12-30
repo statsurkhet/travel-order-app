@@ -1398,6 +1398,9 @@ with tab_bhuktani:
 
     _ord_tag = str(st.session_state.get("cp_legs_ord", "")).strip()
     _built_legs = []
+    _last_place = str(_base_legs[0].get("सम्म स्थान", "")).strip() if _base_legs else ""
+    _s_day_raw = str(_base_legs[0].get("देखि मिति", "")).translate(_NEP_DIGITS).strip().split("-")[-1].split("/")[-1] if _base_legs else ""
+    _e_day_raw = str(_base_legs[-1].get("सम्म मिति", "")).translate(_NEP_DIGITS).strip().split("-")[-1].split("/")[-1] if _base_legs else ""
 
     for _i, _leg in enumerate(_base_legs):
         _is_stay = bool(_leg.get("बसाइ?", False))
@@ -1409,7 +1412,13 @@ with tab_bhuktani:
             _title = f"बीचको विवरण {_i} (बसाइ / थप यात्रा)"
 
         st.markdown(f"#### {_title}")
-        
+        if _is_stay and _i == 1 and _s_day_raw.isdigit() and _e_day_raw.isdigit():
+            _mid_s, _mid_e = int(_s_day_raw) + 1, int(_e_day_raw) - 1
+            if _mid_e >= _mid_s:
+                _leg = {**_leg, "साधन / बसाइ विवरण": _to_nep_digits(f"मिति {_mid_s} देखि {_mid_e} सम्म काम गरेको"), "दिन": float(_leg.get("दिन") or (_mid_e - _mid_s + 1))}
+        if not _is_stay and _i > 0 and not str(_leg.get("देखि स्थान", "")).strip():
+            _leg = {**_leg, "देखि स्थान": _last_place}
+
         if _is_stay:
             _fp, _fd, _tp, _td = "", "", "", ""
         else:
