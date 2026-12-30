@@ -1407,8 +1407,9 @@ with tab_bhuktani:
         _auto_rate = 1000.0
     else:
         _auto_rate = 1200.0
-       _extra_steps = 0
+  
 
+    _extra_steps = 0
     with st.form("common_post_travel_form"):
         _c0, _c1, _c2, _c3 = st.columns(4)
         
