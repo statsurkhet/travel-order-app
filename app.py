@@ -1455,6 +1455,15 @@ with tab_bhuktani:
             "फुटकर विवरण": _mdesc,
             "फुटकर रकम": _mamt,
         })
+    for _lg in _built_legs:
+        for _mk in ("देखि मिति", "सम्म मिति"):
+            _lg[_mk] = _to_nep_digits(str(_lg.get(_mk, "")).replace("।", "-").replace("/", "-").strip())
+    _ret_rows = [
+        _lg for _lg in _built_legs
+        if (not _lg.get("बसाइ?")) and ("तसका" in str(_lg.get("सम्म स्थान", "")) or "कार्यालय" in str(_lg.get("सम्म स्थान", "")))
+    ]
+    _other_rows = [_lg for _lg in _built_legs if _lg not in _ret_rows]
+    _built_legs = _other_rows + _ret_rows
 
     _edited_legs = pd.DataFrame(_built_legs)
 
