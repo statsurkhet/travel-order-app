@@ -1149,16 +1149,24 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
                     _pg.paragraph_format.space_before = Pt(0)
                     _pg.paragraph_format.space_after = Pt(0)
                     _pg.paragraph_format.line_spacing = 1.05
-    def _row_sort_key(_r):
-        if _r.get("is_stay"):
-            return (1, "")
-        _to_p = str(_r.get("to", "")).strip()
-        _from_d = str(_r.get("from_dt", "")).strip()
-        if "तसका" in _to_p or "कार्यालय" in _to_p:
-            return (2, _from_d)
-        return (0, _from_d)
+    _rows_all = list(rows_list)
+    _ret_only = [
+        _r for _r in _rows_all
+        if (not _r.get("is_stay"))
+        and (
+            "तसका" in str(_r.get("to", ""))
+            or "कार्यालय" in str(_r.get("to", ""))
+            or abs(float(_to_float_any(_r.get("days", 0)))) == 0.25
+        )
+    ]
+    _mid_and_start = [_r for _r in _rows_all if _r not in _ret_only]
+    for _mr in _mid_and_start:
+        if (not _mr.get("is_stay")) and abs(float(_to_float_any(_mr.get("days", 0)))) == 0.25:
+            _mr["days"] = 1.0
+    if _ret_only:
+        _ret_only[-1]["days"] = 0.25
+    rows_list = _mid_and_start + _ret_only
 
-    rows_list = sorted(list(rows_list), key=_row_sort_key)
 
     for idx, r in enumerate(rows_list):
         r_idx = 3 + idx
