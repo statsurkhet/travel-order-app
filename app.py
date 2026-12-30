@@ -1181,6 +1181,18 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
 
         _cell_txt(tm.cell(last_r, c), val, 10, True, WD_ALIGN_PARAGRAPH.CENTER)
 
+    import re as _re_nw
+    from docx.oxml import OxmlElement as _OxmlEl_nw
+    _dt_pat = _re_nw.compile(r"([0-9०-९]{4})[-/\u2011]([0-9०-९]{1,2})[-/\u2011]([0-9०-९]{1,2})")
+    for _any_tbl in doc_b.tables:
+        for _any_rw in _any_tbl.rows:
+            for _any_cl in _any_rw.cells:
+                if _dt_pat.search(_any_cl.text or ""):
+                    _any_cl._tc.get_or_add_tcPr().append(_OxmlEl_nw("w:noWrap"))
+                    for _any_pg in _any_cl.paragraphs:
+                        for _any_rn in _any_pg.runs:
+                            if _any_rn.text and _dt_pat.search(_any_rn.text):
+                                _any_rn.text = _dt_pat.sub(r"\1" + "\u2011" + r"\2" + "\u2011" + r"\3", _any_rn.text)
 
     p_sp2 = doc_b.add_paragraph()
     p_sp2.paragraph_format.space_before = Pt(0)
