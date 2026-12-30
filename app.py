@@ -1296,6 +1296,7 @@ with tab_bhuktani:
         ]
         st.session_state["cp_legs_ord"] = _cur_ord_val
 
+        if False:
 
     _b_add, _b_del = st.columns(2)
     with _b_add:
