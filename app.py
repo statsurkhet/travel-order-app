@@ -1298,36 +1298,36 @@ with tab_bhuktani:
 
         if False:
 
-    _b_add, _b_del = st.columns(2)
-    with _b_add:
-        if st.button("➕ बीचमा पङ्क्ति थप्नुहोस्", key="cp_btn_add_mid"):
-            _cur = st.session_state["cp_legs_list"]
-            _prev = "तसका सुर्खेत"
-            for _row in _cur[:-1]:
-                if not _row.get("बसाइ?") and str(_row.get("सम्म स्थान", "")).strip():
-                    _prev = str(_row["सम्म स्थान"]).strip()
-            _cur.insert(
-                max(1, len(_cur) - 1),
-                {
-                    "बसाइ?": False,
-                    "देखि स्थान": _prev,
-                    "देखि मिति": "",
-                    "सम्म स्थान": "",
-                    "सम्म मिति": "",
-                    "साधन / बसाइ विवरण": "कार/जिप",
-                    "भ्रमण खर्च": 0.0,
-                    "दिन": 1.0,
-                    "फुटकर विवरण": "",
-                    "फुटकर रकम": 0.0,
-                },
-            )
-            st.rerun()
-    with _b_del:
-        if st.button("➖ अन्तिम बीचको पङ्क्ति हटाउनुहोस्", key="cp_btn_del_mid"):
-            _cur = st.session_state["cp_legs_list"]
-            if len(_cur) > 2:
-                _cur.pop(-2)
+        _b_add, _b_del = st.columns(2)
+        with _b_add:
+            if st.button("➕ बीचमा पङ्क्ति थप्नुहोस्", key="cp_btn_add_mid"):
+                _cur = st.session_state["cp_legs_list"]
+                _prev = "तसका सुर्खेत"
+                for _row in _cur[:-1]:
+                    if not _row.get("बसाइ?") and str(_row.get("सम्म स्थान", "")).strip():
+                        _prev = str(_row["सम्म स्थान"]).strip()
+                _cur.insert(
+                    max(1, len(_cur) - 1),
+                    {
+                        "बसाइ?": False,
+                        "देखि स्थान": _prev,
+                        "देखि मिति": "",
+                        "सम्म स्थान": "",
+                        "सम्म मिति": "",
+                        "साधन / बसाइ विवरण": "कार/जिप",
+                        "भ्रमण खर्च": 0.0,
+                        "दिन": 1.0,
+                        "फुटकर विवरण": "",
+                        "फुटकर रकम": 0.0,
+                    },
+                )
                 st.rerun()
+        with _b_del:
+            if st.button("➖ अन्तिम बीचको पङ्क्ति हटाउनुहोस्", key="cp_btn_del_mid"):
+                _cur = st.session_state["cp_legs_list"]
+                if len(_cur) > 2:
+                    _cur.pop(-2)
+                    st.rerun()
     _cp_ord = st.selectbox(
         "भ्रमण आदेश नं.",
         _ord_opts if _ord_opts else [""],
