@@ -1296,11 +1296,12 @@ with tab_bhuktani:
         ]
         st.session_state["cp_legs_ord"] = _cur_ord_val
 
-        if False:
+      
 
         _b_add, _b_del = st.columns(2)
         with _b_add:
-            if st.button("➕ बीचमा पङ्क्ति थप्नुहोस्", key="cp_btn_add_mid"):
+            if False and st.button("➕ बीचमा पङ्क्ति थप्नुहोस्", key="cp_btn_add_mid"):
+
                 _cur = st.session_state["cp_legs_list"]
                 _prev = "तसका सुर्खेत"
                 for _row in _cur[:-1]:
@@ -1323,7 +1324,8 @@ with tab_bhuktani:
                 )
                 st.rerun()
         with _b_del:
-            if st.button("➖ अन्तिम बीचको पङ्क्ति हटाउनुहोस्", key="cp_btn_del_mid"):
+                if False and st.button("➖ अन्तिम बीचको पङ्क्ति हटाउनुहोस्", key="cp_btn_del_mid"):
+
                 _cur = st.session_state["cp_legs_list"]
                 if len(_cur) > 2:
                     _cur.pop(-2)
