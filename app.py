@@ -1356,7 +1356,9 @@ with tab_bhuktani:
         
 
         with _c1:
-            _cp_sub_dt = st.text_input("पेश गर्ने मिति", value="२०८३-९-९", key="cp_sub_dt")
+            _def_sub_dt = str((st.session_state.get("cp_legs_list") or [{}])[-1].get("सम्म मिति", "")).strip() or "२०८३-९-९"
+            _cp_sub_dt = st.text_input("पेश गर्ने मिति", value=_def_sub_dt, key=f"cp_sub_dt_{_cp_ord}")
+
         with _c2:
             _cp_rate = st.number_input(
                 "दैनिक भत्ता दर (रु.)",
