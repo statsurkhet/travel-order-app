@@ -1435,84 +1435,115 @@ with tab_bhuktani:
     VEHICLE_OPTIONS = ["सरकारी", "हवाईजहाज", "एसी बस", "बस", "मिनी बस", "कार/जिप", "ट्याक्सी", "अटो", "मोटरसाइकल", "अन्य"]
     _base_legs = list(st.session_state.get("cp_legs_list", []))
     
-    for _ex in range(int(_extra_steps)):
-        _ins_pos = max(len(_base_legs) - 1, 0)
-        _base_legs.insert(_ins_pos, {"बसाइ?": False, "देखि स्थान": "", "देखि मिति": "", "सम्म स्थान": "", "सम्म मिति": "", "साधन / बसाइ विवरण": "सरकारी", "भ्रमण खर्च": 0.0, "दिन": 0.0, "फुटकर विवरण": "", "फुटकर रकम": 0.0})
-        _base_legs.insert(_ins_pos + 1, {"बसाइ?": True, "देखि स्थान": "", "देखि मिति": "", "सम्म स्थान": "", "सम्म मिति": "", "साधन / बसाइ विवरण": "", "भ्रमण खर्च": 0.0, "दिन": 0.0, "फुटकर विवरण": "", "फुटकर रकम": 0.0})
+    _cp_ord = str(st.session_state.get("cp_legs_ord", "")).strip()
+    _st_place = str(_base_legs[0].get("देखि स्थान", "तसका सुर्खेत")).strip() if _base_legs else "तसका सुर्खेत"
+    _first_to = str(_base_legs[0].get("सम्म स्थान", "")).strip() if _base_legs else ""
+    _st_dt = str(_base_legs[0].get("देखि मिति", "")).strip() if _base_legs else ""
+    _en_dt = str(_base_legs[-1].get("सम्म मिति", "")).strip() if _base_legs else ""
+    _modes_opt = ["सरकारी", "कार/जिप", "बस", "मोटरसाइकल", "हवाईजहाज", "पैदल"]
 
-
-    _ord_tag = str(st.session_state.get("cp_legs_ord", "")).strip()
+    _dest_cnt = int(
+        st.number_input(
+            "भ्रमण गरिएका जम्मा गन्तव्य स्थान संख्या (१, २, ३, ...)",
+            min_value=1,
+            max_value=10,
+            value=1,
+            step=1,
+            key=f"pay_dest_cnt_{_cp_ord}",
+        )
+    )
     _built_legs = []
-    _last_place = str(_base_legs[0].get("सम्म स्थान", "")).strip() if _base_legs else ""
-    _s_day_raw = str(_base_legs[0].get("देखि मिति", "")).translate(_NEP_DIGITS).strip().split("-")[-1].split("/")[-1] if _base_legs else ""
-    _e_day_raw = str(_base_legs[-1].get("सम्म मिति", "")).translate(_NEP_DIGITS).strip().split("-")[-1].split("/")[-1] if _base_legs else ""
+    _prev_place = _st_place
 
-    for _i, _leg in enumerate(_base_legs):
-        _is_stay = bool(_leg.get("बसाइ?", False))
-        if _i == 0:
-            _title = "चरण १: कार्यालयबाट गन्तव्य प्रस्थान"
-        elif _i == len(_base_legs) - 1:
-            _title = "अन्तिम चरण: कार्यालय फर्किएको विवरण"
-        else:
-            _title = f"बीचको विवरण {_i} (बसाइ / थप यात्रा)"
+    for _k in range(1, _dest_cnt + 1):
+        _k_nep = _to_nep_digits(str(_k))
+        st.markdown(f"#### चरण {_k_nep}: {_prev_place} बाट गन्तव्य {_k_nep} प्रस्थान")
+        _c1, _c2, _c3, _c4 = st.columns(4)
+        _fp = _c1.text_input("प्रस्थान स्थान", value=(_st_place if _k == 1 else ""), key=f"pay_fp_{_cp_ord}_{_k}")
+        _fd = _c2.text_input("प्रस्थान मिति", value=(_st_dt if _k == 1 else ""), key=f"pay_fd_{_cp_ord}_{_k}")
+        _tp = _c3.text_input(f"पहुँच स्थान (गन्तव्य {_k_nep})", value=(_first_to if _k == 1 else ""), key=f"pay_tp_{_cp_ord}_{_k}")
+        _td = _c4.text_input("पहुँच मिति", value=(_st_dt if _k == 1 else ""), key=f"pay_td_{_cp_ord}_{_k}")
 
-        st.markdown(f"#### {_title}")
-        _is_single_place = len(_base_legs) == 3
-        _is_mid_row = 0 < _i < len(_base_legs) - 1
-        if _is_single_place and _is_mid_row and _is_stay:
-            _sp = [int(_x) for _x in str(_base_legs[0].get("देखि मिति", "")).translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
-            _ep = [int(_x) for _x in str(_base_legs[-1].get("सम्म मिति", "")).translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
+        _d1, _d2, _d3 = st.columns(3)
+        _md = _d1.selectbox("भ्रमण साधन", _modes_opt, key=f"pay_md_{_cp_ord}_{_k}")
+        _fr = _d2.text_input("भ्रमण खर्च (रु.)", value="0", key=f"pay_fr_{_cp_ord}_{_k}")
+        _dy = _d3.text_input("दैनिक भत्ता दिन", value="१", key=f"pay_dy_{_cp_ord}_{_k}")
+
+        _mid_desc_def = f"{_tp.strip()}मा रही कार्य गरेको" if _tp.strip() else "मा रही कार्य गरेको"
+        _mid_days_def = "०"
+        if _dest_cnt == 1 and _k == 1:
+            _sp = [int(_x) for _x in _st_dt.translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
+            _ep = [int(_x) for _x in _en_dt.translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
             if len(_sp) == 3 and len(_ep) == 3:
-                _mid_cnt = (_ep[0] * 365 + _ep[1] * 30 + _ep[2]) - (_sp[0] * 365 + _sp[1] * 30 + _sp[2]) - 1
-                if _mid_cnt >= 1:
+                _mc = (_ep[0] * 365 + _ep[1] * 30 + _ep[2]) - (_sp[0] * 365 + _sp[1] * 30 + _sp[2]) - 1
+                if _mc >= 1:
                     _ms_d = 1 if (_sp[1] != _ep[1] and _sp[2] >= 30) else (_sp[2] + 1)
                     _me_d = 30 if (_sp[1] != _ep[1] and _ep[2] == 1) else (_ep[2] - 1)
-                    _ms_txt = f"{_sp[1]}-{_ms_d}" if _sp[1] != _ep[1] else f"{_ms_d}"
-                    _me_txt = f"{_ep[1]}-{_me_d}" if _sp[1] != _ep[1] else f"{_me_d}"
-                    _leg = {**_leg, "साधन / बसाइ विवरण": _to_nep_digits(f"मिति {_ms_txt} देखि {_me_txt} सम्म काम गरेको"), "दिन": float(_leg.get("दिन") or _mid_cnt)}
-                else:
-                    _leg = {**_leg, "साधन / बसाइ विवरण": "", "दिन": 0.0}
-        elif (not _is_single_place) and _is_mid_row:
-            _leg = {**_leg, "देखि स्थान": "", "देखि मिति": "", "सम्म स्थान": "", "सम्म मिति": "", "साधन / बसाइ विवरण": "", "दिन": 0.0}
-        if (not _is_stay) and _i == len(_base_legs) - 1 and not str(_leg.get("देखि स्थान", "")).strip():
-            _leg = {**_leg, "देखि स्थान": str(_base_legs[0].get("सम्म स्थान", "")).strip()}
+                    _ms_t = f"{_sp[1]}-{_ms_d}" if _sp[1] != _ep[1] else f"{_ms_d}"
+                    _me_t = f"{_ep[1]}-{_me_d}" if _sp[1] != _ep[1] else f"{_me_d}"
+                    _mid_desc_def = _to_nep_digits(f"मिति {_ms_t} देखि {_me_t} सम्म {_tp.strip()}मा काम गरेको")
+                    _mid_days_def = _to_nep_digits(str(_mc))
 
-
-        if _is_stay:
-            _fp, _fd, _tp, _td = "", "", "", ""
-        else:
-            _r1 = st.columns(4)
-            _fp = _r1[0].text_input("प्रस्थान स्थान", value=str(_leg.get("देखि स्थान", "")), key=f"leg_fp_{_ord_tag}_{_i}")
-            _fd = _r1[1].text_input("प्रस्थान मिति", value=str(_leg.get("देखि मिति", "")), key=f"leg_fd_{_ord_tag}_{_i}")
-            _tp = _r1[2].text_input("पहुँच स्थान", value=str(_leg.get("सम्म स्थान", "")), key=f"leg_tp_{_ord_tag}_{_i}")
-            _td = _r1[3].text_input("पहुँच मिति", value=str(_leg.get("सम्म मिति", "")), key=f"leg_td_{_ord_tag}_{_i}")
-            _last_place = _tp.strip() or _last_place
-
-        _r2 = st.columns([2.5, 1, 1, 1.5, 1]) if _is_stay else st.columns(5)
-
-        _cur_det = str(_leg.get("साधन / बसाइ विवरण", "")).strip()
-        if _is_stay:
-            _det = _r2[0].text_input("बसाइ विवरण", value=_cur_det, key=f"leg_det_{_ord_tag}_{_i}")
-        else:
-            _m_idx = VEHICLE_OPTIONS.index(_cur_det) if _cur_det in VEHICLE_OPTIONS else 0
-            _det = _r2[0].selectbox("भ्रमण साधन", VEHICLE_OPTIONS, index=_m_idx, key=f"leg_mode_{_ord_tag}_{_i}")
-        _fare = _to_float_any(_r2[1].text_input("भ्रमण खर्च (रु.)", value=_to_nep_digits(_leg.get("भ्रमण खर्च", 0.0) or 0.0), key=f"leg_fare_{_ord_tag}_{_i}"))
-        _days = _to_float_any(_r2[2].text_input("दिन", value=_to_nep_digits(_leg.get("दिन", 0.0) or 0.0), key=f"leg_days_{_ord_tag}_{_i}"))
-        _mdesc = _r2[3].text_input("फुटकर विवरण", value=str(_leg.get("फुटकर विवरण", "")), key=f"leg_md_{_ord_tag}_{_i}")
-        _mamt = _to_float_any(_r2[4].text_input("फुटकर रकम (रु.)", value=_to_nep_digits(_leg.get("फुटकर रकम", 0.0) or 0.0), key=f"leg_ma_{_ord_tag}_{_i}"))
+        _s1, _s2 = st.columns([3, 1])
+        _sdesc = _s1.text_input(f"गन्तव्य {_k_nep} बसाइ विवरण", value=_mid_desc_def, key=f"pay_sd_{_cp_ord}_{_k}")
+        _sdays = _s2.text_input("बसाइ दिन", value=_mid_days_def, key=f"pay_sdy_{_cp_ord}_{_k}")
 
         _built_legs.append({
-            "बसाइ?": _is_stay,
-            "देखि स्थान": _fp,
-            "देखि मिति": _fd,
-            "सम्म स्थान": _tp,
-            "सम्म मिति": _td,
-            "साधन / बसाइ विवरण": _det,
-            "भ्रमण खर्च": _fare,
-            "दिन": _days,
-            "फुटकर विवरण": _mdesc,
-            "फुटकर रकम": _mamt,
+            "बसाइ?": False,
+            "देखि स्थान": _to_nep_digits(_fp.strip()),
+            "देखि मिति": _to_nep_digits(_fd.strip()),
+            "सम्म स्थान": _to_nep_digits(_tp.strip()),
+            "सम्म मिति": _to_nep_digits(_td.strip()),
+            "साधन / बसाइ विवरण": _md,
+            "भ्रमण खर्च": _to_float_any(_fr),
+            "दिन": _to_float_any(_dy),
+            "फुटकर विवरण": "",
+            "फुटकर रकम": 0.0,
         })
+        if _to_float_any(_sdays) > 0:
+            _built_legs.append({
+                "बसाइ?": True,
+                "देखि स्थान": "",
+                "देखि मिति": "",
+                "सम्म स्थान": "",
+                "सम्म मिति": "",
+                "साधन / बसाइ विवरण": _to_nep_digits(_sdesc.strip()),
+                "भ्रमण खर्च": 0.0,
+                "दिन": _to_float_any(_sdays),
+                "फुटकर विवरण": "",
+                "फुटकर रकम": 0.0,
+            })
+        _prev_place = _tp.strip() or _prev_place
+
+    st.markdown(f"#### अन्तिम चरण: कार्यालय ({_st_place}) फर्किएको विवरण")
+    _r1, _r2, _r3, _r4 = st.columns(4)
+    _rfp = _r1.text_input("फर्कने प्रस्थान स्थान", value=_first_to, key=f"pay_rfp_{_cp_ord}")
+    _rfd = _r2.text_input("फर्कने मिति", value=_en_dt, key=f"pay_rfd_{_cp_ord}")
+    _rtp = _r3.text_input("अन्तिम पहुँच स्थान", value=_st_place, key=f"pay_rtp_{_cp_ord}")
+    _rtd = _r4.text_input("फर्किएको मिति", value=_en_dt, key=f"pay_rtd_{_cp_ord}")
+
+    _f1, _f2, _f3 = st.columns(3)
+    _rmd = _f1.selectbox("फर्कने साधन", _modes_opt, key=f"pay_rmd_{_cp_ord}")
+    _rfr = _f2.text_input("फर्कने यातायात खर्च (रु.)", value="0", key=f"pay_rfr_{_cp_ord}")
+    _rdy = _f3.text_input("फर्कने दिन (०.२५)", value="०.२५", key=f"pay_rdy_{_cp_ord}")
+
+    _m1, _m2 = st.columns([3, 1])
+    _mdesc = _m1.text_input("फुटकर खर्च विवरण (भएमा)", value="", key=f"pay_mdesc_{_cp_ord}")
+    _mamt = _m2.text_input("फुटकर खर्च रकम (रु.)", value="०", key=f"pay_mamt_{_cp_ord}")
+
+    _built_legs.append({
+        "बसाइ?": False,
+        "देखि स्थान": _to_nep_digits(_rfp.strip()),
+        "देखि मिति": _to_nep_digits(_rfd.strip()),
+        "सम्म स्थान": _to_nep_digits(_rtp.strip()),
+        "सम्म मिति": _to_nep_digits(_rtd.strip()),
+        "साधन / बसाइ विवरण": _rmd,
+        "भ्रमण खर्च": _to_float_any(_rfr),
+        "दिन": _to_float_any(_rdy),
+        "फुटकर विवरण": _to_nep_digits(_mdesc.strip()),
+        "फुटकर रकम": _to_float_any(_mamt),
+    })
+
     for _lg in _built_legs:
         for _mk in ("देखि मिति", "सम्म मिति"):
                    _lg[_mk] = _to_nep_digits(__import__("re").sub(r"[\s।/.,–—\\-]+", "-", str(_lg.get(_mk, "")).strip()).strip("-"))
