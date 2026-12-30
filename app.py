@@ -81,7 +81,8 @@ if not st.session_state.authenticated or "auth_user" not in st.session_state:
             try:
                 _gc = gspread.service_account(filename="credentials.json") if os.path.exists("credentials.json") else gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
                 _pws = _gc.open("Bhraman_Aadesh_Record").worksheet("user_passwords")
-                for _pr in reversed(_pws.get_all_records()):
+                for _pr in reversed(_read_ws_records(_pws, "user_passwords")):
+
                     if str(_pr.get("username", "")).strip().lower() == str(u_in).strip().lower() and str(_pr.get("pw_hash", "")).strip():
                         _saved_h = str(_pr.get("pw_hash", "")).strip().lower()
                         break
