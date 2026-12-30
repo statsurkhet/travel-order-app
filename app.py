@@ -688,7 +688,12 @@ if APPROVAL_MODE:
 # ================= TAB 2: VIEW & RE-DOWNLOAD PAST RECORDS =================
 with tab2:
     st.markdown("### दर्ता भइसकेका भ्रमण आदेशहरू")
-    records_data = records_ws.get_all_records()
+    @st.cache_data(ttl=180)
+    def _cached_records(_ws):
+        return _ws.get_all_records()
+
+    records_data = _cached_records(records_ws)
+
     if not records_data:
         st.info("अहिलेसम्म कुनै रेकर्ड दर्ता भएको छैन।")
     else:
