@@ -1475,13 +1475,13 @@ with tab_bhuktani:
         })
     for _lg in _built_legs:
         for _mk in ("देखि मिति", "सम्म मिति"):
-            _lg[_mk] = _to_nep_digits(str(_lg.get(_mk, "")).replace("।", "-").replace("/", "-").strip())
-    _ret_rows = [
-        _lg for _lg in _built_legs
-        if (not _lg.get("बसाइ?")) and ("तसका" in str(_lg.get("सम्म स्थान", "")) or "कार्यालय" in str(_lg.get("सम्म स्थान", "")))
-    ]
-    _other_rows = [_lg for _lg in _built_legs if _lg not in _ret_rows]
-    _built_legs = _other_rows + _ret_rows
+                   _lg[_mk] = _to_nep_digits(__import__("re").sub(r"[\s।/.,–—\\-]+", "-", str(_lg.get(_mk, "")).strip()).strip("-"))
+
+    _first_leg = _built_legs[:1]
+    _last_leg = _built_legs[-1:] if len(_built_legs) > 1 else []
+    _mid_legs = _built_legs[1:-1] if len(_built_legs) > 2 else []
+    _built_legs = _first_leg + _mid_legs + _last_leg
+
 
     _edited_legs = pd.DataFrame(_built_legs)
 
