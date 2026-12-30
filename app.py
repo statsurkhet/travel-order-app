@@ -1453,12 +1453,16 @@ with tab_bhuktani:
             _title = f"बीचको विवरण {_i} (बसाइ / थप यात्रा)"
 
         st.markdown(f"#### {_title}")
-        if _is_stay and _i == 1 and _s_day_raw.isdigit() and _e_day_raw.isdigit():
+        _is_single_place = len(_base_legs) == 3
+        if _is_single_place and _is_stay and _i == 1 and _s_day_raw.isdigit() and _e_day_raw.isdigit():
             _mid_s, _mid_e = int(_s_day_raw) + 1, int(_e_day_raw) - 1
             if _mid_e >= _mid_s:
                 _leg = {**_leg, "साधन / बसाइ विवरण": _to_nep_digits(f"मिति {_mid_s} देखि {_mid_e} सम्म काम गरेको"), "दिन": float(_leg.get("दिन") or (_mid_e - _mid_s + 1))}
-        if not _is_stay and _i > 0 and not str(_leg.get("देखि स्थान", "")).strip():
-            _leg = {**_leg, "देखि स्थान": _last_place}
+        elif (not _is_single_place) and _is_stay:
+            _leg = {**_leg, "साधन / बसाइ विवरण": str(_leg.get("साधन / बसाइ विवरण", "") if "सम्म काम गरेको" not in str(_leg.get("साधन / बसाइ विवरण", "")) else "")}
+        if (not _is_stay) and _i == len(_base_legs) - 1 and not str(_leg.get("देखि स्थान", "")).strip():
+            _leg = {**_leg, "देखि स्थान": str(_base_legs[0].get("सम्म स्थान", "")).strip()}
+
 
         if _is_stay:
             _fp, _fd, _tp, _td = "", "", "", ""
