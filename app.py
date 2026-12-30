@@ -974,7 +974,8 @@ def build_report_docx(rep_ctx):
     t2 = doc_r.add_table(rows=10, cols=1)
     t2.style = "Table Grid"
     for idx, (ttl, val_txt) in enumerate([
-        ("१. भ्रमणको उद्देश्य:", rep_ctx["purpose"]),
+        ("१. भ्रमणको उद्देश्य:", str(rep_ctx.get("purpose") or rep_ctx.get("भ्रमण उद्देश्य") or rep_ctx.get("भ्रमण उदेश्य") or rep_ctx.get("भ्रमणको उद्देश्य") or "").strip()),
+
         ("२. सम्पादित मुख्य मुख्य काम:", rep_ctx["main_work"]),
         ("३. सिकाइ तथा उपलब्धि:", rep_ctx["achievements"]),
         ("४. सारांश तथा सुझावहरू:", rep_ctx["suggestions"]),
@@ -1193,6 +1194,16 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
                         for _any_rn in _any_pg.runs:
                             if _any_rn.text and _dt_pat.search(_any_rn.text):
                                 _any_rn.text = _dt_pat.sub(r"\1" + "\u2011" + r"\2" + "\u2011" + r"\3", _any_rn.text)
+                                from docx.shared import Pt as _Pt_nw
+                                from docx.oxml.ns import qn as _qn_nw
+                                _any_rn.font.size = _Pt_nw(8)
+                                _tcPr_nw = _any_cl._tc.get_or_add_tcPr()
+                                for _old_w in _tcPr_nw.findall(_qn_nw("w:tcW")):
+                                    _tcPr_nw.remove(_old_w)
+                                _tcW = _OxmlEl_nw("w:tcW")
+                                _tcW.set(_qn_nw("w:w"), "1500")
+                                _tcW.set(_qn_nw("w:type"), "dxa")
+                                _tcPr_nw.append(_tcW)
 
     p_sp2 = doc_b.add_paragraph()
     p_sp2.paragraph_format.space_before = Pt(0)
