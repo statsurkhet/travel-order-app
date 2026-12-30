@@ -1130,6 +1130,21 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
         _cell_txt(tm.cell(1, c), h, 10, True, WD_ALIGN_PARAGRAPH.CENTER)
     for c in range(13):
         _cell_txt(tm.cell(2, c), to_nepali(c + 1), 10, True, WD_ALIGN_PARAGRAPH.CENTER)
+    if len(rows_list) <= 8:
+        _tm_tblPr = tm._tbl.tblPr
+        _tm_mar = OxmlElement("w:tblCellMar")
+        for _side, _val in (("top", "30"), ("bottom", "30"), ("left", "45"), ("right", "45")):
+            _nd = OxmlElement(f"w:{_side}")
+            _nd.set(qn("w:w"), _val)
+            _nd.set(qn("w:type"), "dxa")
+            _tm_mar.append(_nd)
+        _tm_tblPr.append(_tm_mar)
+        for _rw in tm.rows:
+            for _cl in _rw.cells:
+                for _pg in _cl.paragraphs:
+                    _pg.paragraph_format.space_before = Pt(0)
+                    _pg.paragraph_format.space_after = Pt(0)
+                    _pg.paragraph_format.line_spacing = 1.05
 
     for idx, r in enumerate(rows_list):
         r_idx = 3 + idx
