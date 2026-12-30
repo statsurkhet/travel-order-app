@@ -563,14 +563,16 @@ with tab1:
                         ]
                         records_ws.append_row(new_row)
                         st.cache_data.clear()
+                        
 
 
-                v1 = "✓" if vehicle == "सरकारी" else ""
-                v2 = "✓" if vehicle == "सार्वजनिक" else ""
-                v3 = "✓" if vehicle == "भाडाको" else ""
+               
 
-
-                context = {
+            v1 = "✓" if vehicle == "सरकारी" else ""
+            v2 = "✓" if vehicle == "सार्वजनिक" else ""
+            v3 = "✓" if vehicle == "भाडाको" else ""
+    
+            context = {
                     "sn": to_nepali(next_sn),
                     "order_date": f"{o_year}/{o_month}/{o_day}",
                     "name": emp_name,
