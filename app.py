@@ -245,7 +245,7 @@ def generate_word_doc(context):
     doc.save(bio)
     return bio.getvalue()
 
-@st.cache_data(ttl=120)
+@st.cache_data(ttl=180)
 def load_sheet_data():
     sh = get_google_sheet()
     rec_data = sh.worksheet("Records").get_all_records()
