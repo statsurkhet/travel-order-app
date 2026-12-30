@@ -1407,7 +1407,8 @@ with tab_bhuktani:
         _auto_rate = 1000.0
     else:
         _auto_rate = 1200.0
-    _extra_steps = st.number_input("बीचमा थप यात्रा चरण संख्या", min_value=0, max_value=5, value=0, step=1, key="cp_extra_steps")
+       _extra_steps = 0
+
     with st.form("common_post_travel_form"):
         _c0, _c1, _c2, _c3 = st.columns(4)
         
