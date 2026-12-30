@@ -568,27 +568,27 @@ with tab1:
 
                
 
-                v1 = "✓" if vehicle == "सरकारी" else ""
-                v2 = "✓" if vehicle == "सार्वजनिक" else ""
-                v3 = "✓" if vehicle == "भाडाको" else ""
+                    v1 = "✓" if vehicle == "सरकारी" else ""
+                    v2 = "✓" if vehicle == "सार्वजनिक" else ""
+                    v3 = "✓" if vehicle == "भाडाको" else ""
 
-                context = {
-                    "sn": to_nepali(next_sn),
-                    "order_date": f"{o_year}/{o_month}/{o_day}",
-                    "name": emp_name,
-                    "emp_id": emp_id,
-                    "post": emp_post,
-                    "place": place,
-                    "purpose": purpose,
-                    "start_date": f"{s_year}/{s_month}/{s_day}",
-                    "end_date": f"{e_year}/{e_month}/{e_day}",
-                    "vehicle_text": vehicle,
-                    "v1": v1,
-                    "v2": v2,
-                    "v3": v3,
-                    "advance": advance if advance != "0" else "नलिएको",
-                    "other_details": other_details
-                }
+                    context = {
+                        "sn": to_nepali(next_sn),
+                        "order_date": f"{o_year}/{o_month}/{o_day}",
+                        "name": emp_name,
+                        "emp_id": emp_id,
+                        "post": emp_post,
+                        "place": place,
+                        "purpose": purpose,
+                        "start_date": f"{s_year}/{s_month}/{s_day}",
+                        "end_date": f"{e_year}/{e_month}/{e_day}",
+                        "vehicle_text": vehicle,
+                        "v1": v1,
+                        "v2": v2,
+                        "v3": v3,
+                        "advance": advance if advance != "0" else "नलिएको",
+                        "other_details": other_details
+                    }
 
                 doc_bytes = generate_word_doc(context)
 
