@@ -568,11 +568,11 @@ with tab1:
 
                
 
-            v1 = "✓" if vehicle == "सरकारी" else ""
-            v2 = "✓" if vehicle == "सार्वजनिक" else ""
-            v3 = "✓" if vehicle == "भाडाको" else ""
-    
-            context = {
+                v1 = "✓" if vehicle == "सरकारी" else ""
+                v2 = "✓" if vehicle == "सार्वजनिक" else ""
+                v3 = "✓" if vehicle == "भाडाको" else ""
+
+                context = {
                     "sn": to_nepali(next_sn),
                     "order_date": f"{o_year}/{o_month}/{o_day}",
                     "name": emp_name,
@@ -589,6 +589,7 @@ with tab1:
                     "advance": advance if advance != "0" else "नलिएको",
                     "other_details": other_details
                 }
+
                 doc_bytes = generate_word_doc(context)
 
                 st.success(f"सफलतापूर्वक दर्ता भयो! तपाईंको भ्रमण आदेश क्र.सं. **{next_sn}** हो।")
