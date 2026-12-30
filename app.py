@@ -1,6 +1,9 @@
 import os
 import streamlit as st
 from sqlalchemy import create_engine, text
+@st.cache_data(ttl=180)
+def _read_ws_records(_ws, ws_name=""):
+    return _ws.get_all_records()
 
 def get_sql_engine():
     db_url = st.secrets.get("DATABASE_URL") or st.secrets.get("gcp_service_account", {}).get("DATABASE_URL", "")
