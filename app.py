@@ -1619,22 +1619,24 @@ with tab_bhuktani:
                 "फुटकर रकम": 0.0,
             })
         _prev_place = _tp.strip() or _prev_place
+        with st.form(f"bhuktani_ret_form_{_cp_ord}"):
 
-    st.markdown(f"#### अन्तिम चरण: कार्यालय ({_st_place}) फर्किएको विवरण")
-    _r1, _r2, _r3, _r4 = st.columns(4)
-    _rfp = _r1.text_input("फर्कने प्रस्थान स्थान", value=_first_to, key=f"pay_rfp_{_cp_ord}")
-    _rfd = _r2.text_input("फर्कने मिति", value=_en_dt, key=f"pay_rfd_{_cp_ord}")
-    _rtp = _r3.text_input("अन्तिम पहुँच स्थान", value=_st_place, key=f"pay_rtp_{_cp_ord}")
-    _rtd = _r4.text_input("फर्किएको मिति", value=_en_dt, key=f"pay_rtd_{_cp_ord}")
-
-    _f1, _f2, _f3 = st.columns(3)
-    _rmd = _f1.selectbox("फर्कने साधन", _modes_opt, key=f"pay_rmd_{_cp_ord}")
-    _rfr = _f2.text_input("फर्कने यातायात खर्च (रु.)", value="0", key=f"pay_rfr_{_cp_ord}")
-    _rdy = _f3.text_input("फर्कने दिन (०.२५)", value="०.२५", key=f"pay_rdy_{_cp_ord}")
-
-    _m1, _m2 = st.columns([3, 1])
-    _mdesc = _m1.text_input("फुटकर खर्च विवरण (भएमा)", value="", key=f"pay_mdesc_{_cp_ord}")
-    _mamt = _m2.text_input("फुटकर खर्च रकम (रु.)", value="०", key=f"pay_mamt_{_cp_ord}")
+            st.markdown(f"#### अन्तिम चरण: कार्यालय ({_st_place}) फर्किएको विवरण")
+            _r1, _r2, _r3, _r4 = st.columns(4)
+            _rfp = _r1.text_input("फर्कने प्रस्थान स्थान", value=_first_to, key=f"pay_rfp_{_cp_ord}")
+            _rfd = _r2.text_input("फर्कने मिति", value=_en_dt, key=f"pay_rfd_{_cp_ord}")
+            _rtp = _r3.text_input("अन्तिम पहुँच स्थान", value=_st_place, key=f"pay_rtp_{_cp_ord}")
+            _rtd = _r4.text_input("फर्किएको मिति", value=_en_dt, key=f"pay_rtd_{_cp_ord}")
+        
+            _f1, _f2, _f3 = st.columns(3)
+            _rmd = _f1.selectbox("फर्कने साधन", _modes_opt, key=f"pay_rmd_{_cp_ord}")
+            _rfr = _f2.text_input("फर्कने यातायात खर्च (रु.)", value="0", key=f"pay_rfr_{_cp_ord}")
+            _rdy = _f3.text_input("फर्कने दिन (०.२५)", value="०.२५", key=f"pay_rdy_{_cp_ord}")
+        
+            _m1, _m2 = st.columns([3, 1])
+            _mdesc = _m1.text_input("फुटकर खर्च विवरण (भएमा)", value="", key=f"pay_mdesc_{_cp_ord}")
+            _mamt = _m2.text_input("फुटकर खर्च रकम (रु.)", value="०", key=f"pay_mamt_{_cp_ord}")
+            st.form_submit_button("विवरण लागू गर्नुहोस्")
 
     _built_legs.append({
         "बसाइ?": False,
