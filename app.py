@@ -2048,6 +2048,21 @@ with tab_bhuktani:
         _tap_b = _doc_nb.add_table(rows=len(_picked_ords) + 2, cols=6)
         _tap_b.style = "Table Grid"
         _tap_b.autofit = False
+        _tap_widths = [Inches(0.5), Inches(0.9), Inches(1.0), Inches(1.8), Inches(1.3), Inches(1.0)]
+        for _ci, _w in enumerate(_tap_widths):
+            _tap_b.columns[_ci].width = _w
+        for _row in _tap_b.rows:
+            _seen_tcs = set()
+            _ci = 0
+            for _cell in _row.cells:
+                if _cell._tc in _seen_tcs:
+                    _ci += 1
+                    continue
+                _seen_tcs.add(_cell._tc)
+                _span = int(_cell._tc.tcPr.gridSpan.val) if (_cell._tc.tcPr is not None and _cell._tc.tcPr.gridSpan is not None) else 1
+                _cell.width = sum(_tap_widths[_ci:_ci + _span])
+                _ci += 1
+
         for _ci_b, _h_b in enumerate(["क्र.सं.", "आदेश सि.नं.", "आदेश मिति", "भ्रमण स्थान र उद्देश्य", "भ्रमण अवधि", "भुक्तानी रकम रु."]):
             _nb_cell_b(_tap_b.cell(0, _ci_b), _h_b, size=10, bold=True)
 
