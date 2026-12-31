@@ -1066,7 +1066,7 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     p_bttl.paragraph_format.space_after = Pt(1)
     r_bt = p_bttl.add_run("भ्रमण खर्च बिल")
     r_bt.underline = True
-    _set_font(r_bt, 12, True)
+    _set_font(r_bt, 8, True)
 
     ti = doc_b.add_table(rows=5, cols=3)
     ti.autofit = False
@@ -1274,10 +1274,30 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
         ("मिति:", False, 2),
     ]
 
-    _add_lines(tb.cell(0, 0), left_lines, 10, tab_pos=2.85)
-    _add_lines(tb.cell(0, 1), mid_lines, 9.5)
-    _add_lines(tb.cell(0, 2), right_lines, 9.5)
+    _add_lines(tb.cell(0, 0), left_lines, 8, tab_pos=2.85)
+    _add_lines(tb.cell(0, 1), mid_lines, 8)
+    _add_lines(tb.cell(0, 2), right_lines, 8)
 
+    for _t_b in doc_b.tables[1:]:
+        for _r_b in _t_b.rows:
+            for _c_b in _r_b.cells:
+                for _p_b in _c_b.paragraphs:
+                    _p_b.paragraph_format.space_before = Pt(0.5)
+                    _p_b.paragraph_format.space_after = Pt(0.5)
+                    _p_b.paragraph_format.line_spacing = 1.0
+                    for _rn_b in _p_b.runs:
+                        _set_font(_rn_b, size=8, bold=bool(_rn_b.bold))
+                        _rn_b.font.size = Pt(8)
+                        _rpr_b = _rn_b._element.get_or_add_rPr()
+                        _rf_b = _rpr_b.get_or_add_rFonts()
+                        for _attr_b in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+                            _rf_b.set(qn(_attr_b), "Kalimati")
+                        for _tag_b in ("w:sz", "w:szCs"):
+                            _el_b = _rpr_b.find(qn(_tag_b))
+                            if _el_b is None:
+                                _el_b = OxmlElement(_tag_b)
+                                _rpr_b.append(_el_b)
+                            _el_b.set(qn("w:val"), "16")
 
     bio = io.BytesIO()
     doc_b.save(bio)
