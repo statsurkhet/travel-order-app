@@ -1687,6 +1687,13 @@ with tab_bhuktani:
             value="भ्रमण आदेश, हाजिरी प्रमाणित पत्र तथा टिकट/बिलहरू",
             key="cp_attachments",
         )
+    _bill_total_days = sum(float(_lg.get("दिन", 0) or 0) for _lg in _built_legs)
+    _sp_chk = [int(_x) for _x in str(_st_dt or "").translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
+    _ep_chk = [int(_x) for _x in str(_en_dt or "").translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
+    if len(_sp_chk) == 3 and len(_ep_chk) == 3:
+        _ord_days = (_ep_chk[0] * 365 + _ep_chk[1] * 30 + _ep_chk[2]) - (_sp_chk[0] * 365 + _sp_chk[1] * 30 + _sp_chk[2]) + 0.25
+        if abs(_bill_total_days - _ord_days) > 0.01:
+            st.warning(f"सावधानी: भ्रमण आदेशको अवधि {_to_nep_digits(str(_ord_days))} दिन छ, तर बिलमा {_to_nep_digits(str(_bill_total_days))} दिन भरिएको छ।")
 
     _cp_docs = st.multiselect(
             "कुन–कुन कागजात तयार गर्ने?",
