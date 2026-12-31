@@ -1868,6 +1868,23 @@ with tab_bhuktani:
                     "net_tot": to_nepali(f"{_net:.0f}"),
                     "sub_date": _cp["submit_date"],
                 }
+                if not str(_info_ctx.get("perm_address", "")).strip():
+                    _emp_id_k = str(_info_ctx.get("emp_id", "")).strip().translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+                    _emp_nm_k = str(_info_ctx.get("name", "")).strip()
+                    for _df_a in (globals().get("emp_df"), globals().get("employees_df"), globals().get("records_df")):
+                        if _df_a is not None and hasattr(_df_a, "empty") and not _df_a.empty and "स्थायी ठेगाना" in _df_a.columns:
+                            _hit_a = _df_a.iloc[0:0]
+                            if _emp_id_k and "संकेत नं." in _df_a.columns:
+                                _hit_a = _df_a[_df_a["संकेत नं."].astype(str).str.strip().str.translate(str.maketrans("०१२३४५६७८९", "0123456789")) == _emp_id_k]
+                            if _hit_a.empty and _emp_nm_k and "नाम" in _df_a.columns:
+                                _hit_a = _df_a[_df_a["नाम"].astype(str).str.strip() == _emp_nm_k]
+                            if not _hit_a.empty:
+                                _val_a = str(_hit_a.iloc[0].get("स्थायी ठेगाना", "") or "").strip()
+                                if _val_a:
+                                    _info_ctx["perm_address"] = _val_a
+                                    break
+              
+
         _nep_cp_map = str.maketrans("०१२३४५६७८९", "0123456789")
         def _cp_bill_key(_rw):
             _vals = list(_rw.values()) if isinstance(_rw, dict) else (list(_rw) if isinstance(_rw, (list, tuple)) else [str(_rw)])
