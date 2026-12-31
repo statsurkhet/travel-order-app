@@ -1292,6 +1292,35 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
             _tbll_b = OxmlElement("w:tblLayout")
             _tblpr_b.append(_tbll_b)
         _tbll_b.set(qn("w:type"), "autofit")
+        if len(_t_b.columns) == 13 and len(_t_b.rows) >= 4:
+            for _mc_b in (11, 12):
+                _h_txt_b = _t_b.cell(0, _mc_b).text.strip()
+                _m_hdr_b = _t_b.cell(0, _mc_b).merge(_t_b.cell(1, _mc_b))
+                _m_hdr_b.text = _h_txt_b
+                _m_hdr_b.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+                if _m_hdr_b.paragraphs:
+                    _m_hdr_b.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    for _hr_b in _m_hdr_b.paragraphs[0].runs:
+                        _hr_b.bold = True
+
+            _tot_row_b = _t_b.rows[-1]
+            _c12_tot_b = _tot_row_b.cells[11]
+            if not _c12_tot_b.text.strip():
+                _sum12_b = 0.0
+                _nep_map_b = str.maketrans("०१२३४५६७८९", "0123456789")
+                for _dr_b in _t_b.rows[3:-1]:
+                    _raw12_b = _dr_b.cells[11].text.strip().translate(_nep_map_b).replace(",", "")
+                    if _raw12_b:
+                        try:
+                            _sum12_b += float(_raw12_b)
+                        except ValueError:
+                            pass
+                _fmt12_b = f"{int(_sum12_b)}" if _sum12_b.is_integer() else f"{_sum12_b:.2f}"
+                _c12_tot_b.text = ""
+                _p12_b = _c12_tot_b.paragraphs[0]
+                _p12_b.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+                _r12_b = _p12_b.add_run(to_nepali(_fmt12_b))
+                _r12_b.bold = True
 
         for _r_b in _t_b.rows:
             for _c_b in _r_b.cells:
