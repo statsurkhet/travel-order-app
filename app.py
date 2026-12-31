@@ -1587,7 +1587,8 @@ with tab_bhuktani:
                     _me_d = 30 if (_sp[1] != _ep[1] and _ep[2] == 1) else (_ep[2] - 1)
                     _ms_t = f"{_sp[1]}-{_ms_d}" if _sp[1] != _ep[1] else f"{_ms_d}"
                     _me_t = f"{_ep[1]}-{_me_d}" if _sp[1] != _ep[1] else f"{_me_d}"
-                    _mid_desc_def = _to_nep_digits(f"मिति {_ms_t} देखि {_me_t} सम्म {_tp.strip()}मा काम गरेको")
+                    _mid_desc_def = _to_nep_digits(f"मिति {_sp[0]}।{_sp[1]}।{_ms_d} देखि {_me_t} सम्म {_tp.strip()}मा भ्रमण आदेशमा तोकिएको उद्देश्य अनुरूप कार्य गरेको")
+
                     _mid_days_def = _to_nep_digits(str(_mc))
 
         _s1, _s2 = st.columns([3, 1])
