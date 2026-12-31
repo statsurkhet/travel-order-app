@@ -1987,6 +1987,7 @@ with tab_bhuktani:
             p.paragraph_format.space_before = Pt(2)
             p.paragraph_format.space_after = Pt(2)
             _nb_run_b(p, text, size=size, bold=bold)
+         to_nepali = _to_nep_digits
 
         _niv_dt = to_nepali(_e_dt) if _e_dt.strip("/") else to_nepali(_cp["submit_date"])
         _niv_post = str(_r.get("पद", "")).strip() or _b_post
