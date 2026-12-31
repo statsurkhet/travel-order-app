@@ -796,21 +796,33 @@ with tab2:
                 if _sn_map:
                     _ed_sn = st.selectbox("सच्याउने भ्रमण आदेश क्र.सं. छान्नुहोस्", list(_sn_map.keys())[::-1], key="adm_ed_sn")
                     _row_idx, _rvals = _sn_map[_ed_sn]
-                    _cur_place = _rvals[7] if len(_rvals) > 7 else ""
-                    _cur_purpose = _rvals[8] if len(_rvals) > 8 else ""
+                    _hdrs = _raw_all[0]
+                    _max_cols = max(len(_hdrs), len(_rvals), 23)
+                    _padded = list(_rvals) + [""] * (_max_cols - len(_rvals))
+                    _new_vals = {}
                     with st.form("adm_edit_order_form"):
-                        _new_place = st.text_input("भ्रमण गर्ने स्थान", value=_cur_place, key="adm_ed_place")
-                        _new_purpose = st.text_input("भ्रमण गर्ने उद्देश्य", value=_cur_purpose, key="adm_ed_purpose")
-                        _ed_reason = st.text_input("सच्याउनुको कारण", placeholder="जस्तै: पालिका वा उद्देश्यमा हिज्जे सुधार", key="adm_ed_reason")
+                        st.text_input("भ्रमण आदेश क्र.सं. (लक)", value=str(_ed_sn), disabled=True, key=f"adm_sn_lk_{_ed_sn}")
+                        _c_ed1, _c_ed2 = st.columns(2)
+                        _vis_i = 0
+                        for _ci in range(1, _max_cols):
+                            if _ci == 22:
+                                continue
+                            _lbl = str(_hdrs[_ci]).strip() if _ci < len(_hdrs) and str(_hdrs[_ci]).strip() else f"स्तम्भ {_ci + 1}"
+                            _box = _c_ed1 if (_vis_i % 2 == 0) else _c_ed2
+                            _new_vals[_ci] = _box.text_input(_lbl, value=str(_padded[_ci]), key=f"adm_ed_{_ed_sn}_{_ci}")
+                            _vis_i += 1
+                        _ed_reason = st.text_input("सच्याउनुको कारण", placeholder="जस्तै: मिति, पालिका वा उद्देश्यमा सुधार", key=f"adm_ed_reason_{_ed_sn}")
                         _save_ed = st.form_submit_button("उही क्र.सं. मा अद्यावधिक गर्नुहोस्")
                     if _save_ed:
-                        records_ws.update_cell(_row_idx, 8, _new_place.strip())
-                        records_ws.update_cell(_row_idx, 9, _new_purpose.strip())
+                        for _ci, _val in _new_vals.items():
+                            _padded[_ci] = str(_val).strip()
                         if _ed_reason.strip():
-                            records_ws.update_cell(_row_idx, 23, f"संशोधित: {_ed_reason.strip()}")
+                            _padded[22] = f"संशोधित: {_ed_reason.strip()}"
+                        records_ws.update(f"B{_row_idx}", [_padded[1:]])
                         st.cache_data.clear()
-                        st.success(f"क्र.सं. {_ed_sn} सफलतापूर्वक अद्यावधिक भयो।")
+                        st.success(f"क्र.सं. {_ed_sn} सफलतापूर्वक अद्यावधिक भयो!")
                         st.rerun()
+
     else:
         st.caption("दर्ता भइसकेको भ्रमण आदेशमा त्रुटि सच्याउनुपरे कार्यालय लगइनबाट मात्र संशोधन गर्न सकिन्छ।")
 
