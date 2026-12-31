@@ -1883,7 +1883,7 @@ with tab_bhuktani:
         _cp_sorted_rows = sorted(list(_cp["bill_rows"]), key=_cp_bill_key)
         _bill_bio = build_dynamic_bill_docx(_info_ctx, _cp_sorted_rows, _totals_ctx)
               
-                with _dl2:
+        with _dl2:
                     st.download_button(
                         "साझा खर्च बिल (.docx) डाउनलोड गर्नुहोस्",
                         data=_bill_bio.getvalue(),
