@@ -1318,7 +1318,7 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
                 _fmt12_b = f"{int(_sum12_b)}" if _sum12_b.is_integer() else f"{_sum12_b:.2f}"
                 _c12_tot_b.text = ""
                 _p12_b = _c12_tot_b.paragraphs[0]
-                _p12_b.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+                _p12_b.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 _r12_b = _p12_b.add_run(to_nepali(_fmt12_b))
                 _r12_b.bold = True
 
