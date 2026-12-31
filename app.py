@@ -1279,6 +1279,20 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
     _add_lines(tb.cell(0, 2), right_lines, 8)
 
     for _t_b in doc_b.tables[1:]:
+        _t_b.autofit = True
+        _tblpr_b = _t_b._tbl.tblPr
+        _tblw_b = _tblpr_b.find(qn("w:tblW"))
+        if _tblw_b is None:
+            _tblw_b = OxmlElement("w:tblW")
+            _tblpr_b.append(_tblw_b)
+        _tblw_b.set(qn("w:w"), "5000")
+        _tblw_b.set(qn("w:type"), "pct")
+        _tbll_b = _tblpr_b.find(qn("w:tblLayout"))
+        if _tbll_b is None:
+            _tbll_b = OxmlElement("w:tblLayout")
+            _tblpr_b.append(_tbll_b)
+        _tbll_b.set(qn("w:type"), "autofit")
+
         for _r_b in _t_b.rows:
             for _c_b in _r_b.cells:
                 for _p_b in _c_b.paragraphs:
