@@ -1868,7 +1868,21 @@ with tab_bhuktani:
                     "net_tot": to_nepali(f"{_net:.0f}"),
                     "sub_date": _cp["submit_date"],
                 }
-                _bill_bio = build_dynamic_bill_docx(_info_ctx, _cp["bill_rows"], _totals_ctx)
+        _nep_cp_map = str.maketrans("०१२३४५६७८९", "0123456789")
+        def _cp_bill_key(_rw):
+            _vals = list(_rw.values()) if isinstance(_rw, dict) else (list(_rw) if isinstance(_rw, (list, tuple)) else [str(_rw)])
+            _joined = " ".join(str(_v) for _v in _vals)
+            _is_work = 1 if ("काम गरेको" in _joined or "कार्य गरेको" in _joined) else 0
+            for _v in _vals:
+                _s = str(_v or "").strip().translate(_nep_cp_map).replace("/", "-").replace("।", "-").replace("|", "-")
+                _toks = _s.replace("मिति", "").split()
+                _parts = [p for p in _toks[0].split("-") if p] if _toks else []
+                if len(_parts) == 3 and all(_p.isdigit() for _p in _parts):
+                    return (int(_parts[0]), int(_parts[1]), int(_parts[2]), _is_work)
+            return (9999, 99, 99, _is_work)
+        _cp_sorted_rows = sorted(list(_cp["bill_rows"]), key=_cp_bill_key)
+        _bill_bio = build_dynamic_bill_docx(_info_ctx, _cp_sorted_rows, _totals_ctx)
+              
                 with _dl2:
                     st.download_button(
                         "साझा खर्च बिल (.docx) डाउनलोड गर्नुहोस्",
