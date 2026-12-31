@@ -2780,6 +2780,14 @@ try:
     if log_records:
         log_df = pd.DataFrame(log_records)
         st.dataframe(log_df, use_container_width=True, hide_index=True)
+       st.download_button(
+        label="लगबुक विवरण डाउनलोड गर्नुहोस् (.csv)",
+        data=log_df.to_csv(index=False).encode("utf-8-sig"),
+        file_name="vehicle_logbook.csv",
+        mime="text/csv",
+        key="dl_logbook_csv",
+    )
+     
 
         doc_lb = Document()
         for s in doc_lb.sections:
