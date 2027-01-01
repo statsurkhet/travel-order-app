@@ -2152,15 +2152,15 @@ with tab_bhuktani:
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             key="cp_dl_niv",
         )
-            import zipfile as _zf_all
-            _zip_buf = io.BytesIO()
-            with _zf_all.ZipFile(_zip_buf, "w", _zf_all.ZIP_DEFLATED) as _zf:
-                for _fn_z, _k_z in (("1_prativedan.docx", "_rep_bio"), ("1_prativedan.docx", "_pr_bio"), ("2_kharcha_bill.docx", "_bill_bio"), ("2_kharcha_bill.docx", "_kb_bio"), ("3_bhuktani_nivedan.docx", "_nb_bio")):
-                    _obj_z = locals().get(_k_z)
-                    if _obj_z is not None and _fn_z not in _zf.namelist():
-                        _zf.writestr(_fn_z, _obj_z.getvalue())
-            st.download_button("सबै कागजात एकैपटक (.zip) डाउनलोड गर्नुहोस्", data=_zip_buf.getvalue(), file_name="Bhuktani_All_Docs.zip", mime="application/zip", key="cp_dl_all_zip")
-        
+        import zipfile as _zf_all
+        _zip_buf = io.BytesIO()
+        with _zf_all.ZipFile(_zip_buf, "w", _zf_all.ZIP_DEFLATED) as _zf:
+            for _fn_z, _k_z in (("1_prativedan.docx", "_rep_bio"), ("1_prativedan.docx", "_pr_bio"), ("2_kharcha_bill.docx", "_bill_bio"), ("2_kharcha_bill.docx", "_kb_bio"), ("3_bhuktani_nivedan.docx", "_nb_bio")):
+                _obj_z = locals().get(_k_z)
+                if _obj_z is not None and _fn_z not in _zf.namelist():
+                    _zf.writestr(_fn_z, _obj_z.getvalue())
+        st.download_button("सबै कागजात एकैपटक (.zip) डाउनलोड गर्नुहोस्", data=_zip_buf.getvalue(), file_name="Bhuktani_All_Docs.zip", mime="application/zip", key="cp_dl_all_zip")
+    
         for _one_ord in _picked_ords:
             _ocp = st.session_state.get("common_post_map", {}).get(str(_one_ord))
             if not _ocp:
