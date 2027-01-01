@@ -399,6 +399,15 @@ else:
 
 # ================= TAB 1: NEW TRAVEL ORDER =================
 with tab1:
+        import re
+    _raw_prog = st.selectbox("कुन कार्यक्रम अन्तर्गत हो? :red[*]", program_list)
+    program_name = _raw_prog.split(" ")[0].strip() if (_raw_prog and "." in _raw_prog.split(" ")[0]) else _raw_prog
+    clean_prog_title = re.sub(r"^[0-9०-९]+(?:\.[0-9०-९]+)*\s*[--:]?\s*", "", str(_raw_prog or "")).strip()
+    if st.session_state.get("_last_prog_for_purpose") != clean_prog_title:
+        st.session_state["_last_prog_for_purpose"] = clean_prog_title
+        st.session_state["purpose_in_box"] = clean_prog_title
+    purpose = st.text_input("६. भ्रमण गर्ने उद्देश्य", key="purpose_in_box", placeholder="यहाँ पूरै उद्देश्य टाइप गर्न वा सच्याउन सक्नुहुन्छ")
+
     with st.form("travel_order_form"):
         st.markdown("#### १. आदेश मिति, कर्मचारी र कार्यक्रम")
         _td = get_nepali_today()
@@ -415,9 +424,7 @@ with tab1:
         with col_e:
             emp_name = st.selectbox("भ्रमण गर्ने कर्मचारीको नाम :red[*]", emp_df["नाम"].tolist())
         with col_pr:
-            _raw_prog = st.selectbox("कुन कार्यक्रम अन्तर्गत हो? :red[*]", program_list)
-            program_name = _raw_prog.split(" ")[0].strip() if (_raw_prog and "." in _raw_prog.split(" ")[0]) else _raw_prog
-
+            pass
         import re
 
         LOCAL_BODIES = {
@@ -462,11 +469,7 @@ with tab1:
 
 
         with col_p2:
-            clean_prog_title = re.sub(r"^[0-9०-९]+(?:\.[0-9०-९]+)*\s*[-–:]?\s*", "", str(_raw_prog or "")).strip()
-            if st.session_state.get("_last_prog_for_purpose") != clean_prog_title:
-                st.session_state["_last_prog_for_purpose"] = clean_prog_title
-                st.session_state["purpose_in_box"] = clean_prog_title
-            purpose = st.text_input("६. भ्रमण गर्ने उद्देश्य", key="purpose_in_box", placeholder="यहाँ पूरै उद्देश्य टाइप गर्न वा सच्याउन सक्नुहुन्छ")
+           pass
 
 
 
