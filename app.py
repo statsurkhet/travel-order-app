@@ -1616,7 +1616,9 @@ with tab_bhuktani:
                 "सम्म मिति": "",
                 "साधन / बसाइ विवरण": _to_nep_digits(_sdesc.strip()),
                 "भ्रमण खर्च": 0.0,
-                "दिन": _to_float_any(_sdays),
+                "दिन": round(_to_float_any(_sdays) * (1.1 if any(_kw in f"{_tp} {_sdesc}" for _kw in ("रुकुम पश्चिम", "जाजरकोट", "मुसिकोट", "चौरजहारी", "आठबिसकोट", "बाँफिकोट", "त्रिवेणी गाउँपालिका रुकुम", "सानीभेरी", "भेरी नगरपालिका", "छेडागाड", "नलगाड", "कुशे", "जुनीचाँदे", "बारेकोट", "शिवालय")) else 1.0), 4), "मूल दिन": _to_float_any(_sdays), "कैफियत": ("१०% थप सहित" if any(_kw in f"{_tp} {_sdesc}" for _kw in ("रुकुम पश्चिम", "जाजरकोट", "मुसिकोट", "चौरजहारी", "आठबिसकोट", "बाँफिकोट", "त्रिवेणी गाउँपालिका रुकुम", "सानीभेरी", "भेरी नगरपालिका", "छेडागाड", "नलगाड", "कुशे", "जुनीचाँदे", "बारेकोट", "शिवालय")) else ""),
+
+
                 "फुटकर विवरण": "",
                 "फुटकर रकम": 0.0,
             })
@@ -1687,7 +1689,8 @@ with tab_bhuktani:
             value="भ्रमण आदेश, हाजिरी प्रमाणित पत्र तथा टिकट/बिलहरू",
             key="cp_attachments",
         )
-    _bill_total_days = sum(float(_lg.get("दिन", 0) or 0) for _lg in _built_legs)
+    _bill_total_days = sum(float(_lg.get("मूल दिन", _lg.get("दिन", 0)) or 0) for _lg in _built_legs)
+
     _sp_chk = [int(_x) for _x in str(_st_dt or "").translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
     _ep_chk = [int(_x) for _x in str(_en_dt or "").translate(_NEP_DIGITS).replace("/", "-").replace("।", "-").split("-") if _x.strip().isdigit()]
     if len(_sp_chk) == 3 and len(_ep_chk) == 3:
