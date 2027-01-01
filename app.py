@@ -1482,7 +1482,8 @@ with tab_bhuktani:
 
     _cp_ord = st.selectbox(
         "भ्रमण आदेश नं.",
-        _ord_opts if _ord_opts else [""],
+        sorted(_ord_opts, key=lambda _v: int("".join(_ch for _ch in str(_v).translate(str.maketrans("०१२३४५६७८९", "0123456789")) if _ch.isdigit()) or 0), reverse=True) if _ord_opts else [""],
+
         format_func=lambda x: _ord_labels.get(str(x).strip(), str(x)),
         key="cp_ord",
     )
