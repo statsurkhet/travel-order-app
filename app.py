@@ -1197,6 +1197,8 @@ def build_dynamic_bill_docx(info_ctx, rows_list, totals_ctx):
             vals = [(5, r["fare"]), (6, r["days"]), (7, r["rate"]), (8, r["da_tot"]), (9, r["misc_desc"]), (10, r["misc_amt"]), (11, r["row_tot"]), (12, "")]
             for c, val in vals:
                 _cell_txt(tm.cell(r_idx, c), val, 10, False, WD_ALIGN_PARAGRAPH.CENTER)
+            _cell_txt(tm.cell(r_idx, 12), ("१०% थप सहित" if any(_kw in str(r.get("note", "")) for _kw in ("रुकुम पश्चिम", "जाजरकोट", "मुसिकोट", "चौरजहारी", "आठबिसकोट", "बाँफिकोट", "त्रिवेणी गाउँपालिका रुकुम", "सानीभेरी", "भेरी नगरपालिका", "छेडागाड", "नलगाड", "कुशे", "जुनीचाँदे", "बारेकोट", "शिवालय")) else ""), 10, False, WD_ALIGN_PARAGRAPH.CENTER)
+                
         else:
             vals = [r["from"], r["from_dt"], r["to"], r["to_dt"], r["mode"], r["fare"], r["days"], r["rate"], r["da_tot"], r["misc_desc"], r["misc_amt"], r["row_tot"], ""]
             for c, val in enumerate(vals):
