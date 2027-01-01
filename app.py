@@ -1424,7 +1424,8 @@ with tab_bhuktani:
                 "देखि मिति": "",
                 "सम्म स्थान": "",
                 "सम्म मिति": "",
-                "साधन / बसाइ विवरण": (f"मिति {str(_o_s_dt).replace('-', '।').replace('/', '।').rsplit('।', 1)[0]}।{_to_nep_digits(str(int(str(_o_s_day).translate(str.maketrans('०१२३४५६७८९', '0123456789'))) + 1))} देखि {_to_nep_digits(str(int(str(_o_e_day).translate(str.maketrans('०१२३४५६७८९', '0123456789'))) - 1))} सम्म भ्रमण आदेशमा तोकिएको उद्देश्य अनुरूप कार्य गरेको" if (str(_o_s_day or "").strip().translate(str.maketrans("०१२३४५६७८९", "0123456789")).isdigit() and str(_o_e_day or "").strip().translate(str.maketrans("०१२३४५६७८९", "0123456789")).isdigit()) else "भ्रमण आदेशमा तोकिएको उद्देश्य अनुरूप कार्य गरेको"),
+                "साधन / बसाइ विवरण": (f"मिति {str(_o_s_dt).replace('-', '।').replace('/', '।').rsplit('।', 1)[0]}।{str(int(str(_o_s_day).translate(str.maketrans('०१२३४५६७८९', '0123456789'))) + 1).translate(str.maketrans('0123456789', '०१२३४५६७८९'))} देखि {str(int(str(_o_e_day).translate(str.maketrans('०१२३४५६७८९', '0123456789'))) - 1).translate(str.maketrans('0123456789', '०१२३४५६७८९'))} सम्म भ्रमण आदेशमा तोकिएको उद्देश्य अनुरूप कार्य गरेको" if (str(_o_s_day or "").strip().translate(str.maketrans("०१२३४५६७८९", "0123456789")).isdigit() and str(_o_e_day or "").strip().translate(str.maketrans("०१२३४५६७८९", "0123456789")).isdigit()) else "भ्रमण आदेशमा तोकिएको उद्देश्य अनुरूप कार्य गरेको"),
+
 
 
                 "भ्रमण खर्च": 0.0,
